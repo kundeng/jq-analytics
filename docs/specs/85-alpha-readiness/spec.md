@@ -1,8 +1,8 @@
 ---
 spec_id: 85-alpha-readiness
-status: DRAFT
+status: ACTIVE
 closed_as: null
-since: 2026-11-19
+since: 2026-11-21
 until: null
 epic: release
 features: [readme-opener, ci-engine-matrix, one-line-install, playground-demo, authorship-note, cookbook-recipe]
@@ -12,7 +12,7 @@ depends_on: [70-api-response-shapes, 75-core-jq-and-engines, 67-learning-from-th
 anchors: []
 ---
 
-# 70 Alpha readiness
+# 85 Alpha readiness
 
 ## Requirements
 
@@ -32,13 +32,14 @@ What a first-time reader needs before the library is announced (sprint 90), from
 
 ## Tasks
 
-- [ ] 1. README opener (R1) and install (R2).
-- [ ] 2. CI matrix (R3).
-- [ ] 3. Demo (R4).
-- [ ] 4. Authorship section (R5), Cookbook recipe draft (R6), CHANGELOG and release notes (R7).
-- [ ] 5. Tag the alpha.
+- [x] 1. README opener (R1) and install (R2). Three before/after questions (a left join, the median of each group, which device held an address) with plain jq and the library, every output generated on three engines; an Install section with a `curl` line and `pip install git+…@<tag>`, where `<tag>` is a release tag to be chosen at the alpha.
+- [ ] 2. CI matrix (R3). Written: `.github/workflows/test.yml` runs the cases on jq 1.7.1, gojq 0.12.20, jaq 3.1.2 and the Python package, then the read-out, primer, design, core-jq, engines and cookbook checks; the README shows the matrix and the badge. Never run: GitHub runs it on the first push, so the task closes when a run is green.
+- [ ] 3. Demo (R4). Asks the owner: `docs/decisions/2026-11-21-03-demo-and-alpha-tag.md` (recording, browser playground, or neither); nothing to build until he answers.
+- [x] 4. Authorship section (R5), Cookbook recipe draft (R6), CHANGELOG and release notes (R7). README "How it was made"; `docs/announce/cookbook-recipe.md` (its output checked on three engines; not posted); `CHANGELOG.md` from 0.1.0 to 0.16.1; `docs/announce/alpha-release-notes.md` (not published).
+- [ ] 5. Tag the alpha. The owner's: the tag waits for the end of his review and a green CI run (decision 2026-11-21-03).
 
 ## Log
 
 - 2026-11-19. Drafted from the survey of announcement places; the alpha also waits for the end of the owner's review.
 - 2026-11-19. Renumbered from 70 to 85 so that 70, 75 and 80, drafted the same day, run before it.
+- 2026-11-21. Started. R1, R2, R5, R6 and R7 done in the repository; R3 written and never run; R4 and the tag wait for the owner.

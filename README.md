@@ -1,10 +1,120 @@
 # analytics.jq: tables and statistics for jq
 
-`analytics.jq` is a jq module of 101 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
+`analytics.jq` is a jq module of 115 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
 
 It exists because plain jq leaves those rules to whoever writes the program. In one analysis of service requests, four shared jq helpers each decided a number without saying how: one dropped unresolved tickets, one used a different percentile rule, one hardcoded a single year's daylight-saving switch, one rounded before comparing with a threshold and miscounted by one. This library is one place where those rules are written down, tested against DuckDB, and the same for every analysis that loads it.
 
 **What it is for.** JSON or YAML as it arrives, often nested and with every value a string, and everyday analytic work on it short of fitting a model. It also reshapes a result into what the next tool reads. Past about 200,000 rows, or when the same data answers many questions, hand the heavy step to a columnar engine such as DuckDB: see [Costs and limits](#costs-and-limits).
+
+## Three questions, before and after
+
+Each answer is a plain-jq program, then the library's, with the output. The data is made up.
+
+**Add the site of each host to a list of requests.** Plain jq builds an index and looks each row up; a request whose host is unknown keeps its own fields only.
+
+<!-- example: open_join_plain -->
+```jq
+[{host: "web01", site: "N"}, {host: "db01", site: "S"}] as $hosts | [{id: 1, host: "web01"}, {id: 2, host: "app07"}] as $reqs | ($hosts | map({key: .host, value: .}) | from_entries) as $ix | $reqs | map(. + ($ix[.host] // {}))
+```
+
+```json
+[
+  {"id": 1, "host": "web01", "site": "N"},
+  {"id": 2, "host": "app07"}
+]
+```
+<!-- /example -->
+
+With the library, one call, and the same output:
+
+<!-- example: open_join_lib -->
+```jq
+[{host: "web01", site: "N"}, {host: "db01", site: "S"}] as $hosts | [{id: 1, host: "web01"}, {id: 2, host: "app07"}] as $reqs | $reqs | join_left($hosts; .host; .host)
+```
+
+```json
+[
+  {"id": 1, "host": "web01", "site": "N"},
+  {"id": 2, "host": "app07"}
+]
+```
+<!-- /example -->
+
+`join_left` also covers the cases the index does not: a host that appears twice in the right table (the row repeats, or `lookup` refuses it), a null key (never matches), several keys, a condition beside the key.
+
+**The median of each group.** Plain jq sorts and takes the middle index, which on an even count gives the upper of the two middle values: 6 for group a.
+
+<!-- example: open_median_plain -->
+```jq
+[{g: "a", h: 2}, {g: "a", h: 4}, {g: "a", h: 6}, {g: "a", h: 8}, {g: "b", h: 5}] | group_by(.g) | map({g: .[0].g, median: (map(.h) | sort | .[length / 2 | floor])})
+```
+
+```json
+[
+  {"g": "a", "median": 6},
+  {"g": "b", "median": 5}
+]
+```
+<!-- /example -->
+
+`median` interpolates, as SQL's `median` and pandas' do, and skips nulls:
+
+<!-- example: open_median_lib -->
+```jq
+[{g: "a", h: 2}, {g: "a", h: 4}, {g: "a", h: 6}, {g: "a", h: 8}, {g: "b", h: 5}] | group_agg({g}; {median: (map(.h) | median)})
+```
+
+```json
+[
+  {"g": "a", "median": 5},
+  {"g": "b", "median": 5}
+]
+```
+<!-- /example -->
+
+**Which device held an address when each event happened.** Plain jq scans all the leases for each event, and writes the half-open interval test by hand (an interval includes its start and not its end).
+
+<!-- example: open_held_plain -->
+```jq
+[{ip: "10.0.0.5", mac: "aa", start: 0, end: 100}, {ip: "10.0.0.5", mac: "bb", start: 150, end: 300}] as $leases | [{ip: "10.0.0.5", t: 50}, {ip: "10.0.0.5", t: 120}, {ip: "10.0.0.5", t: 200}] | map(. as $e | . + {mac: ([$leases[] | select(.ip == $e.ip and .start <= $e.t and $e.t < .end) | .mac][0])})
+```
+
+```json
+[
+  {"ip": "10.0.0.5", "t": 50, "mac": "aa"},
+  {"ip": "10.0.0.5", "t": 120, "mac": null},
+  {"ip": "10.0.0.5", "t": 200, "mac": "bb"}
+]
+```
+<!-- /example -->
+
+`join_within` reads the same intervals through an index, in the same rows:
+
+<!-- example: open_held_lib -->
+```jq
+[{ip: "10.0.0.5", mac: "aa", start: 0, end: 100}, {ip: "10.0.0.5", mac: "bb", start: 150, end: 300}] as $leases | [{ip: "10.0.0.5", t: 50}, {ip: "10.0.0.5", t: 120}, {ip: "10.0.0.5", t: 200}] | join_within($leases; .ip; .ip; .t; .start; .end) | map({ip, t, mac})
+```
+
+```json
+[
+  {"ip": "10.0.0.5", "t": 50, "mac": "aa"},
+  {"ip": "10.0.0.5", "t": 120, "mac": null},
+  {"ip": "10.0.0.5", "t": 200, "mac": "bb"}
+]
+```
+<!-- /example -->
+
+Event 120 falls between the two leases and has no holder. A join on the address alone, or an as-of join with an age limit, would have named a device for it.
+
+## How it was made
+
+The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
+
+- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 248 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
+- Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
+- Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
+- Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
+- The author reviewed the read-out and the design. Where the author's review changed the design, the decision is dated in `docs/design/15-background.md` and on the family's page.
 
 ## What it reads and what it produces
 
@@ -63,6 +173,22 @@ flowchart LR
 
 A program normally moves left to right: turn strings into numbers and instants, derive local times and durations, reshape the table (group, join, window), and reduce lists of numbers to statistics. Each stage is ordinary jq, so stages are joined with `|` and intermediate tables are named with `as $name`, as Power Query names its `let` steps.
 
+## Install
+
+The library is one file. Download it from a tagged release (replace `<tag>` with a tag from the Releases page) and load it with `-L`:
+
+```bash
+mkdir -p ~/jq-lib && curl -fsSL -o ~/jq-lib/analytics.jq \
+  https://raw.githubusercontent.com/kundeng/jq-analytics/<tag>/src/jq_analytics/analytics.jq
+jq -L ~/jq-lib 'include "analytics"; … ' input.json
+```
+
+From Python, `pip install git+https://github.com/kundeng/jq-analytics@<tag>` installs the package `jq_analytics`, which knows where the file is (`jq_analytics.include()`), and the `jq` package to run it. Nothing else is needed: the time-zone tables are inside the file.
+
+[![tests](https://github.com/kundeng/jq-analytics/actions/workflows/test.yml/badge.svg)](https://github.com/kundeng/jq-analytics/actions/workflows/test.yml)
+
+Every push runs the cases on this matrix (`.github/workflows/test.yml`): jq 1.7.1, gojq 0.12.20, jaq 3.1.2 and the Python `jq` package 1.13.0 (jq 1.8.2), answers compared with DuckDB 2.0.0.
+
 ## Loading it
 
 The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-zone tables are a generated block inside it, so nothing else needs to sit beside it.
@@ -75,7 +201,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 248 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it parenthesises `reduce … as` inside function arguments, which jq 1.7.1's grammar requires.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 248 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 

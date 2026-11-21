@@ -1,0 +1,91 @@
+# Changelog
+
+Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
+
+## 0.16.1
+
+Sprint 75. `docs/core-jq.md` and `docs/engines.md`; two cases for engine differences; no function changed.
+
+## 0.16.0
+
+Sprint 70. Replies from APIs: `rows_from_pages`, `rows_from_connection`, `resolve_refs`, `rows_from_buckets`, `rows_from_calls`; `type_outline`, `merge_docs`.
+
+## 0.15.2
+
+Sprint 68. Each family's design beside its code; no change to the library.
+
+## 0.15.1
+
+Sprint 67. The primer, the surveys, the tutorial outline brought up to date.
+
+## 0.15.0
+
+Sprint 65. From the survey of common questions: `to_csv(null)`, `to_tsv`, `to_table`, `from_csv`, `rows_from_arrays`, `drop_empty`, `diff_docs`, `flatten_paths`, `unflatten_fields`, `format_local`.
+
+## 0.14.0
+
+Sprint 60. Every table and list function checks its input.
+
+## 0.13.1
+
+Sprint 62. `join_overlap` reads a null end as still open.
+
+## 0.13.0
+
+Sprint 61. `rename_fields`, `prefix_fields`.
+
+## 0.12.0
+
+Sprint 59. A flat join keeps both values of a field name on both sides, the right one as `name_right`.
+
+## 0.11.0
+
+Sprint 58. The skill for agents.
+
+## 0.10.0, 0.10.1
+
+Sprint 57. Seven functions renamed, no change in behaviour.
+
+## 0.9.0 to 0.9.4
+
+Sprint 55. The fifteen findings of the read-out fixed; then documentation and read-out only.
+
+## 0.8.1
+
+Sprint 45. The code read-out, a tutorial outline; no change to the library.
+
+## 0.8.0
+
+Sprint 40. `similarity`, `join_fuzzy`.
+
+## 0.7.0
+
+Sprint 35. `mode`, `value_counts`, `histogram`, `corr`, `profile`, `diff_tables`.
+
+## 0.6.0
+
+Sprint 30. `hops`, `shortest_path`, `topo_order`; tree and graph functions rewritten for speed.
+
+## 0.5.0
+
+Sprint 25. Funnels, cohorts and retention.
+
+## 0.4.0
+
+Sprint 20. `calendar` and `on_calendar`.
+
+## 0.3.0
+
+Sprint 15. Intervals from events, `join_within`, merging and concurrency.
+
+## 0.2.0
+
+Sprint 10. Ten converters between shapes.
+
+## 0.1.2
+
+Sprint 05. The shapes model as a design document; a test that no function has a builtin's name.
+
+## 0.1.0, 0.1.1
+
+Sprint before the sprints. Math, types, time zones, grouping, joins, windows, reshape, state machines, trees, graphs, measures; one file.
