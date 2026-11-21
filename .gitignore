@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 dist/
 build/
+
+# lock files the comment store leaves while writing
+.comments/**/*.lock
