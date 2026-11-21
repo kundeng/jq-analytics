@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@75d3207
+  - src/jq_analytics/analytics.jq@c1232e3
   - docs/reader-docs/families/notes/math.md@0099bec
 generated_by: tools/readout.py
 ---
