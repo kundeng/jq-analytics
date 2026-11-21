@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@c1232e3
+  - src/jq_analytics/analytics.jq@cc90c6f
   - docs/reader-docs/families/notes/shapes-in-and-out.md@75d3207
 generated_by: tools/readout.py
 ---
