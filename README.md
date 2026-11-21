@@ -1,6 +1,6 @@
 # analytics.jq: tables and statistics for jq
 
-`analytics.jq` is a jq module of 115 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
+`analytics.jq` is a jq module of 118 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
 
 It exists because plain jq leaves those rules to whoever writes the program. In one analysis of service requests, four shared jq helpers each decided a number without saying how: one dropped unresolved tickets, one used a different percentile rule, one hardcoded a single year's daylight-saving switch, one rounded before comparing with a threshold and miscounted by one. This library is one place where those rules are written down, tested against DuckDB, and the same for every analysis that loads it.
 
@@ -201,7 +201,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 248 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 266 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 
@@ -574,6 +574,37 @@ tz("America/Detroit") as $det | ["2026-03-08 06:59:59", "2026-03-08 07:00:00", "
 
 ```json
 ["2026-03-08 00:00 -0500", "2026-03-08 01:00 -0500", "2026-03-08 03:00 -0400"]
+```
+<!-- /example -->
+
+**`time_bucket($unit; $tz)`.** The epoch second at which the input's `"hour"`, `"day"`, `"week"` (starting Monday, as ISO and DuckDB's `date_trunc`), `"month"`, `"quarter"` or `"year"` starts in zone `$tz` (a name or `tz($name)`): the key for a count per day, week or month. Day and larger start at local midnight, so the day the clocks go forward is 23 hours long and the day they go back 25; dividing seconds by 86,400 is wrong on those two days. The hour is the UTC hour, which is the local hour in every zone of the tables (whole-hour offsets). Null gives null; an unknown unit or zone is an error. Equal to DuckDB's `date_trunc` with the session zone set, on every unit; DuckDB's own hour bucket in the hour that repeats when the clocks go back can start after the instant, and this one does not.
+
+<!-- example: time_bucket -->
+```jq
+[1772953200, 1773039600, 1793511000, 1793514600] | map(time_bucket("day"; "America/Detroit") | {start: ., label: format_local("America/Detroit"; "%Y-%m-%d %H:%M")})
+```
+
+```json
+[
+  {"start": 1772946000, "label": "2026-03-08 00:00"},
+  {"start": 1773028800, "label": "2026-03-09 00:00"},
+  {"start": 1793505600, "label": "2026-11-01 00:00"},
+  {"start": 1793505600, "label": "2026-11-01 00:00"}
+]
+```
+<!-- /example -->
+
+**`parse_duration`, `format_duration`, `format_duration($units)`.** `parse_duration` turns text into seconds: counts with units `w d h m s ms` (`"1h30m"`, `"90 s"`, `"2d 3h"`, `"1.5h"`, `"250ms"`), or an ISO 8601 duration of weeks, days, hours, minutes and seconds (`"PT1H30M"`, `"P1DT2H"`). A week is seven days and a day 86,400 seconds, with no calendar. A bare number, a year, a month or trailing text is an error: the unit is not guessed. `""` and null give null. `format_duration` is the other way: the two largest non-zero units of `d h m s ms` (`$units` sets how many), cut and not rounded, `"0s"` for zero, a leading `-` for a negative value.
+
+<!-- example: duration -->
+```jq
+["1h30m", "90 s", "2d 3h", "1.5h", "250ms", "PT1H30M"] | map(parse_duration), ([5400, 7199, 0, -90, 172800, 90061.5] | map(format_duration)), ([90061.5] | map(format_duration(3)))
+```
+
+```json
+[5400, 90, 183600, 5400, 0.25, 5400]
+["1h 30m", "1h 59m", "0s", "-1m 30s", "2d", "1d 1h"]
+["1d 1h 1m"]
 ```
 <!-- /example -->
 

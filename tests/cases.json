@@ -2903,5 +2903,157 @@
     "input": "tests/fixtures/api_merge_a.json",
     "jq": "[{x: \" 12\"}] | cast_columns({x: \"number\"})",
     "expect_error": "cast_columns: x = "
+  },
+  {
+    "name": "time_bucket_detroit_every_unit",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "map(.t) as $t | [\"hour\", \"day\", \"week\", \"month\", \"quarter\", \"year\"] | map(. as $u | {key: $u, value: ($t | map(time_bucket($u; \"America/Detroit\")))}) | from_entries",
+    "sql": "time_bucket_detroit.sql"
+  },
+  {
+    "name": "time_bucket_london_every_unit",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "map(.t) as $t | [\"hour\", \"day\", \"week\", \"month\", \"quarter\", \"year\"] | map(. as $u | {key: $u, value: ($t | map(time_bucket($u; \"Europe/London\")))}) | from_entries",
+    "sql": "time_bucket_london.sql"
+  },
+  {
+    "name": "time_bucket_null_gives_null",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "null | time_bucket(\"day\"; \"UTC\")",
+    "expect_value": null
+  },
+  {
+    "name": "time_bucket_zone_object_same_as_name",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "map(.t) as $t | ($t | map(time_bucket(\"day\"; \"America/Detroit\"))) == ($t | map(time_bucket(\"day\"; tz(\"America/Detroit\"))))",
+    "expect_value": true
+  },
+  {
+    "name": "time_bucket_bad_unit_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "1 | time_bucket(\"fortnight\"; \"UTC\")",
+    "expect_error": "time_bucket: unit "
+  },
+  {
+    "name": "time_bucket_bad_zone_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "1 | time_bucket(\"day\"; \"Mars/Base\")",
+    "expect_error": "tz: zone not in the zone tables"
+  },
+  {
+    "name": "time_bucket_not_a_number_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"x\" | time_bucket(\"day\"; \"UTC\")",
+    "expect_error": "time_bucket: the input is "
+  },
+  {
+    "name": "parse_duration_forms",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "[\"1h30m\", \"90 s\", \"2d 3h\", \"1.5h\", \"250ms\", \"P1DT2H\", \"PT1H30M\", \"PT0.5S\", \"1h 30m 30m\", \"P1W\", \" 5m \", \"\", null] | map(parse_duration)",
+    "expect_value": [
+      5400,
+      90,
+      183600,
+      5400,
+      0.25,
+      93600,
+      5400,
+      0.5,
+      7200,
+      604800,
+      300,
+      null,
+      null
+    ]
+  },
+  {
+    "name": "parse_duration_bare_number_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"90\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "parse_duration_month_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"P1M\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "parse_duration_year_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"P1Y\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "parse_duration_empty_iso_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"PT\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "parse_duration_unknown_unit_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"1x\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "parse_duration_trailing_text_error",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "\"1h x\" | parse_duration",
+    "expect_error": "parse_duration: "
+  },
+  {
+    "name": "format_duration_forms",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "[5400, 7199, 0, -90, 0.25, 172800, 90061.5, 3600] | map(format_duration)",
+    "expect_value": [
+      "1h 30m",
+      "1h 59m",
+      "0s",
+      "-1m 30s",
+      "250ms",
+      "2d",
+      "1d 1h",
+      "1h"
+    ]
+  },
+  {
+    "name": "format_duration_units",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "[([5400, 7199, 90061.5] | map(format_duration(1))), ([5400, 7199, 90061.5] | map(format_duration(3))), (null | format_duration)]",
+    "expect_value": [
+      [
+        "1h",
+        "1h",
+        "1d"
+      ],
+      [
+        "1h 30m",
+        "1h 59m 59s",
+        "1d 1h 1m"
+      ],
+      null
+    ]
+  },
+  {
+    "name": "duration_round_trip_whole_seconds",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "[0, 1, 59, 60, 3599, 3600, 86399, 86400, 90061, 604800, 1000000] | map(format_duration(5) | parse_duration) == .",
+    "expect_value": true
+  },
+  {
+    "name": "time_bucket_hour_in_the_repeated_hour",
+    "input": "tests/fixtures/bucket_instants.json",
+    "jq": "[([1793511000, 1793514600] | map(time_bucket(\"hour\"; \"America/Detroit\"))), ([1792889999, 1792890000] | map(time_bucket(\"hour\"; \"Europe/London\")))]",
+    "expect_value": [
+      [
+        1793509200,
+        1793512800
+      ],
+      [
+        1792886400,
+        1792890000
+      ]
+    ]
   }
 ]

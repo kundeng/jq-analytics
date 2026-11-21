@@ -1,6 +1,6 @@
 ### What it is for
 
-Five definitions that turn a moment (seconds since 1970 UTC) into a local clock reading, a local text, or a duration. They answer "was this opened during office hours where the office is", "which local day did this happen on", and "how many hours did it take". The calendar table, one row per day, is on page 75.
+Eleven definitions that turn a moment (seconds since 1970 UTC) into a local clock reading, a local text, the start of its hour, day, week, month, quarter or year, or a duration to and from text. They answer "was this opened during office hours where the office is", "which local day did this happen on", and "how many hours did it take". The calendar table, one row per day, is on page 75.
 
 ```jq run
 "2026-08-12 13:05:00" | parse_ts | local_time("America/Detroit") | {date, hour, minute, weekday, offset_s}
@@ -231,3 +231,74 @@ Both arguments are filters, run on the current input, which here is one row. `;`
 
 - `(a) as $a | (b) as $b`: each filter is run once and its result named.
 - `if $a == null or $b == null then null else ($b - $a) / 3600 end`: null on either side gives null; otherwise the difference in seconds divided by the 3600 seconds of an hour.
+
+## _days_from_civil/3, time_bucket/2
+<!-- code: 0486f95b -->
+
+The start of the hour, day, week, month, quarter or year that an instant falls in, in a zone, as an instant. It is what a count per day or per month needs for its key, and it is DST-correct: the day that the clocks go forward is 23 hours long and the day they go back 25, so cutting the text of a date or dividing by 86,400 is wrong on those two days.
+
+### The example
+
+Four instants around the 2026 switches in Detroit, as the start of their day, and as a readable label of that start:
+
+```jq run
+[1772953200, 1773039600, 1793511000, 1793514600]
+| map(time_bucket("day"; "America/Detroit") | {start: ., label: format_local("America/Detroit"; "%Y-%m-%d %H:%M")})
+```
+
+1772953200 is 03:00 EDT on 8 March, the first second after the clocks went forward from 02:00 EST. Its day began at 00:00 EST, which is 05:00 UTC, two hours earlier; the next day starts at 1773028800, 23 hours after, which is why dividing seconds by 86,400 gives the wrong day on this date. 1773039600 is 24 hours after the first instant, 03:00 EDT on 9 March, and its day starts at 00:00 EDT. 1793511000 is 01:30 EDT on 1 November and 1793514600 is 01:30 EST an hour later: the same wall-clock time twice, and the same day start. `week` starts on Monday, as ISO weeks and DuckDB's `date_trunc` do:
+
+```jq run
+1773039600 | [time_bucket("week"; "America/Detroit"), time_bucket("month"; "America/Detroit"), time_bucket("quarter"; "America/Detroit"), time_bucket("year"; "America/Detroit")] | map(format_local("America/Detroit"; "%Y-%m-%d"))
+```
+
+### What happens inside, on the example
+
+For a day or larger unit the function takes the local wall clock of the instant (`local_time`), builds the local midnight of the start from the date fields, and turns that wall clock back into an instant. The wall clock read as if it were UTC is `L`; the instant `t` satisfies `t + offset(t) = L`. The offset in force at the input is tried first (`t = L - offset`); it holds when the offset at `t` is the same. If not, the day started under the other offset (the day of a switch), and the offset at the first guess is used and checked in the same way. None of the zones in the tables has a midnight that does not exist or exists twice, so a failing check is an error and not a case.
+
+The days since 1970 of a civil date come from `_days_from_civil`, an exact integer formula, because jq's own `mktime` reads the machine's time zone. The hour is the UTC hour: every zone in the tables has an offset of a whole number of hours, so the local hour begins when the UTC hour does.
+
+### What is refused
+
+An unknown unit, an unknown zone, an input that is not a number are errors naming themselves; a null gives null.
+
+### Beside DuckDB
+
+`date_trunc('day', ts)` with the session's time zone gives the same instants for every unit on the test instants. In the hour that repeats when the clocks go back, DuckDB's `date_trunc('hour', ...)` returns the start of the second occurrence, which can be after the instant itself (checked on DuckDB 2.0.0, 2026-11-21: 01:30 EDT gives 01:00 EST); this function returns the start of the occurrence the instant is in. Cases against DuckDB leave those instants out, and one hand-worked case holds them.
+
+### The definition
+
+<!-- definition -->
+
+- `_days_from_civil`: Howard Hinnant's days-from-civil algorithm: years are counted from March so that the leap day is the last day of the year, in 400-year eras of 146,097 days.
+- `time_bucket`: the unit is checked first, then the input; `week` subtracts the weekday counted from Monday (`($l.weekday + 6) % 7`); `quarter` rounds the month down to 1, 4, 7 or 10.
+
+## _unit_seconds/0, parse_duration/0, format_duration/1, format_duration/0
+<!-- code: e4de9fae -->
+
+Durations as text, in and out. `parse_duration` turns `"1h30m"`, `"90 s"`, `"2d 3h"`, `"250ms"` or an ISO 8601 `"PT1H30M"` into seconds; `format_duration` turns seconds into `"1h 30m"`.
+
+### The example
+
+```jq run
+["1h30m", "90 s", "2d 3h", "1.5h", "250ms", "PT1H30M", "P1DT2H", ""] | map(parse_duration),
+([5400, 7199, 0, -90, 0.25, 172800, 90061.5] | map(format_duration)),
+([5400, 7199, 90061.5] | map(format_duration(3)))
+```
+
+The text is read as a count and a unit, `w d h m s ms`, in any number and any order, with the sum taken; `1.5h` is 5,400 s; a week is 7 days and a day 86,400 seconds, with no calendar in it. `format_duration` shows the two largest non-zero units unless told another number; it cuts, it does not round, so 7,199 s (1 h 59 min 59 s) reads `1h 59m`, never `2h`. Zero is `0s`, a negative value starts with `-`, null stays null.
+
+### What is refused
+
+```jq run
+("90", "P1M", "P1Y", "PT", "1x", "1h x") | try parse_duration catch .
+```
+
+A bare number is not read: its unit would be a guess. Years and months have no fixed length, so the ISO forms with `Y` or a month `M` before the `T` are errors. Anything that does not consist wholly of counts with units is an error quoting the text.
+
+### The definition
+
+<!-- definition -->
+
+- `parse_duration`: the ISO form is read with one regex whose groups are named, through `capture`, because jaq leaves a group that did not match out of `match`'s captures where jq and gojq give it as null; the other form finds each count-and-unit pair with a global `match`, reads each with `capture`, and checks that removing all of them leaves nothing, which is how trailing text is caught. `ms` is listed before `m` and `s` so that it is read whole.
+- `format_duration`: the seconds become whole milliseconds (`round`), split by division and remainder into days, hours, minutes, seconds and milliseconds, the zero parts dropped, the first `$units` kept.

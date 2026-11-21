@@ -146,6 +146,8 @@ PROFILE_EXAMPLES: dict[str, tuple[str, bool, bool]] = {
     "open_median_lib": ('[{g: "a", h: 2}, {g: "a", h: 4}, {g: "a", h: 6}, {g: "a", h: 8}, {g: "b", h: 5}] | group_agg({g}; {median: (map(.h) | median)})', False, True),
     "open_held_plain": ('[{ip: "10.0.0.5", mac: "aa", start: 0, end: 100}, {ip: "10.0.0.5", mac: "bb", start: 150, end: 300}] as $leases | [{ip: "10.0.0.5", t: 50}, {ip: "10.0.0.5", t: 120}, {ip: "10.0.0.5", t: 200}] | map(. as $e | . + {mac: ([$leases[] | select(.ip == $e.ip and .start <= $e.t and $e.t < .end) | .mac][0])})', False, True),
     "open_held_lib": ('[{ip: "10.0.0.5", mac: "aa", start: 0, end: 100}, {ip: "10.0.0.5", mac: "bb", start: 150, end: 300}] as $leases | [{ip: "10.0.0.5", t: 50}, {ip: "10.0.0.5", t: 120}, {ip: "10.0.0.5", t: 200}] | join_within($leases; .ip; .ip; .t; .start; .end) | map({ip, t, mac})', False, True),
+    "time_bucket": ('[1772953200, 1773039600, 1793511000, 1793514600] | map(time_bucket("day"; "America/Detroit") | {start: ., label: format_local("America/Detroit"; "%Y-%m-%d %H:%M")})', False, True),
+    "duration": ('["1h30m", "90 s", "2d 3h", "1.5h", "250ms", "PT1H30M"] | map(parse_duration), ([5400, 7199, 0, -90, 172800, 90061.5] | map(format_duration)), ([90061.5] | map(format_duration(3)))', False, True),
     "diff_docs": ('{host: "web01", tags: ["disk", "p2"], owner: {team: "ops"}} | diff_docs({host: "web01", tags: ["disk"], owner: {team: "net", lead: "kim"}})', False, True),
 }
 EXAMPLES.update(PROFILE_EXAMPLES)

@@ -192,6 +192,84 @@ def format_local($tz; $fmt):
 def hours_between(a; b): (a) as $a | (b) as $b
   | if $a == null or $b == null then null else ($b - $a) / 3600 end;
 
+# days since 1970-01-01 of a civil date (proleptic Gregorian; Hinnant's days_from_civil), so that a
+# calendar start can be turned into seconds without mktime, which reads the machine's zone
+def _days_from_civil($y; $m; $d):
+  (if $m <= 2 then $y - 1 else $y end) as $yy
+  | ($yy / 400 | floor) as $era
+  | ($yy - $era * 400) as $yoe
+  | (((153 * (if $m > 2 then $m - 3 else $m + 9 end) + 2) / 5 | floor) + $d - 1) as $doy
+  | ($yoe * 365 + ($yoe / 4 | floor) - ($yoe / 100 | floor) + $doy) as $doe
+  | $era * 146097 + $doe - 719468;
+
+# time_bucket: the epoch second at which the input's hour, day, week (Monday), month, quarter or
+# year starts in zone $tz (a name or tz($name)). Day and larger start at local midnight, so the
+# day a zone switches is 23 or 25 hours long. The hour is the UTC hour, which is the local hour
+# in every zone whose offset is a whole number of hours (a zone with another offset is an error).
+# A local midnight that does not exist or exists twice is an error; none of the zones in the
+# tables has one. Null gives null; an unknown unit or zone is an error naming it.
+def time_bucket($unit; $tz):
+  ($tz | if type == "string" then tz(.) else . end) as $z
+  | if ["hour", "day", "week", "month", "quarter", "year"] | index($unit) | not
+    then error("time_bucket: unit \($unit | tojson) is not hour, day, week, month, quarter or year")
+    elif . == null then null
+    elif type != "number" then error("time_bucket: the input is \(_what), not epoch seconds")
+    else . as $e | local_time($z) as $l
+    | if $unit == "hour"
+      then (if $l.offset_s % 3600 != 0 then error("time_bucket: hour needs a zone whose offset is a whole number of hours") else ($e / 3600 | floor) * 3600 end)
+      else ((if $unit == "day" then _days_from_civil($l.year; $l.month; $l.day)
+             elif $unit == "week" then _days_from_civil($l.year; $l.month; $l.day) - (($l.weekday + 6) % 7)
+             elif $unit == "month" then _days_from_civil($l.year; $l.month; 1)
+             elif $unit == "quarter" then _days_from_civil($l.year; ((($l.month - 1) / 3 | floor) * 3 + 1); 1)
+             else _days_from_civil($l.year; 1; 1) end) * 86400) as $local
+        | ($local - $l.offset_s) as $t1
+        | if ($t1 | tz_offset($z)) == $l.offset_s then $t1
+          else ($t1 | tz_offset($z)) as $o2 | ($local - $o2) as $t2
+            | if ($t2 | tz_offset($z)) == $o2 then $t2
+              else error("time_bucket: the start of the \($unit) does not exist or exists twice in this zone") end end end end;
+
+# the seconds one unit of a duration is worth (a week is 7 days, a day 86,400 seconds: no calendar)
+def _unit_seconds: {w: 604800, d: 86400, h: 3600, m: 60, s: 1, ms: 0.001};
+
+# parse_duration: text to seconds. A count with a unit (w d h m s ms), together or apart, repeated
+# and in any order ("1h30m", "90 s", "2d 3h", "1.5h", "250ms"), or an ISO 8601 duration of weeks,
+# days, hours, minutes and seconds ("P1DT2H", "PT1H30M", "PT0.5S"). Years and months are refused,
+# their length not being fixed, and so is a bare number: the unit is not guessed. Null and ""
+# give null.
+def parse_duration:
+  if . == null or . == "" then null
+  elif type != "string" then error("parse_duration: the input is \(_what), not text")
+  else (sub("^\\s+"; "") | sub("\\s+$"; "")) as $s
+    | def bad: error("parse_duration: \($s | tojson) is not a duration (a count with a unit, as 1h30m, or an ISO 8601 duration of days to seconds; years and months have no fixed length)");
+      # jaq leaves an optional group that did not match out of match's captures, so the groups are
+      # read by name through capture, which gives null (or nothing) for them on every engine
+      if $s | test("^P") then
+        ([$s | capture("^P(?:(?<w>[0-9]+)W)?(?:(?<d>[0-9]+)D)?(?:T(?:(?<h>[0-9]+)H)?(?:(?<m>[0-9]+)M)?(?:(?<s>[0-9]+(?:[.][0-9]+)?)S)?)?$")?][0]) as $c
+        | if $c == null or ([$c[]] | map(select(. != null)) | length) == 0 or ($s | test("T$")) then bad
+          else ((($c.w // "0") | tonumber) * 604800 + (($c.d // "0") | tonumber) * 86400 + (($c.h // "0") | tonumber) * 3600
+                + (($c.m // "0") | tonumber) * 60 + (($c.s // "0") | tonumber)) end
+      else
+        ([$s | match("[0-9]+(?:[.][0-9]+)?\\s*(?:ms|w|d|h|m|s)"; "g") | .string | capture("^(?<n>[0-9]+(?:[.][0-9]+)?)\\s*(?<u>ms|w|d|h|m|s)$")]) as $p
+        | if ($p | length) == 0 or ($s | gsub("[0-9]+(?:[.][0-9]+)?\\s*(?:ms|w|d|h|m|s)\\s*"; "")) != "" then bad
+          else [$p[] | (.n | tonumber) * _unit_seconds[.u]] | add end
+      end
+  end;
+
+# format_duration: seconds as text, the $units largest non-zero units of d h m s ms, cut (not
+# rounded) after the last one shown: 5,400 s is "1h 30m", 7,199 s with two units "1h 59m". Zero is
+# "0s", a negative value has a leading "-", null gives null.
+def format_duration($units):
+  if . == null then null
+  elif type != "number" then error("format_duration: the input is \(_what), not a number of seconds")
+  elif $units < 1 then error("format_duration: $units is \($units), at least 1")
+  else (. < 0) as $neg | ((fabs * 1000) | round) as $ms
+    | [{v: ($ms / 86400000 | floor), s: "d"}, {v: (($ms % 86400000) / 3600000 | floor), s: "h"},
+       {v: (($ms % 3600000) / 60000 | floor), s: "m"}, {v: (($ms % 60000) / 1000 | floor), s: "s"}, {v: ($ms % 1000), s: "ms"}]
+    | map(select(.v > 0) | "\(.v)\(.s)") | .[:$units]
+    | if length == 0 then "0s" else (if $neg then "-" else "" end) + join(" ") end
+  end;
+def format_duration: format_duration(2);
+
 # ---------------------------------------------------------------- grouping
 
 # rows grouped by f: an array of groups in order of first appearance, each group in input order.

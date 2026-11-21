@@ -151,7 +151,7 @@ The outer `[...]` collects the rows of all input rows into one array.
 
 ### unpivot: the definition
 
-`unpivot/3`, lines 412 to 418:
+`unpivot/3`, lines 490 to 496:
 
 ```jq
 # unpivot: every field not in $keep becomes its own row {keep fields..., $name: field, $value: value}.
@@ -255,7 +255,7 @@ For `db01`, `$cells` has `ram` and `disk`. `$cells["cpu"]` is null, so the `cpu`
 
 ### pivot: the definition
 
-`pivot/5`, lines 420 to 425:
+`pivot/5`, lines 498 to 503:
 
 ```jq
 # pivot: one output row per rowkey (an object) and one column per name in $cols (Power Query's
@@ -393,7 +393,7 @@ try ([{host: "db01"}] | rename_fields({host: 1})) catch .
 
 ### rename_fields: the definition
 
-`rename_fields/1`, lines 427 to 438:
+`rename_fields/1`, lines 505 to 516:
 
 ```jq
 # rename_fields: $names is an object {old name: new name}. Every row's field with an old name gets
@@ -479,7 +479,7 @@ Two fields cannot end up with the same name, because two different names stay di
 
 ### prefix_fields: the definition
 
-`prefix_fields/1`, lines 440 to 445:
+`prefix_fields/1`, lines 518 to 523:
 
 ```jq
 # prefix_fields: every field name of every row with $prefix in front ("cmdb_" turns site into

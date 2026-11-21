@@ -147,7 +147,7 @@ Step 2: for each position but the last, the slice of two code points starting th
 
 ### _bigrams and the others: the definition
 
-`_bigrams/0`, lines 1482 to 1485:
+`_bigrams/0`, lines 1560 to 1563:
 
 ```jq
 # the distinct two-character slices of a string, sorted
@@ -158,7 +158,7 @@ def _bigrams:
 
 Built into jq: `error`, `explode`, `implode`, `length`, `range`, `tojson`, `type`, `unique`.
 
-`_dice/2`, lines 1486 to 1488:
+`_dice/2`, lines 1564 to 1566:
 
 ```jq
 def _dice($x; $y):
@@ -216,7 +216,7 @@ Both arguments are filters, run on the input of `similarity`. In `map(similarity
 
 ### similarity: the definition
 
-`similarity/2`, lines 1490 to 1499:
+`similarity/2`, lines 1568 to 1577:
 
 ```jq
 # similarity: how alike two strings are, from 0 to 1: the Dice coefficient over their distinct
@@ -332,7 +332,7 @@ Step 4: the left row gets the field: `{similarity: 0.75, row: the web02 row}`, o
 
 ### join_fuzzy: the definition
 
-`join_fuzzy/7`, lines 1501 to 1517:
+`join_fuzzy/7`, lines 1579 to 1595:
 
 ```jq
 # join_fuzzy (left outer): each left row with field $as holding {similarity, row} for the right row

@@ -162,7 +162,7 @@ The first emits nothing, so the array collected around it is empty; its second e
 
 ### _iv_check: the definition
 
-`_iv_check/2`, lines 1111 to 1118:
+`_iv_check/2`, lines 1189 to 1196:
 
 ```jq
 # an event's kind must be one of the three and, when it has a kind, it needs a time
@@ -283,7 +283,7 @@ The four intervals that close in the trace are the four rows of the result.
 
 ### intervals_from_events: the definition
 
-`intervals_from_events/5`, lines 1120 to 1169:
+`intervals_from_events/5`, lines 1198 to 1247:
 
 ```jq
 # intervals_from_events: validity intervals built from an event log. A resource (an address, a
@@ -472,7 +472,7 @@ Step 4: a left row that stopped on an interval containing its time is merged wit
 
 ### join_within: the definition
 
-`join_within/6`, lines 1171 to 1196:
+`join_within/6`, lines 1249 to 1274:
 
 ```jq
 # join_within (left outer): each left row with the interval of the same key whose [rstart, rend)
@@ -589,7 +589,7 @@ For room B, 7 to 8 joins because the open interval has no end.
 
 ### merge_intervals: the definition
 
-`merge_intervals/3`, lines 1198 to 1217:
+`merge_intervals/3`, lines 1276 to 1295:
 
 ```jq
 # merge_intervals: per key, intervals that overlap or touch become one row
@@ -699,7 +699,7 @@ Step 3: the `foreach` keeps a running sum of the net changes, 1, 2, 1, 2, 1, and
 
 ### concurrency: the definition
 
-`concurrency/2`, lines 1219 to 1228:
+`concurrency/2`, lines 1297 to 1306:
 
 ```jq
 # concurrency: how many intervals are open over time: one row {t, open} per moment the count

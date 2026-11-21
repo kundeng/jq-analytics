@@ -1,7 +1,7 @@
 ---
 spec_id: 95-durations-and-time-buckets
-status: DRAFT
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-21
 until: null
 epic: time
@@ -48,7 +48,7 @@ flowchart LR
 
 **Units.** Day: `local_epoch` floored to a multiple of 86,400. Week: back to Monday by `weekday`. Month, quarter, year: the first day, from the fields; days from a civil date by the standard day-count formula (no `mktime`, which uses the machine's zone). Hour: the UTC hour.
 
-**Worked case.** `1773039600` is 2026-03-09 00:00 UTC, 20:00 on 8 March in Detroit (EDT, UTC-4, since the switch at 07:00 UTC that day). `time_bucket("day"; "America/Detroit")` is 2026-03-08 00:00 EST = 05:00 UTC = `1772946000`, which is 19 hours before the input, because the local day began at the earlier offset (UTC-5) and is 23 hours long. DuckDB gives `1772946000` (checked 2026-11-21).
+**Worked case.** `1772953200` is 2026-03-08 07:00 UTC, 03:00 EDT in Detroit: the first second after the clocks went forward. `time_bucket("day"; "America/Detroit")` is 2026-03-08 00:00 EST = 05:00 UTC = `1772946000`, two hours earlier, and the next day starts at `1773028800`, 23 hours later. DuckDB gives `1772946000` (checked 2026-11-21).
 
 **`parse_duration` grammar.** After trimming: an ISO form `P…T…` (days, hours, minutes, seconds, fractions of a second), or one or more `number unit` pairs separated by optional spaces. The pairs are read left to right with a regex that must consume the whole text; the units add up; a repeated unit adds (`1h 30m 30m` is 2 h). `m` is minutes and `ms` milliseconds; a month or year unit is refused.
 
@@ -56,10 +56,11 @@ flowchart LR
 
 ## Tasks
 
-- [ ] 1. `time_bucket` (R1) with DuckDB cases around both 2026 switches and for every unit; errors.
-- [ ] 2. `parse_duration` and `format_duration` (R3, R4) with cases and the round trip.
-- [ ] 3. Read-out notes, README, skill, feature matrix, design (shapes and conventions mention the time family); version 0.17.0.
+- [x] 1. `time_bucket` (R1) with DuckDB cases around both 2026 switches and for every unit; errors. Two cases (Detroit, London) compare all six units on 11 instants with DuckDB's `date_trunc` under the session zone; the hour that repeats when clocks go back is held out of the DuckDB comparison, because DuckDB 2.0.0 returns the start of the second occurrence, which can be after the instant (01:30 EDT gives 01:00 EST), and is covered by one hand-worked case; five error and null cases.
+- [x] 2. `parse_duration` and `format_duration` (R3, R4) with cases and the round trip. One case of thirteen forms, six error cases, forms and unit counts of `format_duration`, and a round trip of eleven whole-second values (`format_duration(5) | parse_duration`). jaq leaves an optional regex group that did not match out of `match`'s captures where jq and gojq give null, so the ISO form is read with named groups through `capture`.
+- [x] 3. Read-out notes, README, skill, feature matrix, design (shapes and conventions mention the time family); version 0.17.0. Two notes on page 15 (eleven definitions there now), README entries with generated examples, two skill rows, a matrix row, a section on `docs/core-jq.md`, CHANGELOG and version 0.17.0 (committed, not tagged or pushed). The shapes and conventions pages are unchanged: the three functions take and give a single value, which those pages already describe. Not done: the conventions page's time-zone limit still says seven zones; that is decision 2026-11-21-04, question 1.
 
 ## Log
 
 - 2026-11-21. Drafted from the library's own examples; the survey shows no demand (see Scope).
+- 2026-11-21. Shipped as 0.17.0: 266 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2). Two worked-case numbers in the Design were wrong when first written (1773039600 is 03:00 EDT on 9 March, not the evening of the 8th) and were corrected against DuckDB before the notes were written.

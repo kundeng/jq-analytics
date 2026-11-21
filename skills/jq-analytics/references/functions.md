@@ -121,6 +121,8 @@ A schema column that a row lacks is added to it as null, so every row comes out 
 | `local_time($tz)` | The local clock reading of a moment in a zone, as an object with the date, the clock fields and the weekday |
 | `format_local($tz; $fmt)` | An instant as readable local text: "2026-03-08 03:00" in Detroit rather than the UTC hour |
 | `hours_between(a; b)` | The hours from one moment to another, with no rounding; null when either is missing |
+| `time_bucket($unit; $tz)` | The start of the hour, day, week, month, quarter or year that an instant falls in, in a zone, as an instant |
+| `parse_duration`, `format_duration($units)`, `format_duration` | Durations as text, in and out |
 
 `tz($name)`
 
@@ -157,6 +159,35 @@ name, from the zone tables, not from the machine's clock settings
 
 ```text
 hours from epoch a to epoch b, exact (no rounding); null when either is null
+```
+
+`time_bucket($unit; $tz)`
+
+```text
+time_bucket: the epoch second at which the input's hour, day, week (Monday), month, quarter or
+year starts in zone $tz (a name or tz($name)). Day and larger start at local midnight, so the
+day a zone switches is 23 or 25 hours long. The hour is the UTC hour, which is the local hour
+in every zone whose offset is a whole number of hours (a zone with another offset is an error).
+A local midnight that does not exist or exists twice is an error; none of the zones in the
+tables has one. Null gives null; an unknown unit or zone is an error naming it.
+```
+
+`parse_duration`
+
+```text
+parse_duration: text to seconds. A count with a unit (w d h m s ms), together or apart, repeated
+and in any order ("1h30m", "90 s", "2d 3h", "1.5h", "250ms"), or an ISO 8601 duration of weeks,
+days, hours, minutes and seconds ("P1DT2H", "PT1H30M", "PT0.5S"). Years and months are refused,
+their length not being fixed, and so is a bare number: the unit is not guessed. Null and ""
+give null.
+```
+
+`format_duration($units)`
+
+```text
+format_duration: seconds as text, the $units largest non-zero units of d h m s ms, cut (not
+rounded) after the last one shown: 5,400 s is "1h 30m", 7,199 s with two units "1h 59m". Zero is
+"0s", a negative value has a leading "-", null gives null.
 ```
 
 ## Grouping

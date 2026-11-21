@@ -288,7 +288,7 @@ _key_fields(["a", "b"]; ["a", "b"]; [.a, .b]; [.b, .a])
 
 ### _key_fields: the definition
 
-`_key_fields/4`, lines 256 to 264:
+`_key_fields/4`, lines 334 to 342:
 
 ```jq
 # the field names lkey and rkey both read directly, at the same place of the key
@@ -379,7 +379,7 @@ _merge_plan([{a: 1}]; [{a: 1}]; .a; .a; null)
 
 ### _merge_plan: the definition
 
-`_merge_plan/5`, lines 266 to 282:
+`_merge_plan/5`, lines 344 to 360:
 
 ```jq
 # the plan for merging rows of two tables: {strict}, or {keys: {name: true}, names: {name: new name}}
@@ -480,7 +480,7 @@ _merge({id: 2, host: "db01"}; {host: "db01", site: "S"}; {strict: true}),
 
 ### _merge: the definition
 
-`_merge/3`, lines 284 to 294:
+`_merge/3`, lines 362 to 372:
 
 ```jq
 def _merge($l; $r; $plan):
@@ -616,7 +616,7 @@ Step 5, `select(.value as $r | {l: $l, r: $r} | cond)`: each match found is kept
 
 ### _matches: the definition
 
-`_matches/4`, lines 296 to 302:
+`_matches/4`, lines 374 to 380:
 
 ```jq
 # each left row with its matching right rows: [{l: row, m: [{key: right position, value: right row}]}]
@@ -870,7 +870,7 @@ A kind that is not one of the five is an error, not an empty result. So is a suf
 
 ### _join and the others: the definition
 
-`_join/7`, lines 304 to 321:
+`_join/7`, lines 382 to 399:
 
 ```jq
 # the general flat join; $suffix goes on the right table's shared field names ("_right" by default), null = the strict rule
@@ -895,7 +895,7 @@ def _join($right; lkey; rkey; cond; $kind; $suffix; $who):
 
 Built into jq: `error`, `from_entries`, `length`, `not`, `select`, `to_entries`, `tojson`, `tostring`. From this library: `_matches`, `_merge`, `_merge_plan`, `_table`.
 
-`join_on/6`, line 322:
+`join_on/6`, line 400:
 
 ```jq
 def join_on($right; lkey; rkey; cond; $kind; $suffix): _join($right; lkey; rkey; cond; $kind; $suffix; "join_on");
@@ -903,7 +903,7 @@ def join_on($right; lkey; rkey; cond; $kind; $suffix): _join($right; lkey; rkey;
 
 From this library: `_join`.
 
-`join_on/5`, line 323:
+`join_on/5`, line 401:
 
 ```jq
 def join_on($right; lkey; rkey; cond; $kind): _join($right; lkey; rkey; cond; $kind; "_right"; "join_on");
@@ -963,7 +963,7 @@ Request 1 matches the second record. Request 2 matches neither.
 
 ### join_inner and the others: the definition
 
-`join_inner/3`, lines 325 to 326:
+`join_inner/3`, lines 403 to 404:
 
 ```jq
 # equality joins: join_on with no condition; semi and anti return left rows only, with no right fields
@@ -972,7 +972,7 @@ def join_inner($right; lkey; rkey): _join($right; lkey; rkey; true; "inner"; "_r
 
 From this library: `_join`.
 
-`join_left/3`, line 327:
+`join_left/3`, line 405:
 
 ```jq
 def join_left($right; lkey; rkey): _join($right; lkey; rkey; true; "left"; "_right"; "join_left");
@@ -980,7 +980,7 @@ def join_left($right; lkey; rkey): _join($right; lkey; rkey; true; "left"; "_rig
 
 From this library: `_join`.
 
-`join_full/3`, line 328:
+`join_full/3`, line 406:
 
 ```jq
 def join_full($right; lkey; rkey): _join($right; lkey; rkey; true; "full"; "_right"; "join_full");
@@ -988,7 +988,7 @@ def join_full($right; lkey; rkey): _join($right; lkey; rkey; true; "full"; "_rig
 
 From this library: `_join`.
 
-`join_semi/3`, line 329:
+`join_semi/3`, line 407:
 
 ```jq
 def join_semi($right; lkey; rkey): _join($right; lkey; rkey; true; "semi"; "_right"; "join_semi");
@@ -996,7 +996,7 @@ def join_semi($right; lkey; rkey): _join($right; lkey; rkey; true; "semi"; "_rig
 
 From this library: `_join`.
 
-`join_anti/3`, line 330:
+`join_anti/3`, line 408:
 
 ```jq
 def join_anti($right; lkey; rkey): _join($right; lkey; rkey; true; "anti"; "_right"; "join_anti");
@@ -1053,7 +1053,7 @@ Step 1: `_matches`, as shown in its own section. Step 2, on the entry of request
 
 ### join_nest: the definition
 
-`join_nest/5`, lines 332 to 335:
+`join_nest/5`, lines 410 to 413:
 
 ```jq
 # nested join: every left row once, with field $as holding the array of its matching right rows
@@ -1155,7 +1155,7 @@ try ([{id: 1, site: "N"}] | lookup([{site: "N", name: "North"}, {site: "S", name
 
 ### lookup: the definition
 
-`lookup/4`, lines 337 to 345:
+`lookup/4`, lines 415 to 423:
 
 ```jq
 # lookup: attach exactly one record of a dimension table under field $as (null when none).
@@ -1203,7 +1203,7 @@ The first input is fine and comes back as it was. The other two are the two erro
 
 ### _iv_order_check: the definition
 
-`_iv_order_check/3`, lines 347 to 350:
+`_iv_order_check/3`, lines 425 to 428:
 
 ```jq
 # an interval needs a start, and an end that is not before it
@@ -1318,7 +1318,7 @@ try ([{mac: "aa", start: 1, end: 5}] | join_overlap([{mac: "aa", s: 9, e: 3}]; .
 
 ### join_overlap: the definition
 
-`join_overlap/7`, lines 352 to 357:
+`join_overlap/7`, lines 430 to 435:
 
 ```jq
 # interval overlap: pairs with the same key whose intervals overlap, each closed at its start and open at its end ([start, end)); a null end means still open. Flat and inner; a start or end field named the same on both sides comes out twice, the right one with "_right". An interval with no start, or one that ends before it starts, is an error (as in merge_intervals).
@@ -1487,7 +1487,7 @@ A left row with a null key or a null time comes back alone. Right rows with a nu
 
 ### join_asof: the definition
 
-`join_asof/6`, lines 359 to 378:
+`join_asof/6`, lines 437 to 456:
 
 ```jq
 # As-of join (left outer): for each left row, the right row with the same key whose rtime is the
@@ -1514,7 +1514,7 @@ def join_asof($right; lkey; rkey; ltime; rtime; $max_age): _table("join_asof"; "
 
 Built into jq: `bsearch`, `from_entries`, `group_by`, `map`, `select`, `sort_by`, `tojson`, `until`. From this library: `_merge`, `_merge_plan`, `_table`.
 
-`join_asof/5`, line 379:
+`join_asof/5`, line 457:
 
 ```jq
 def join_asof($right; lkey; rkey; ltime; rtime): join_asof($right; lkey; rkey; ltime; rtime; null);

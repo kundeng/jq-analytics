@@ -2,9 +2,9 @@
 
 Draft. Not published: the tag, the release and every post wait for the author.
 
-analytics.jq is a one-file jq library of 115 functions for the questions people usually send to SQL or pandas: joins on a key, a condition or a time, grouping with medians and percentiles, windows, time zones, who held something at a time, state over time, trees, graphs, reports at several levels, and the reshaping before and after (CSV in and out, API replies to tables).
+analytics.jq is a one-file jq library of 118 functions for the questions people usually send to SQL or pandas: joins on a key, a condition or a time, grouping with medians and percentiles, windows, time zones, who held something at a time, state over time, trees, graphs, reports at several levels, and the reshaping before and after (CSV in and out, API replies to tables).
 
-- Runs on jq 1.7.1 and 1.8.2, gojq 0.12.20 and jaq 3.1.2: the same 248 cases pass on all four, and answers are checked against DuckDB.
+- Runs on jq 1.7.1 and 1.8.2, gojq 0.12.20 and jaq 3.1.2: the same 266 cases pass on all four, and answers are checked against DuckDB.
 - One file, nothing to build: `jq -L <dir> 'include "analytics"; …'`.
 - Every function has a read-out page with an example, each step's result and the code.
 - Past about 200,000 rows, hand the heavy step to a database; the library's own limits are written down (`docs/design/10-conventions.md`).

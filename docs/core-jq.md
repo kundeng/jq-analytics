@@ -244,6 +244,38 @@ Core jq: `map(.r[])` concatenates the pages and says nothing of a row that appea
 
 What the library adds: three rows by the idiom; the library refuses the repeated key, which a moved page boundary produces.
 
+## The day in a zone, and a duration as text
+
+Functions: `time_bucket`.
+
+Core jq: `todate`, `strftime` and `gmtime` work in UTC; `strflocaltime` and `localtime` use the zone of the process, which is a server's, and `strflocaltime` printed the wrong offset on jq 1.7.1 on the first second of daylight saving time (`docs/engines.md`). The date of an instant in a named zone is not a one-liner.
+
+```jq
+1773023400 | [todate[0:10], (time_bucket("day"; "America/Detroit") | format_local("America/Detroit"; "%Y-%m-%d"))]
+```
+
+```json
+["2026-03-09","2026-03-08"]
+```
+
+What the library adds: the first is the UTC date, the second the date in Detroit, where it is still 8 March at 22:30; `time_bucket` also gives the start of the week, month, quarter and year, correct on the days the clocks change.
+
+## Seconds as a duration
+
+Functions: `parse_duration`, `format_duration`.
+
+Core jq: `strftime("%Hh %Mm")` on a number of seconds reads it as a time of day, so it wraps at 24 hours and has no way to read `"1h30m"` back; nothing in core jq reads a duration.
+
+```jq
+[5400, 90061] | map([strftime("%Hh %Mm"), format_duration])
+```
+
+```json
+[["01h 30m","1h 30m"],["01h 01m","1d 1h"]]
+```
+
+What the library adds: 90,061 seconds is 1 day 1 hour 1 minute; the idiom prints `01h 01m`. `parse_duration` is the inverse and refuses a bare number, a month or a year.
+
 ## Kept on purpose: `flatten_paths` and `unflatten_fields`
 
 Core jq has `[paths(scalars)]`, and for flattening to path names it is most of the answer. It was kept because it does not round-trip: the idiom drops an empty array or object (`d: []` above is missing from its names) and has no inverse, and an AI or a script that flattens to write a CSV and reads it back loses data without an error. The library's pair gives the same rows back (read-out page 65). This decision, asked for in the spec, is recorded in `docs/specs/75-core-jq-and-engines/spec.md`.

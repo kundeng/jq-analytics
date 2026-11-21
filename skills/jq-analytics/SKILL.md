@@ -85,6 +85,8 @@ Find the question; the shape tells you what one row must be; then read those fun
 | What depends on this; what is reachable; in what order; which things are connected | an edge | `reachable`, `hops`, `shortest_path`, `topo_order`, `components` |
 | Subtotals and a grand total; share of the total; this period against the last | a fact record with dimension fields | `rollup` with `measure`, `share_of`, `measure_with` and `without_filter`, `only_filters`, `shift`, `to_date` |
 | The local time, the weekday, office hours | a record with an instant | `parse_ts`, then `local_time` with a zone name; `format_local` for text; `calendar` for a date table |
+| Count per hour, day, week, month, quarter or year in a zone | a record with an instant | `time_bucket("day"; zone)` for the key, then `group_agg`; `format_local` for its label |
+| "1h 30m" to seconds and back | text or seconds | `parse_duration`, `format_duration` |
 | Wide to long, long to wide | a record | `unpivot`, `pivot` |
 | New names for fields: after a join, before stacking two tables, for a report | a table | `rename_fields({old: "new"})`; `prefix_fields("reg_")` on one table before a join |
 | An array field into rows; nested objects into columns | a nested record | `unnest`, `flatten_fields`, `rows_from_map`, `nodes_from_nested` |
