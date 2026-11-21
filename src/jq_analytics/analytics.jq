@@ -1,7 +1,7 @@
 # analytics.jq: table and statistics functions for jq, with their rules written beside each def.
 #
 # Runs on jq 1.7.1 and on the jq 1.8.2 inside the `jq` PyPI binding 1.13.0 (no 1.8-only builtins;
-# a `reduce ... as $x` inside a function argument is parenthesised, which 1.7.1 requires).
+# a `reduce ... as $x` used as an object value is parenthesised, which 1.7.1 requires).
 # One file: the zone tables are a generated block below (gen_tzdata.py rewrites it). Load it from
 # its directory <dir> in any of these ways:
 #   jq -L <dir> 'include "analytics"; ...'

@@ -22,6 +22,8 @@ flowchart TD
   N[nested documents] -- unnest, unnest_outer, flatten_fields, flatten_paths --> T[tables]
   CSVIN[CSV text, or arrays with a header] -- from_csv, rows_from_arrays --> T
   NT[a nested tree] -- nodes_from_nested --> T
+  API[API replies: pages, a GraphQL connection, side-loaded records, buckets, several calls] -- rows_from_pages, rows_from_connection, resolve_refs, rows_from_buckets, rows_from_calls --> T
+  ANY[any document] -- type_outline, merge_docs --> ANY
   M[an object keyed by id] -- rows_from_map --> T
   T -- fill_grid, drop_empty --> T
   T -- unflatten_fields --> N2[nested rows]

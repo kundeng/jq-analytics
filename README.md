@@ -75,7 +75,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 182 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it parenthesises `reduce … as` inside function arguments, which jq 1.7.1's grammar requires.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 248 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it parenthesises `reduce … as` inside function arguments, which jq 1.7.1's grammar requires.
 
 ## Names
 
@@ -1424,6 +1424,8 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 | `docs/reader-docs/teaching/primer.md` | jq's model and the shell, built from the questions people ask; its examples are checked by `tools/check_primer.py` |
 | `docs/research/questions-2026-11-19.md` | two surveys of what people ask about jq (all time, the last twelve months) and what the library does for each |
 | `docs/reader-docs/teaching/tutorial-outline.md` | the chapters of a tutorial, each with its question, data, functions and hand check |
+| `docs/core-jq.md`, `tools/check_core_jq.py` | the nearest core-jq idiom beside the functions that have one, run on three engines; the check that every public function is named on the page |
+| `docs/engines.md`, `tools/engine_differences.py` | where jq 1.7.1, jq 1.8.2, gojq and jaq print different things, each with its program and output; the tool reruns the table and compares |
 | `docs/design/`, `docs/specs/` | the shapes design, the feature matrix, and one spec per sprint |
 
 All tests, from the repository root:

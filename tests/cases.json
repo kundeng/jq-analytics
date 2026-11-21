@@ -2887,5 +2887,21 @@
     "input": "tests/fixtures/api_merge_a.json",
     "jq": "merge_docs({}; \"append\")",
     "expect_error": "merge_docs: $arrays is "
+  },
+  {
+    "name": "parse_ts_fraction_and_offsets_equal_on_every_engine",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "[\"2026-03-01T10:00:00.5Z\", \"2026-03-01T10:00:00+05:30\", \"2026-03-01T10:00:00-0500\"] | map(parse_ts)",
+    "expect_value": [
+      1772359200.5,
+      1772339400,
+      1772377200
+    ]
+  },
+  {
+    "name": "cast_number_with_a_space_refused_on_every_engine",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "[{x: \" 12\"}] | cast_columns({x: \"number\"})",
+    "expect_error": "cast_columns: x = "
   }
 ]

@@ -1,8 +1,8 @@
 ---
 spec_id: 75-core-jq-and-engines
-status: DRAFT
-closed_as: null
-since: 2026-11-19
+status: CLOSED
+closed_as: SHIPPED
+since: 2026-11-21
 until: null
 epic: hardening
 features: [core-jq-equivalents, engine-differences-page]
@@ -38,11 +38,12 @@ The library should sit beside core jq, not over it: where jq already answers a q
 
 ## Tasks
 
-- [ ] 1. Core idiom per function (R1), each idiom run on the engines.
-- [ ] 2. The engines page (R2) and this year's differences (R2a).
-- [ ] 3. Keep-or-remove decisions (R3); the diagram (R4); version.
+- [x] 1. Core idiom per function (R1), each idiom run on the engines. Met by one page, `docs/core-jq.md`, not by text in 115 README entries (decided by the agent, reversible): 15 sections each run the core idiom beside the function on jq 1.7.1, gojq and jaq with equal output (`tools/check_primer.py --library`), and `tools/check_core_jq.py` fails when a public function is named nowhere on the page; the families' own pages keep their "Beside core jq, SQL and pandas" sections.
+- [x] 2. The engines page (R2) and this year's differences (R2a). `docs/engines.md`: 22 programs run on four engines, regenerated and compared by `tools/engine_differences.py --check`. Each difference either does not reach the library (`from_entries` is always given `{key, value}`, `isnan`, `fromstream`, `INDEX`, `JOIN`, `leaf_paths` and `strflocaltime` are not used) or has a case: `parse_ts_fraction_and_offsets_equal_on_every_engine`, `cast_number_with_a_space_refused_on_every_engine`, `hardening_parse_ts_impossible_date`, `format_local_across_dst`. Two earlier claims were corrected: the failing `reduce` form on jq 1.7.1 is an object value, not a function argument, and the `del(.. | select(...))` difference shows only with the full emptiness test.
+- [x] 3. Keep-or-remove decisions (R3); the diagram (R4); version. R3: `flatten_paths` and `unflatten_fields` are kept: the core idiom drops empty containers and has no inverse, shown on `docs/core-jq.md`. R4: the read-out diagram of the shapes page names `to_csv`, `to_tsv`, `to_table` and the five API readers. Version 0.16.1 (committed, not tagged, not pushed).
 
 ## Log
 
 - 2026-11-19. Drafted from the owner's ask to make sure the new functions are not already in core jq.
 - 2026-11-19. R2a added from the survey of the last twelve months (owner's go-ahead).
+- 2026-11-21. Shipped as 0.16.1. No function changed; two cases added (248 in all, equal on jq 1.7.1, gojq, jaq and the Python package, which carries jq 1.8.2).

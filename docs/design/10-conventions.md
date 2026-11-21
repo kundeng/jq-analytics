@@ -1,6 +1,6 @@
 # Conventions: what holds in every family
 
-The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.16.0. Every number is from a run on an Apple Silicon Mac, with the engine named.
+The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.16.1. Every number is from a run on an Apple Silicon Mac, with the engine named.
 
 ## The rules
 
@@ -15,13 +15,13 @@ The rules every function keeps, how to load the library, what costs time, how fa
 
 ## Engines
 
-jq 1.7.1, jq 1.8.2 (inside the Python `jq` 1.13.0 package, a Cython wrapper around upstream's libjq built from the jq 1.8.2 source; it measured about 3 times slower than the command line on the same program), gojq 0.12.20 and jaq 3.1.2 pass the same 246 cases. The library works around these differences, so its functions answer the same everywhere; a hand-written program meets them directly:
+jq 1.7.1, jq 1.8.2 (inside the Python `jq` 1.13.0 package, a Cython wrapper around upstream's libjq built from the jq 1.8.2 source; it measured about 3 times slower than the command line on the same program), gojq 0.12.20 and jaq 3.1.2 pass the same 248 cases. The library works around these differences, so its functions answer the same everywhere; a hand-written program meets them directly:
 
 | Difference | Engines |
 |---|---|
 | object key order is not kept | gojq sorts keys |
 | `setpath` will not create an array from null or assign past an array's end | jaq |
-| `reduce ... as $x` inside a function argument must be parenthesised | jq 1.7.1 |
+| `reduce ... as $x` as an object value, `{a: reduce ...}`, must be parenthesised | jq 1.7.1 |
 | `.a = .b // "none"` gives `{"a":null}` | jq 1.7.1, gojq (jaq gives `{"a":"none"}`) |
 | `IN` is undefined | jaq |
 | `{a: 1} \| .[0]` is an error | jq, gojq (jaq gives null) |
