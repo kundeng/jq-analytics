@@ -15,8 +15,8 @@ flowchart LR
   W[_what: the value in words] --> T[_table: an array of rows]
   W --> L[_list: an array of values]
   W --> O[_tables: an object of tables]
-  T --> F1[group_agg, joins, window, ... 55 functions]
-  L --> F2[mean, median, mode, ... 21 functions]
+  T --> F1[group_agg, joins, window, ... 57 functions]
+  L --> F2[mean, median, mode, ... 22 functions]
   O --> F3[shape, keep_tables]
 ```
 

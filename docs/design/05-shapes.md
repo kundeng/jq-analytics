@@ -76,6 +76,7 @@ A source is a form data arrives in. It has to become a shape before a function c
 | object keyed by id | `{"web01": {...}, "db01": {...}}` | a table, sorted by key | `rows_from_map` |
 | nested tree | each node holding a `children` array | tree: node rows | `nodes_from_nested` |
 | YAML | any of the above, in YAML | JSON first | `yq -o=json`, or `gojq --yaml-input` |
+| API reply | rows in an envelope, a GraphQL connection, side-loaded records, buckets, or several calls | a table | see "Replies from APIs" |
 | event log | rows with an entity, a time and what happened | see below | |
 
 **An event log is a source, not a shape.** Its rows are already a table. What it becomes depends on the question:
@@ -90,6 +91,134 @@ A source is a form data arrives in. It has to become a shape before a function c
 | of the users first seen in January, how many came back? | a table of one row per cohort and period | `cohorts`, `retention` |
 | in what order can these steps run? | a graph | one edge row per "must come before", then `topo_order` |
 | requests per site per month, with subtotals? | a star | `lookup` to attach dimensions, then `rollup` |
+
+## Replies from APIs
+
+The commonest source of JSON for analysis is the reply to an API call, and a reply is not a table: the rows sit inside an envelope, behind a link to the next page, beside the records they point to, or in the replies of several calls. Six kinds cover most of what an analyst meets; each is shown here with a made-up reply of the shape the API returns, the unwrap that turns it into a table, and the mistake people make with it. Where plain jq does the unwrap in a line and has no trap, the section shows the line and the library adds nothing; where the line has a trap, a function carries it. The calls themselves (authentication, paging loops, retries) belong to the caller: an audited fetch, a flow's replay step, a script.
+
+| Source | Looks like | Example APIs | Becomes a table through |
+|---|---|---|---|
+| envelope and pages | rows under a key, with a link, cursor or offset to the next page | ServiceNow `{"result": [...]}`, Microsoft Graph `{"value": [...], "@odata.nextLink": ...}`, many `{"data": [...]}` | `rows_from_pages` |
+| GraphQL connection | `data.<path>.edges[].node` with `pageInfo`; connections inside nodes; an `errors` array beside partial `data` | GitHub, Shopify, most GraphQL APIs | `rows_from_connection` |
+| side-loaded records | rows pointing to related records by type and id, the related records given once in `included` | JSON:API, normalised REST, front-end stores | `resolve_refs` |
+| aggregation buckets | nested `buckets` arrays, one level per grouping | Elasticsearch, OpenSearch, some metrics APIs | `rows_from_buckets` |
+| RPC replies | a batch of replies matched to requests by `id`, a result or an error each | JSON-RPC, internal "action" endpoints | plain jq: `join_left` on the id |
+| several related calls | a list call, then a call per item, or calls to several systems, each reply kept with its request | list-then-detail, a ticket and its CMDB record and its logs | `rows_from_calls` |
+
+Two functions serve any of them: `type_outline` shows an unfamiliar reply's structure with types, to choose the unwrap by, and `merge_docs` merges two documents when a reply and a default or a second page of settings must be combined.
+
+### What a reply looks like, and how to read it first
+
+A reply of the ServiceNow kind, two rows out of a larger list. Outline it before writing any unwrap:
+
+```jq
+{result: [
+  {sys_id: "a1", number: "INC001", priority: 2, assigned_to: {value: "u1"}, closed_at: null},
+  {sys_id: "a2", number: "INC002", priority: "3", assigned_to: "", closed_at: "2026-01-03", note: "x"}]}
+| type_outline
+```
+
+```json
+{"result": [{"assigned_to": {"one of": ["string", {"value": "string"}]}, "closed_at": "null|string", "note?": "string", "number": "string", "priority": "number|string", "sys_id": "string"}]}
+```
+
+The outline says what an unwrap must expect before it fails on row 4,000: `priority` is a number in one row and a string in the other, `assigned_to` is a string in one row and an object in the other, `note` is missing from some rows. `shape` and `profile` start from a table and cannot be used until the rows are out of the envelope.
+
+### Envelope and pages
+
+```jq
+[{result: [{sys_id: "a1", number: "INC001"}, {sys_id: "a2", number: "INC002"}]},
+ {result: [{sys_id: "a3", number: "INC003"}]}]
+| rows_from_pages(.result; .sys_id) | map(.number)
+```
+
+```json
+["INC001","INC002","INC003"]
+```
+
+Plain jq is `map(.result[])` and it is right when the pages do not overlap. The mistake is believing they cannot: offset paging reads each page as "rows N to N+99 of whatever the table holds now", so a record created or closed between two calls pushes one row onto two pages, or onto none. The repeat is the trace of it, and a function that wants the rows once refuses it, naming the key and the two pages (`rows_from_pages`). A row lost between two pages leaves no trace; compare the count with the API's own total where it gives one. A cursor or `@odata.nextLink` is followed by the caller; the function takes the replies it collected. Decision: function.
+
+### GraphQL connection
+
+```jq
+{data: {repository: {issues: {edges: [
+  {cursor: "c1", node: {number: 1, title: "Crash on start"}},
+  {cursor: "c2", node: {number: 2, title: "Add export"}}]}}}}
+| rows_from_connection(.data.repository.issues)
+```
+
+```json
+[{"number":1,"title":"Crash on start","cursor":"c1"},{"number":2,"title":"Add export","cursor":"c2"}]
+```
+
+Plain jq is `.data.repository.issues.edges | map(.node + {cursor})`. It has two traps. A GraphQL server answers HTTP 200 whatever happens, with an `errors` array and as much data as it could get, so a reader of `data` alone passes a failed query off as an empty list. And the cursor is the only way to ask for the next page, and is on the edge, not the node: `map(.node)` drops it. `rows_from_connection` keeps the cursor, quotes the first error message unless asked to keep the partial data, and accepts an array of page replies. A connection inside a node (`labels` of an issue) stays a value in its row; unwrap it with a second call, or with `unnest` on its `nodes`. Decision: function.
+
+### Side-loaded records
+
+```jq
+{data: [{type: "articles", id: "1", title: "Joins", author: {type: "people", id: "9"}}],
+ included: [{type: "people", id: "9", name: "Ada"}]} as $d
+| $d.data | resolve_refs($d.included; "unresolved") | map({title, author: .author.name, unresolved})
+```
+
+```json
+[{"title":"Joins","author":"Ada","unresolved":[]}]
+```
+
+A reply that gives each related record once, and refers to it by `{type, id}`, cannot be flattened with `unnest`: the row holds a pointer, not the thing. Plain jq builds an index and looks each pointer up, which is `INDEX` and a lookup per field, and most hand-written versions index by `id` alone, so person 9 and comment 9 become one record. `resolve_refs` keys on type and id together, replaces every pointer at any depth, leaves a pointer whose record was not included as it was and lists it in the row (a sparse reply is normal, not a failure), and refuses two included records with one key. Decision: function.
+
+### Aggregation buckets
+
+```jq
+{by_site: {buckets: [
+  {key: "North", doc_count: 5, by_month: {buckets: [{key: "2026-01", doc_count: 3, avg_hours: {value: 4.5}}, {key: "2026-02", doc_count: 2, avg_hours: {value: 6}}]}},
+  {key: "South", doc_count: 4, by_month: {buckets: [{key: "2026-01", doc_count: 4, avg_hours: {value: 2}}]}}]}}
+| rows_from_buckets(["site", "month"])
+```
+
+```json
+[{"site":"North","month":"2026-01","doc_count":3,"avg_hours":4.5},{"site":"North","month":"2026-02","doc_count":2,"avg_hours":6},{"site":"South","month":"2026-01","doc_count":4,"avg_hours":2}]
+```
+
+One level of `buckets` per grouping, the numbers at the leaves. The plain jq is a nested loop whose depth is fixed in the program, so it breaks when the query gains a grouping, and it takes the count of a middle bucket for the count of its leaves. `rows_from_buckets` takes the level names from the caller, one column each, and refuses a reply that is deeper or shallower than the names: a different table on the next query is worse than an error. A level with no buckets gives no rows. Decision: function.
+
+### RPC replies
+
+A batch of calls answered in one array, each reply naming its request by `id`, in any order, with a result or an error:
+
+```jq
+[{id: 1, host: "web01"}, {id: 2, host: "db01"}] as $requests
+| [{id: 2, error: {message: "host down"}}, {id: 1, result: {pct: 41}}] as $replies
+| $requests | join_left($replies; .id; .id) | map({host, pct: .result.pct, error: .error.message})
+```
+
+```json
+[{"host":"web01","pct":41,"error":null},{"host":"db01","pct":null,"error":"host down"}]
+```
+
+The mistake is matching by position: a batch's replies come back in any order, and a failed call may be missing. The existing join on the id is the whole unwrap. Decision: plain jq; no function. (A batch that was kept as `{request, response}` records is the next case.)
+
+### Several related calls
+
+```jq
+[{request: {method: "GET", host: "web01"}, response: {result: [{id: "d1", name: "nic0"}, {id: "d2", name: "nic1"}]}},
+ {request: {method: "GET", host: "db01"}, response: {result: [{id: "d3", name: "eth0"}]}}]
+| rows_from_calls(.response.result) | map({name, host: .request_host})
+```
+
+```json
+[{"name":"nic0","host":"web01"},{"name":"nic1","host":"web01"},{"name":"eth0","host":"db01"}]
+```
+
+A list call and then one call per item, or a call to each of several systems, leaves replies that mean nothing apart from the call that made them: the device list says nothing of the host it was asked of. Plain jq concatenates the rows and loses the request, and every hand-written way of keeping it differs. The form that keeps them together is the record `{request, response}`, which is how an audited fetch keeps a call; `rows_from_calls` puts each request field on each row as `request_<field>`, so the rows can be joined to another call's by them, and refuses a call with no rows at that path, quoting the reply's own error. Decision: function.
+
+### Not here
+
+- **Making the calls.** Authentication, paging loops, retries and rate limits are the caller's.
+- **XML and SOAP**, which are not JSON; convert first.
+- **GraphQL schema introspection.** The function reads replies, not schemas.
+- **Cursor and link following.** `pageInfo.endCursor` and `@odata.nextLink` tell the caller what to ask next.
+- **Real replies.** The samples here are made up in the shape each API's documentation gives; they were not checked against live ServiceNow, Microsoft Graph or Splunk replies (decision file 2026-11-21-02 records why and what would change that).
 
 ## One case through three shapes
 

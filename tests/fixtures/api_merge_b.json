@@ -1,0 +1,16 @@
+{
+ "name": "web-eu",
+ "ports": [
+  443,
+  8443
+ ],
+ "labels": {
+  "tier": "2",
+  "region": "eu"
+ },
+ "owners": [
+  "ada",
+  "bo"
+ ],
+ "extra": null
+}

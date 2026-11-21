@@ -1,0 +1,28 @@
+[
+ {
+  "request": {
+   "id": 1,
+   "method": "cpu"
+  },
+  "response": {
+   "id": 1,
+   "result": {
+    "host": "web01",
+    "pct": 41
+   }
+  }
+ },
+ {
+  "request": {
+   "id": 2,
+   "method": "cpu"
+  },
+  "response": {
+   "id": 2,
+   "error": {
+    "code": -32000,
+    "message": "host down"
+   }
+  }
+ }
+]

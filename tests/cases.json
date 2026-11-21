@@ -2433,5 +2433,459 @@
       "03:00 -0400 America/Detroit",
       "04:00 -0400 America/Detroit"
     ]
+  },
+  {
+    "name": "rows_from_pages_servicenow",
+    "input": "tests/fixtures/api_pages.json",
+    "jq": "rows_from_pages(.result; .sys_id)",
+    "sql": "rows_from_pages.sql"
+  },
+  {
+    "name": "rows_from_pages_graph_value_key",
+    "input": "tests/fixtures/api_graph_pages.json",
+    "jq": "rows_from_pages(.value; .id) | map(.displayName)",
+    "expect_value": [
+      "Ada",
+      "Bo",
+      "Cy"
+    ]
+  },
+  {
+    "name": "rows_from_pages_overlap_error",
+    "input": "tests/fixtures/api_pages_overlap.json",
+    "jq": "rows_from_pages(.result; .sys_id)",
+    "expect_error": "rows_from_pages: the key "
+  },
+  {
+    "name": "rows_from_pages_missing_rows_error",
+    "input": "tests/fixtures/api_pages.json",
+    "jq": "map(del(.result)) | rows_from_pages(.result; .sys_id)",
+    "expect_error": "rows_from_pages: page 1 has no array of rows at that path"
+  },
+  {
+    "name": "rows_from_pages_null_key_error",
+    "input": "tests/fixtures/api_pages.json",
+    "jq": "rows_from_pages(.result; .nope)",
+    "expect_error": "rows_from_pages: a row on page 1 has no key"
+  },
+  {
+    "name": "rows_from_pages_not_a_list_error",
+    "input": "tests/fixtures/api_pages.json",
+    "jq": ".[0] | rows_from_pages(.result; .sys_id)",
+    "expect_error": "rows_from_pages: the input is one object"
+  },
+  {
+    "name": "rows_from_connection_edges",
+    "input": "tests/fixtures/api_graphql.json",
+    "jq": "rows_from_connection(.data.repository.issues)",
+    "sql": "rows_from_connection.sql"
+  },
+  {
+    "name": "rows_from_connection_pages",
+    "input": "tests/fixtures/api_graphql_pages.json",
+    "jq": "rows_from_connection(.data.repository.issues) | map({number, cursor})",
+    "expect_value": [
+      {
+        "number": 1,
+        "cursor": "c1"
+      },
+      {
+        "number": 2,
+        "cursor": "c2"
+      }
+    ]
+  },
+  {
+    "name": "rows_from_connection_nodes",
+    "input": "tests/fixtures/api_graphql_nodes.json",
+    "jq": "rows_from_connection(.data.org.repos)",
+    "expect_value": [
+      {
+        "name": "a"
+      },
+      {
+        "name": "b"
+      }
+    ]
+  },
+  {
+    "name": "rows_from_connection_errors_error",
+    "input": "tests/fixtures/api_graphql_errors.json",
+    "jq": "rows_from_connection(.data.repository.issues)",
+    "expect_error": "rows_from_connection: reply 1 has errors, the first: "
+  },
+  {
+    "name": "rows_from_connection_partial_data",
+    "input": "tests/fixtures/api_graphql_partial.json",
+    "jq": "rows_from_connection(.data.repository.issues; true)",
+    "expect_value": [
+      {
+        "number": 1,
+        "title": "Crash on start",
+        "cursor": "c1"
+      }
+    ]
+  },
+  {
+    "name": "rows_from_connection_partial_null_connection",
+    "input": "tests/fixtures/api_graphql_errors.json",
+    "jq": "rows_from_connection(.data.repository.issues; true)",
+    "expect_value": []
+  },
+  {
+    "name": "rows_from_connection_partial_still_errors_without_flag",
+    "input": "tests/fixtures/api_graphql_partial.json",
+    "jq": "rows_from_connection(.data.repository.issues)",
+    "expect_error": "rows_from_connection: reply 1 has errors"
+  },
+  {
+    "name": "rows_from_connection_cursor_clash_error",
+    "input": "tests/fixtures/api_graphql.json",
+    "jq": ".data.repository.issues.edges[0].node.cursor = \"x\" | rows_from_connection(.data.repository.issues)",
+    "expect_error": "already has a field named cursor"
+  },
+  {
+    "name": "resolve_refs_basic",
+    "input": "tests/fixtures/api_jsonapi.json",
+    "jq": ". as $d | $d.data | resolve_refs($d.included; \"unresolved\") | map({title: .attributes.title, author: .relationships.author.data.attributes.name, comments: [.relationships.comments.data[] | .attributes.body], unresolved: [.unresolved[] | .id]})",
+    "expect_value": [
+      {
+        "title": "Joins",
+        "author": "Ada",
+        "comments": [
+          "Nice",
+          "More"
+        ],
+        "unresolved": []
+      },
+      {
+        "title": "Windows",
+        "author": null,
+        "comments": [],
+        "unresolved": [
+          "10"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "resolve_refs_unresolved_stays",
+    "input": "tests/fixtures/api_jsonapi.json",
+    "jq": ". as $d | $d.data | resolve_refs($d.included[:2]; \"missing\") | map(.missing)",
+    "expect_value": [
+      [
+        {
+          "type": "comments",
+          "id": "6"
+        }
+      ],
+      [
+        {
+          "type": "people",
+          "id": "10"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "resolve_refs_type_and_id_are_the_key",
+    "input": "tests/fixtures/api_jsonapi.json",
+    "jq": "[{id: \"9\", type: \"comments\", rel: {type: \"people\", id: \"9\"}}] | resolve_refs([{type: \"people\", id: \"9\", name: \"Ada\"}, {type: \"comments\", id: \"9\", body: \"x\"}]; \"u\") | .[0].rel.name",
+    "expect_value": "Ada"
+  },
+  {
+    "name": "resolve_refs_duplicate_included_error",
+    "input": "tests/fixtures/api_jsonapi_dup.json",
+    "jq": ". as $d | $d.data | resolve_refs($d.included; \"u\")",
+    "expect_error": "resolve_refs: the included records hold"
+  },
+  {
+    "name": "resolve_refs_field_taken_error",
+    "input": "tests/fixtures/api_jsonapi.json",
+    "jq": ". as $d | $d.data | resolve_refs($d.included; \"id\")",
+    "expect_error": "resolve_refs: row 1 already has a field named id"
+  },
+  {
+    "name": "resolve_refs_not_a_table_error",
+    "input": "tests/fixtures/api_jsonapi.json",
+    "jq": ". as $d | $d.data[0] | resolve_refs($d.included; \"u\")",
+    "expect_error": "resolve_refs: the input is one object"
+  },
+  {
+    "name": "rows_from_buckets_two_levels",
+    "input": "tests/fixtures/api_buckets.json",
+    "jq": ".aggregations | rows_from_buckets([\"site\", \"month\"])",
+    "expect_value": [
+      {
+        "site": "North",
+        "month": "2026-01",
+        "doc_count": 3,
+        "avg_hours": 4.5,
+        "max_hours": 9
+      },
+      {
+        "site": "North",
+        "month": "2026-02",
+        "doc_count": 2,
+        "avg_hours": 6,
+        "max_hours": 7
+      },
+      {
+        "site": "South",
+        "month": "2026-01",
+        "doc_count": 4,
+        "avg_hours": 2,
+        "max_hours": 3
+      }
+    ]
+  },
+  {
+    "name": "rows_from_buckets_one_aggregation_given",
+    "input": "tests/fixtures/api_buckets_flat.json",
+    "jq": ".aggregations.by_site | rows_from_buckets([\"site\"])",
+    "expect_value": [
+      {
+        "site": "North",
+        "doc_count": 5,
+        "avg_hours": 4.5
+      },
+      {
+        "site": "South",
+        "doc_count": 4,
+        "avg_hours": 2
+      }
+    ]
+  },
+  {
+    "name": "rows_from_buckets_keyed_buckets",
+    "input": "tests/fixtures/api_buckets_flat.json",
+    "jq": ".aggregations.by_site.buckets |= (map({(.key): del(.key)}) | add) | .aggregations | rows_from_buckets([\"site\"])",
+    "expect_value": [
+      {
+        "site": "North",
+        "doc_count": 5,
+        "avg_hours": 4.5
+      },
+      {
+        "site": "South",
+        "doc_count": 4,
+        "avg_hours": 2
+      }
+    ]
+  },
+  {
+    "name": "rows_from_buckets_too_shallow_error",
+    "input": "tests/fixtures/api_buckets_flat.json",
+    "jq": ".aggregations | rows_from_buckets([\"site\", \"month\"])",
+    "expect_error": "rows_from_buckets: the buckets stop at level 1"
+  },
+  {
+    "name": "rows_from_buckets_too_deep_error",
+    "input": "tests/fixtures/api_buckets.json",
+    "jq": ".aggregations | rows_from_buckets([\"site\"])",
+    "expect_error": "rows_from_buckets: the buckets go deeper than $levels"
+  },
+  {
+    "name": "rows_from_buckets_empty_buckets_give_no_rows",
+    "input": "tests/fixtures/api_buckets_flat.json",
+    "jq": ".aggregations.by_site.buckets = [] | .aggregations | rows_from_buckets([\"site\"])",
+    "expect_value": []
+  },
+  {
+    "name": "rows_from_calls_list",
+    "input": "tests/fixtures/api_calls.json",
+    "jq": "rows_from_calls(.response.result) | map({name, host: .request_host})",
+    "expect_value": [
+      {
+        "name": "nic0",
+        "host": "web01"
+      },
+      {
+        "name": "nic1",
+        "host": "web01"
+      },
+      {
+        "name": "eth0",
+        "host": "db01"
+      }
+    ]
+  },
+  {
+    "name": "rows_from_calls_join_back",
+    "input": "tests/fixtures/api_calls.json",
+    "jq": "rows_from_calls(.response.result) | join_left([{host: \"web01\", site: \"N\"}]; .request_host; .host) | map({name, site})",
+    "expect_value": [
+      {
+        "name": "nic0",
+        "site": "N"
+      },
+      {
+        "name": "nic1",
+        "site": "N"
+      },
+      {
+        "name": "eth0",
+        "site": null
+      }
+    ]
+  },
+  {
+    "name": "rows_from_calls_rpc_object_response",
+    "input": "tests/fixtures/api_rpc.json",
+    "jq": ".[:1] | rows_from_calls(.response.result)",
+    "expect_value": [
+      {
+        "host": "web01",
+        "pct": 41,
+        "request_id": 1,
+        "request_method": "cpu"
+      }
+    ]
+  },
+  {
+    "name": "rows_from_calls_rpc_error_quoted_error",
+    "input": "tests/fixtures/api_rpc.json",
+    "jq": "rows_from_calls(.response.result)",
+    "expect_error": "rows_from_calls: call 2 has no rows at that path: host down"
+  },
+  {
+    "name": "rows_from_calls_scalar_request",
+    "input": "tests/fixtures/api_calls.json",
+    "jq": ".[:1] | map(.request = \"GET /d\") | rows_from_calls(.response.result) | .[0].request",
+    "expect_value": "GET /d"
+  },
+  {
+    "name": "rows_from_calls_clash_error",
+    "input": "tests/fixtures/api_calls.json",
+    "jq": ".[:1] | map(.response.result[0].request_host = 1) | rows_from_calls(.response.result)",
+    "expect_error": "rows_from_calls: call 1 would replace the field request_host"
+  },
+  {
+    "name": "rows_from_calls_not_a_record_error",
+    "input": "tests/fixtures/api_calls.json",
+    "jq": "[1] | rows_from_calls(.response.result)",
+    "expect_error": "rows_from_calls: call 1 is not a {request, response} record"
+  },
+  {
+    "name": "type_outline_reply",
+    "input": "tests/fixtures/api_outline.json",
+    "jq": "type_outline",
+    "expect_value": {
+      "meta": {
+        "total": "number"
+      },
+      "result": [
+        {
+          "assigned_to": {
+            "one of": [
+              "string",
+              {
+                "link": "string",
+                "value": "string"
+              }
+            ]
+          },
+          "closed_at": "null|string",
+          "note?": "string",
+          "number": "string",
+          "priority": "number|string",
+          "sys_id": "string",
+          "tags": [
+            "string"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "type_outline_scalar_and_empty",
+    "input": "tests/fixtures/api_outline.json",
+    "jq": "[1, [], {}, null] | type_outline",
+    "expect_value": [
+      {
+        "one of": [
+          "null|number",
+          {},
+          []
+        ]
+      }
+    ]
+  },
+  {
+    "name": "type_outline_empty_array",
+    "input": "tests/fixtures/api_outline.json",
+    "jq": "[] | type_outline",
+    "expect_value": []
+  },
+  {
+    "name": "merge_docs_concat",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": ". as $a | {\"name\":\"web-eu\",\"ports\":[443,8443],\"labels\":{\"tier\":\"2\",\"region\":\"eu\"},\"owners\":[\"ada\",\"bo\"],\"extra\":null} as $b | merge_docs($b; \"concat\")",
+    "expect_value": {
+      "name": "web-eu",
+      "ports": [
+        80,
+        443,
+        443,
+        8443
+      ],
+      "labels": {
+        "env": "prod",
+        "tier": "2",
+        "region": "eu"
+      },
+      "owners": [
+        "ada",
+        "ada",
+        "bo"
+      ],
+      "extra": null
+    }
+  },
+  {
+    "name": "merge_docs_union",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "{\"name\":\"web-eu\",\"ports\":[443,8443],\"labels\":{\"tier\":\"2\",\"region\":\"eu\"},\"owners\":[\"ada\",\"bo\"],\"extra\":null} as $b | merge_docs($b; \"union\")",
+    "expect_value": {
+      "name": "web-eu",
+      "ports": [
+        80,
+        443,
+        8443
+      ],
+      "labels": {
+        "env": "prod",
+        "tier": "2",
+        "region": "eu"
+      },
+      "owners": [
+        "ada",
+        "bo"
+      ],
+      "extra": null
+    }
+  },
+  {
+    "name": "merge_docs_replace_is_jq_star",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "{\"name\":\"web-eu\",\"ports\":[443,8443],\"labels\":{\"tier\":\"2\",\"region\":\"eu\"},\"owners\":[\"ada\",\"bo\"],\"extra\":null} as $b | merge_docs($b; \"replace\") == (. * $b)",
+    "expect_value": true
+  },
+  {
+    "name": "merge_docs_types_differ_other_wins",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "{\"a\": {\"x\": 1}, \"b\": [1]} | merge_docs({\"a\": [2], \"b\": null}; \"union\")",
+    "expect_value": {
+      "a": [
+        2
+      ],
+      "b": null
+    }
+  },
+  {
+    "name": "merge_docs_bad_mode_error",
+    "input": "tests/fixtures/api_merge_a.json",
+    "jq": "merge_docs({}; \"append\")",
+    "expect_error": "merge_docs: $arrays is "
   }
 ]

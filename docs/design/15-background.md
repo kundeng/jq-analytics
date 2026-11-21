@@ -1,6 +1,6 @@
 # Background: why the library exists, how it ships, how it is checked
 
-The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.15.1.
+The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.16.0.
 
 ## What it is for
 
@@ -51,6 +51,8 @@ flowchart LR
 | 0.14.0 | 60 | every table and list function checks its input |
 | 0.15.0 | 65 | from the survey of common questions: `to_csv(null)`, `to_tsv`, `to_table`, `from_csv`, `rows_from_arrays`, `drop_empty`, `diff_docs`, `flatten_paths`, `unflatten_fields`, `format_local` |
 | 0.15.1 | 67 | the primer, the surveys, the tutorial outline brought up to date |
+| 0.15.2 | 68 | each family's design beside its code; no change to the library |
+| 0.16.0 | 70 | replies from APIs: `rows_from_pages`, `rows_from_connection`, `resolve_refs`, `rows_from_buckets`, `rows_from_calls`; `type_outline`, `merge_docs` |
 
 ## How it is checked
 

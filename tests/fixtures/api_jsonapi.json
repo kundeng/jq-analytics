@@ -1,0 +1,72 @@
+{
+ "data": [
+  {
+   "type": "articles",
+   "id": "1",
+   "attributes": {
+    "title": "Joins"
+   },
+   "relationships": {
+    "author": {
+     "data": {
+      "type": "people",
+      "id": "9"
+     }
+    },
+    "comments": {
+     "data": [
+      {
+       "type": "comments",
+       "id": "5"
+      },
+      {
+       "type": "comments",
+       "id": "6"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "articles",
+   "id": "2",
+   "attributes": {
+    "title": "Windows"
+   },
+   "relationships": {
+    "author": {
+     "data": {
+      "type": "people",
+      "id": "10"
+     }
+    },
+    "comments": {
+     "data": []
+    }
+   }
+  }
+ ],
+ "included": [
+  {
+   "type": "people",
+   "id": "9",
+   "attributes": {
+    "name": "Ada"
+   }
+  },
+  {
+   "type": "comments",
+   "id": "5",
+   "attributes": {
+    "body": "Nice"
+   }
+  },
+  {
+   "type": "comments",
+   "id": "6",
+   "attributes": {
+    "body": "More"
+   }
+  }
+ ]
+}

@@ -17,7 +17,7 @@ How each definition in `src/jq_analytics/analytics.jq` is written: the code as i
 | [50](50-hierarchies.md) | hierarchies | 2 |
 | [55](55-graphs.md) | graphs | 8 |
 | [60](60-measures-in-a-context.md) | measures in a context | 13 |
-| [65](65-shapes-in-and-out.md) | shapes in and out | 25 |
+| [65](65-shapes-in-and-out.md) | shapes in and out | 36 |
 | [70](70-intervals.md) | intervals | 5 |
 | [75](75-calendar.md) | calendar | 8 |
 | [80](80-event-paths.md) | event paths: funnels, cohorts, retention | 8 |

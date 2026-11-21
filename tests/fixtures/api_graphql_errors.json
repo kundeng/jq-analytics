@@ -1,0 +1,15 @@
+{
+ "data": {
+  "repository": {
+   "issues": null
+  }
+ },
+ "errors": [
+  {
+   "message": "Could not resolve to a Repository with the name 'nope'.",
+   "path": [
+    "repository"
+   ]
+  }
+ ]
+}

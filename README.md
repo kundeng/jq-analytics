@@ -47,7 +47,7 @@ Every function takes rows, an array of objects. What differs is which fields a r
 | graph | one edge | `{"from": "web01", "to": "db01"}` | `reachable`, `hops`, `shortest_path`, `topo_order`, `components`; `node_link` exports it |
 | star | a fact table plus dimension tables | fact `{"site_id": "s1", "amount": 40}`, dimension `{"id": "s1", "region": "east"}` | `lookup`; `rollup`, `measure`, `measure_with`, `share_of` |
 
-An event log is not a shape: its rows are a table, and the question decides whether it becomes intervals, a tree, a graph or a star. Nested documents, objects keyed by id and YAML are sources that have to become rows first: see [Shapes in and out](#shapes-in-and-out). [docs/design/05-shapes.md](docs/design/05-shapes.md) defines each shape and source, draws the conversions between them, and traces one nested export through three shapes.
+An event log is not a shape: its rows are a table, and the question decides whether it becomes intervals, a tree, a graph or a star. Nested documents, objects keyed by id, API replies and YAML are sources that have to become rows first: see [Shapes in and out](#shapes-in-and-out). [docs/design/05-shapes.md](docs/design/05-shapes.md) defines each shape and source, draws the conversions between them, and traces one nested export through three shapes.
 
 ## How the parts fit
 
@@ -125,6 +125,9 @@ The functions whose input is not a table:
 | anything: the function reads only its arguments | `hours_between`, `similarity`, `tz`, `calendar`, `bin_edges`, `tzdata_version` |
 | an object whose fields are tables | `keep_tables`, `shape` (`split_by` makes that object) |
 | an object keyed by id | `rows_from_map` |
+| an array of page replies | `rows_from_pages`, `rows_from_connection` (one reply or an array) |
+| an array of `{request, response}` records | `rows_from_calls` |
+| an object holding aggregation buckets | `rows_from_buckets` |
 | a nested tree: one root object or an array of roots | `nodes_from_nested` |
 | a measure context, inside a cell of `rollup` or `rollup_levels` | `measure`, `measure_with`, `share_of`, `without_filter`, `only_filters`, `with_filter`, `shift`, `on_calendar`, `to_date` |
 
@@ -983,6 +986,97 @@ Converters between the forms data arrives in and the [shapes](#shapes-what-the-f
   {"id": 1, "tags": ["disk", "p2"], "owner": {"team": "ops"}}
 ]
 {"host": "web01", "tags": ["p2"], "ok": false}
+```
+<!-- /example -->
+
+**Replies from APIs.** A reply is not a table: the rows sit inside an envelope, behind a cursor, beside the records they point to, or in the replies of several calls. `docs/design/05-shapes.md`, "Replies from APIs", shows each kind with a made-up reply and says where plain jq is enough (an RPC batch is `join_left` on the id). The functions take the replies the caller has already fetched; making the calls, paging and retries are the caller's.
+
+**`rows_from_pages(rows; key)`.** An array of page replies into one table; `rows` says where a page keeps its rows (`.result`, `.value`, `.data`), `key` what makes a row the same row. A key seen on two pages is an error naming both: a record created or closed between two calls pushes a row onto two pages, or onto none, and the repeat is the only trace. A page with no array of rows at that path, and a row with no key, are errors.
+
+<!-- example: api_pages -->
+```jq
+[{result: [{sys_id: "a1", number: "INC001"}, {sys_id: "a2", number: "INC002"}]}, {result: [{sys_id: "a3", number: "INC003"}]}, {result: []}] | rows_from_pages(.result; .sys_id) | map(.number)
+```
+
+```json
+["INC001", "INC002", "INC003"]
+```
+<!-- /example -->
+
+**`rows_from_connection(conn)`, `rows_from_connection(conn; $partial)`.** The nodes of a GraphQL connection as rows, each with its `cursor`. The input is one reply or an array of page replies; `conn` says where the connection is. A reply with an `errors` array is an error quoting the first message, since the server answers HTTP 200 whatever happened; with `true` as the second argument the data that came back is kept, a null connection giving no rows. A connection that lists `nodes` without `edges` gives them as they are.
+
+<!-- example: api_connection -->
+```jq
+{data: {repository: {issues: {edges: [{cursor: "c1", node: {number: 1, title: "Crash on start"}}, {cursor: "c2", node: {number: 2, title: "Add export"}}]}}}} | rows_from_connection(.data.repository.issues)
+```
+
+```json
+[
+  {"number": 1, "title": "Crash on start", "cursor": "c1"},
+  {"number": 2, "title": "Add export", "cursor": "c2"}
+]
+```
+<!-- /example -->
+
+**`resolve_refs($included; $unresolved_as)`.** Every `{type, id}` pointer in a row, at any depth, is replaced by the included record of the same type and id (the two together are the key). A pointer with no record stays as it was and is listed in the row's field `$unresolved_as`, an empty list when all were found. Two included records with one key, and a row that already has that field, are errors.
+
+<!-- example: api_refs -->
+```jq
+{data: [{type: "articles", id: "1", title: "Joins", author: {type: "people", id: "9"}}, {type: "articles", id: "2", title: "Windows", author: {type: "people", id: "10"}}], included: [{type: "people", id: "9", name: "Ada"}]} as $d | $d.data | resolve_refs($d.included; "unresolved") | map({title, author: (.author.name // null), unresolved})
+```
+
+```json
+[
+  {"title": "Joins", "author": "Ada", "unresolved": []},
+  {"title": "Windows", "author": null, "unresolved": [{"type": "people", "id": "10"}]}
+]
+```
+<!-- /example -->
+
+**`rows_from_buckets($levels)`.** Nested aggregation buckets (Elasticsearch, OpenSearch) as one row per innermost bucket: a column per level named by `$levels`, then `doc_count` and each metric under its name. A level with no buckets gives no rows; a reply deeper or shallower than `$levels`, or a bucket holding two aggregations, is an error.
+
+<!-- example: api_buckets -->
+```jq
+{by_site: {buckets: [{key: "North", doc_count: 5, by_month: {buckets: [{key: "2026-01", doc_count: 3, avg_hours: {value: 4.5}}, {key: "2026-02", doc_count: 2, avg_hours: {value: 6}}]}}, {key: "South", doc_count: 4, by_month: {buckets: [{key: "2026-01", doc_count: 4, avg_hours: {value: 2}}]}}]}} | rows_from_buckets(["site", "month"])
+```
+
+```json
+[
+  {"site": "North", "month": "2026-01", "doc_count": 3, "avg_hours": 4.5},
+  {"site": "North", "month": "2026-02", "doc_count": 2, "avg_hours": 6},
+  {"site": "South", "month": "2026-01", "doc_count": 4, "avg_hours": 2}
+]
+```
+<!-- /example -->
+
+**`rows_from_calls(rows)`.** An array of `{request, response}` records into one table; `rows` says where a record keeps its rows. Each row carries the request's fields as `request_<field>` (a request that is not an object goes in `request`), so one call's rows join to another's by them. A call with no rows at that path is an error that quotes the reply's own `error`.
+
+<!-- example: api_calls -->
+```jq
+[{request: {method: "GET", host: "web01"}, response: {result: [{id: "d1", name: "nic0"}, {id: "d2", name: "nic1"}]}}, {request: {method: "GET", host: "db01"}, response: {result: [{id: "d3", name: "eth0"}]}}] | rows_from_calls(.response.result) | map({name, host: .request_host})
+```
+
+```json
+[
+  {"name": "nic0", "host": "web01"},
+  {"name": "nic1", "host": "web01"},
+  {"name": "eth0", "host": "db01"}
+]
+```
+<!-- /example -->
+
+**`type_outline`, `merge_docs($other; $arrays)`.** `type_outline` shows the structure of any document with types in place of values: arrays as one outline of all their items, fields that only some objects have marked `?`, several types joined by `|`. `merge_docs` merges two documents, objects field by field; for two arrays `$arrays` says how: `"concat"`, `"union"` (without repeats, in order of first appearance) or `"replace"` (jq's `*` always replaces). Anything else on the two sides: the other's value, null included.
+
+<!-- example: api_outline_merge -->
+```jq
+{result: [{sys_id: "a1", priority: 2, closed_at: null}, {sys_id: "a2", priority: "3", closed_at: "2026-01-03", note: "x"}]} | type_outline, ({name: "web", ports: [80, 443], labels: {env: "prod"}} | merge_docs({name: "web-eu", ports: [443], labels: {region: "eu"}}; "union"))
+```
+
+```json
+{
+  "result": [{"closed_at": "null|string", "note?": "string", "priority": "number|string", "sys_id": "string"}]
+}
+{"name": "web-eu", "ports": [80, 443], "labels": {"env": "prod", "region": "eu"}}
 ```
 <!-- /example -->
 

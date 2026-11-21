@@ -567,6 +567,13 @@ when the year is another filter). No filter on $dim: unchanged.
 | `rows_from_arrays`, `from_csv` | CSV text into rows, the other direction |
 | `flatten_paths($sep)`, `unflatten_fields($sep)` | Nested rows as flat columns and back |
 | `drop_empty` | A document without empty values at any depth: null, `""`, `[]` and `{}` go, as fields and as array items, and a container that ends up empty goes with them |
+| `rows_from_pages(rows; key)` | The rows of a paged API, from the replies of all its calls |
+| `rows_from_connection(conn; $partial)`, `rows_from_connection(conn)` | The rows of a GraphQL connection |
+| `resolve_refs($included; $unresolved_as)` | Records that point to related records by type and id, with the related records given once beside them (JSON:API's `included`, and the same pattern in many normalised REST replies) |
+| `rows_from_buckets($levels)` | Aggregation buckets (Elasticsearch, OpenSearch and APIs that copy them) as a table with one row per innermost bucket |
+| `rows_from_calls(rows)` | Several related calls as one table |
+| `type_outline` | The structure of a document with types in place of values: the first look at an unfamiliar reply, before choosing how to unwrap it |
+| `merge_docs($other; $arrays)` | Two documents merged field by field |
 
 `unnest(f; $as)`
 
@@ -694,6 +701,77 @@ unflatten_fields: the reverse of flatten_paths and flatten_fields: a field "a.b.
 drop_empty: a document without null, "", [] or {} at any depth, fields and array items alike;
 a container left empty by that is removed too. false and 0 stay. Any value in. (For nulls only,
 jq's own del(.. | nulls).)
+```
+
+`rows_from_pages(rows; key)`
+
+```text
+rows_from_pages: the input is an array of page replies; rows says where one page keeps its rows
+(.result, .value, .data); key is what makes a row the same row (.sys_id, .id). The rows of every
+page in one table, in page order. A page with no array at that path is an error, and so is a
+row with no key or a key that appears twice: a page boundary that moved between calls repeats
+or loses rows, and the repeat is the only trace of it. An empty page contributes no rows.
+```
+
+`rows_from_connection(conn; $partial)`
+
+```text
+rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
+is one reply or an array of page replies; conn says where the connection is (.data.repository.issues).
+A reply with an errors array is an error quoting the first message; the second form with true
+keeps the data that came back beside the errors, and a connection that is null then gives no rows.
+```
+
+`resolve_refs($included; $unresolved_as)`
+
+```text
+resolve_refs: every {type, id} reference in a row, at any depth, is replaced by the record of the
+same type and id in $included (an array of records with type and id); type and id together are the
+key. A reference with no record stays as it was and is listed in the row's field $unresolved_as
+(an empty list when all resolved). Two included records with one key, or a row that already has
+the field $unresolved_as, are errors. The inserted record is not searched again for references.
+```
+
+`rows_from_buckets($levels)`
+
+```text
+rows_from_buckets: nested aggregation buckets (Elasticsearch, OpenSearch) as one row per leaf
+bucket. $levels names the grouping levels from the outside in; each becomes a column holding the
+bucket's key. The input is the aggregations object, or one aggregation with its buckets; a bucket
+may hold one further aggregation. A leaf row has doc_count and each metric under its name (the
+value of {"value": v}). Buckets given as an object keyed by name are read in key order. An empty
+bucket list gives no rows; buckets that go deeper or less deep than $levels, or two sibling
+aggregations in one bucket, are errors.
+```
+
+`rows_from_calls(rows)`
+
+```text
+rows_from_calls: the input is an array of {request, response} records, the form an audited call is
+kept in; rows says where the rows are in a record (.response.result). The rows of every call in one
+table, each carrying the request's fields as request_<field> (a request that is not an object, such
+as a URL, goes in the field request), so that a list call and its detail calls can be joined on
+them. A rows value that is one object is one row. A call with no rows at that path is an error,
+quoting the response's error when it has one; a request field that would replace a field of the
+row is an error. Batches of RPC calls are the same form and join on the id.
+```
+
+`type_outline`
+
+```text
+type_outline: the structure of any document with types in place of values: an array becomes a
+one-item array holding the outline of all its items together, an object an object of outlines, a
+field that some of the objects lack gets a ? after its name, a field with several types shows
+them joined by |. The first look at an unfamiliar reply, before choosing how to unwrap it.
+```
+
+`merge_docs($other; $arrays)`
+
+```text
+merge_docs: $other merged into the input, objects field by field and deeper; where both sides
+are arrays, $arrays says how: "concat" (both, in order), "union" (both without repeats, in
+order of first appearance) or "replace" (the other's, as jq's * always does). Anything else on
+the two sides: the other's value wins, null included, as with *. A field only the other has is added after the input's fields, in sorted order.
 ```
 
 ## Intervals

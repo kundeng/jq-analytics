@@ -1,0 +1,28 @@
+[
+ {
+  "result": [
+   {
+    "sys_id": "a1",
+    "number": "INC001",
+    "state": "New"
+   },
+   {
+    "sys_id": "a2",
+    "number": "INC002",
+    "state": "Closed"
+   }
+  ]
+ },
+ {
+  "result": [
+   {
+    "sys_id": "a3",
+    "number": "INC003",
+    "state": "New"
+   }
+  ]
+ },
+ {
+  "result": []
+ }
+]

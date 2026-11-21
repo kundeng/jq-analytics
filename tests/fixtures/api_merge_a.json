@@ -1,0 +1,14 @@
+{
+ "name": "web",
+ "ports": [
+  80,
+  443
+ ],
+ "labels": {
+  "env": "prod",
+  "tier": "1"
+ },
+ "owners": [
+  "ada"
+ ]
+}

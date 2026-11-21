@@ -1,0 +1,64 @@
+{
+ "took": 3,
+ "aggregations": {
+  "by_site": {
+   "doc_count_error_upper_bound": 0,
+   "sum_other_doc_count": 0,
+   "buckets": [
+    {
+     "key": "North",
+     "doc_count": 5,
+     "by_month": {
+      "buckets": [
+       {
+        "key": "2026-01",
+        "doc_count": 3,
+        "avg_hours": {
+         "value": 4.5
+        },
+        "max_hours": {
+         "value": 9
+        }
+       },
+       {
+        "key": "2026-02",
+        "doc_count": 2,
+        "avg_hours": {
+         "value": 6.0
+        },
+        "max_hours": {
+         "value": 7
+        }
+       }
+      ]
+     }
+    },
+    {
+     "key": "South",
+     "doc_count": 4,
+     "by_month": {
+      "buckets": [
+       {
+        "key": "2026-01",
+        "doc_count": 4,
+        "avg_hours": {
+         "value": 2.0
+        },
+        "max_hours": {
+         "value": 3
+        }
+       }
+      ]
+     }
+    },
+    {
+     "key": "East",
+     "doc_count": 0,
+     "by_month": {
+      "buckets": []
+     }
+    }
+   ]
+  }
+ }
+}

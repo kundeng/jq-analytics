@@ -1,8 +1,8 @@
 ---
 spec_id: 70-api-response-shapes
-status: DRAFT
-closed_as: null
-since: 2026-11-19
+status: CLOSED
+closed_as: SHIPPED
+since: 2026-11-21
 until: null
 epic: shapes
 features: [api-envelopes-and-pages, graphql-connections, side-loaded-records, aggregation-buckets, results-of-several-calls, type-outline, merge-documents]
@@ -51,11 +51,12 @@ Written when the sprint opens. Before any function: collect one real reply of ea
 
 ## Tasks
 
-- [ ] 1. Samples and the design section (R1); a decision per source: function or plain jq.
-- [ ] 2. The functions R2 to R6 that the decision keeps, and R8 and R9, with cases.
-- [ ] 3. Read-out notes, README, skill, feature matrix; version 0.16.0.
+- [x] 1. Samples and the design section (R1); a decision per source: function or plain jq. `docs/design/05-shapes.md`, "Replies from APIs", every example run on three engines by `tools/check_primer.py --library`; five sources get a function, RPC replies stay plain jq (`join_left` on the id); the samples are from documented shapes, decision file 2026-11-21-02.
+- [x] 2. The functions R2 to R6 that the decision keeps, and R8 and R9, with cases. Seven functions, 41 cases (33 for the five readers, 3 `type_outline`, 5 `merge_docs`), 246 in all, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2); DuckDB answers for `rows_from_pages` and `rows_from_connection`, hand-worked values for the rest.
+- [x] 3. Read-out notes, README, skill, feature matrix; version 0.16.0. Eleven definitions noted on page 65; README entries with generated examples; six skill rows; two matrix rows; version 0.16.0 in `pyproject.toml` and `__init__.py`. Not tagged or pushed: the owner's call.
 
 ## Log
 
 - 2026-11-19. Drafted from the owner's design comment that API replies, GraphQL and several related calls are missing from the shapes.
 - 2026-11-19. R8 and R9 added from the survey of the last twelve months (owner's go-ahead).
+- 2026-11-21. Shipped as 0.16.0 (committed, not tagged, not pushed). R6 took the signature `rows_from_calls(rows)`; R4 `resolve_refs($included; $unresolved_as)` replaces every `{type, id}` pointer at any depth and reports the unresolved ones in a row field (the spec's `$as`); R3 has a one-argument and a two-argument form (`; true` keeps partial data). Samples are made up from documented shapes; no live reply was read (decision 2026-11-21-02). The Design section above, written before the work, is superseded by `docs/design/05-shapes.md`.

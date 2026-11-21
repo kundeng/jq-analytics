@@ -1,6 +1,6 @@
 ### What it is for
 
-Twenty-five definitions that convert between the forms data arrives in (nested documents, objects keyed by id, CSV text) and the tables the rest of the library takes, and from those tables to what the next tool reads (CSV, TSV, a printed table, an object keyed by id, a nested tree, a node-link graph). A table here is an array of objects, one object per row. They answer "how do I get this API reply into rows", "how do I fill the gaps in this time series", and "how do I hand this result to a spreadsheet or a graph viewer".
+Thirty-six definitions that convert between the forms data arrives in (nested documents, objects keyed by id, CSV text, the replies of APIs) and the tables the rest of the library takes, and from those tables to what the next tool reads (CSV, TSV, a printed table, an object keyed by id, a nested tree, a node-link graph). A table here is an array of objects, one object per row. They answer "how do I get this API reply into rows", "how do I fill the gaps in this time series", and "how do I hand this result to a spreadsheet or a graph viewer".
 
 ```mermaid
 flowchart TD
@@ -598,3 +598,233 @@ A document without empty values at any depth: null, `""`, `[]` and `{}` go, as f
 
 - `d` works from the bottom up: it first cleans a field's value or an array's item, then tests whether what is left is empty, which is how a container emptied by the cleanup is removed in the same pass.
 - Any value can be the input, not only a table: a document, a row, a list.
+
+## rows_from_pages/2
+<!-- code: 7b111465 -->
+
+The rows of a paged API, from the replies of all its calls. `rows` says where one reply keeps its rows (`.result` for ServiceNow, `.value` for Microsoft Graph, `.data` for many others); `key` says what makes a row the same row (`.sys_id`, `.id`).
+
+### The example
+
+Three replies of a ServiceNow-shaped list call, the last one empty because the offset ran past the end:
+
+```jq run
+[{result: [{sys_id: "a1", number: "INC001"}, {sys_id: "a2", number: "INC002"}]},
+ {result: [{sys_id: "a3", number: "INC003"}]},
+ {result: []}]
+| rows_from_pages(.result; .sys_id)
+```
+
+One table of three rows, in page order. Plain jq for this is `map(.result[])`, and it is right as long as the pages do not overlap.
+
+### What is refused
+
+When a record is created or closed between two calls, the next page starts one row early or late, and a row is then on two pages or on none. The repeat is the only trace of it, so a key seen twice is an error naming the key and both pages:
+
+```jq run
+[{result: [{sys_id: "a1"}, {sys_id: "a2"}]}, {result: [{sys_id: "a2"}, {sys_id: "a3"}]}]
+| try rows_from_pages(.result; .sys_id) catch .
+```
+
+A page with no array of rows at that path (an error reply, a changed field name) and a row whose key is null are errors too. A row lost between two pages leaves no trace in the replies; compare the count with the API's own total when it gives one.
+
+### The definition
+
+<!-- definition -->
+
+- `_list`: the input must be an array of replies.
+- For each page, `[$p | rows]` collects what the `rows` filter gives, so that none, or two, are caught as "no array of rows" and not passed over; each row is paired with its page number and its key as JSON text, so `1` and `"1"` are different keys, as everywhere in the library.
+- The `reduce` records the page of each key and stops at the first key it has seen.
+
+## _connection_rows/3, rows_from_connection/2, rows_from_connection/1
+<!-- code: 19d29868 -->
+
+The rows of a GraphQL connection. A connection is the list a GraphQL API returns when it pages: `edges`, each with a `cursor` and a `node`, and a `pageInfo`. The nodes are the rows; the cursor is kept in each row so that the next call can start after it.
+
+### The example
+
+A reply for a repository's issues. Each issue holds a nested connection of its own (`labels`), which stays a value in the row; unwrap it with a second call to this function when it is wanted as rows.
+
+```jq run
+{data: {repository: {issues: {pageInfo: {hasNextPage: true, endCursor: "c2"}, edges: [
+  {cursor: "c1", node: {number: 1, title: "Crash on start", labels: {nodes: [{name: "bug"}]}}},
+  {cursor: "c2", node: {number: 2, title: "Add export", labels: {nodes: []}}}]}}}}
+| rows_from_connection(.data.repository.issues)
+```
+
+An array of replies (one per page) is accepted as well, and a connection that lists `nodes` without `edges` gives the nodes as they are, with no cursor.
+
+### What is refused
+
+GraphQL answers HTTP 200 with an `errors` array and whatever data it could get. Reading the data alone passes an error off as an empty list:
+
+```jq run
+{data: {repository: {issues: null}}, errors: [{message: "Could not resolve to a Repository with the name 'nope'.", path: ["repository"]}]}
+| (try rows_from_connection(.data.repository.issues) catch .),
+  rows_from_connection(.data.repository.issues; true)
+```
+
+The first form is an error quoting the first message. The second, with `true`, keeps whatever came back: here a null connection gives no rows. A node that already has a field named `cursor` is an error, since the cursor would replace it.
+
+### The definition
+
+<!-- definition -->
+
+- `_connection_rows` handles one reply: the type check, the `errors` check (unless `$partial`), then `[conn]`, which finds the connection at the given path and is empty when the path leads nowhere; a missing connection is an error unless the reply has errors, which already explain it.
+- `edges` become `node + {cursor}`; `nodes` are taken as they are.
+- `rows_from_connection(conn; $partial)` runs it for each reply and concatenates; the one-argument form is `$partial` false.
+
+## _is_ref/0, resolve_refs/2
+<!-- code: 260e8c36 -->
+
+Records that point to related records by type and id, with the related records given once beside them (JSON:API's `included`, and the same pattern in many normalised REST replies). Each pointer `{type, id}` is replaced by the record it points to.
+
+### The example
+
+```jq run
+{data: [{type: "articles", id: "1", title: "Joins", author: {type: "people", id: "9"}},
+        {type: "articles", id: "2", title: "Windows", author: {type: "people", id: "10"}}],
+ included: [{type: "people", id: "9", name: "Ada"}]} as $d
+| $d.data | resolve_refs($d.included; "unresolved")
+```
+
+Article 1's author is now Ada's record. Article 2 points to person 10, who is not in `included`: the pointer stays as it was and is listed in the row's `unresolved` field, which is the empty list on a row whose pointers were all found. Real replies leave records out on purpose (sparse inclusion), so a missing one is reported and not refused.
+
+### What is refused
+
+Type and id together are the key: person 9 and comment 9 are different records. Two included records with the same pair, a row that already has the field named for the report, and a row that is not an object are errors.
+
+### The definition
+
+<!-- definition -->
+
+- `_is_ref`: an object whose keys are exactly `id` and `type`.
+- `$idx` is an object keyed by the JSON text of `[type, id]`; building it is where a duplicate is found.
+- `w` walks a row: a pointer becomes its record (or stays), other objects and arrays are walked, and an inserted record is not walked again, so a record that points back cannot loop.
+- The unresolved list is every pointer in the original row that has no entry in `$idx`.
+
+## rows_from_buckets/1
+<!-- code: 03dc894f -->
+
+Aggregation buckets (Elasticsearch, OpenSearch and APIs that copy them) as a table with one row per innermost bucket. The reply nests one level of `buckets` per grouping, with the counts and metrics at the leaves; a table of those leaves is what the rest of the library takes.
+
+### The example
+
+```jq run
+{by_site: {buckets: [
+  {key: "North", doc_count: 5, by_month: {buckets: [
+    {key: "2026-01", doc_count: 3, avg_hours: {value: 4.5}},
+    {key: "2026-02", doc_count: 2, avg_hours: {value: 6}}]}},
+  {key: "South", doc_count: 4, by_month: {buckets: [
+    {key: "2026-01", doc_count: 4, avg_hours: {value: 2}}]}}]}}
+| rows_from_buckets(["site", "month"])
+```
+
+`$levels` names the grouping columns from the outside in. A leaf has `doc_count`, and each metric appears under its own name with the `value` taken out of `{"value": 4.5}`. A bucket that has no buckets below it (a site with no months) gives no row: an empty level is an empty table, not an error.
+
+### What is refused
+
+A reply that goes deeper or less deep than `$levels`, or a bucket that holds two aggregations beside each other, is an error naming the level: guessing which one is meant would give a different table on the next query.
+
+```jq run
+{by_site: {buckets: [{key: "North", doc_count: 5}]}} | try rows_from_buckets(["site", "month"]) catch .
+```
+
+### The definition
+
+<!-- definition -->
+
+- `sub` finds the aggregations in an object: the fields whose value has `buckets`.
+- `holder($i; $acc)` is one level: with no aggregation below, it is a leaf (and must be at the last level); with one, it takes each bucket and goes down with the key added to the row so far.
+- `blist` reads buckets given as an array or as an object keyed by name (a `filters` aggregation), in key order.
+- `metrics` is the bucket's remaining fields.
+- Given a single aggregation (`.aggregations.by_site`), the function wraps it first.
+
+## rows_from_calls/1
+<!-- code: eb58157d -->
+
+Several related calls as one table. A list call, then one call per item; or the same call to several systems; or a batch of RPC calls. Kept as `{request, response}` records, which is the form an audited call has, each row carries the fields of the request it came from, so that one call's rows can be joined to another's.
+
+### The example
+
+A device list asked of three hosts; the third has none:
+
+```jq run
+[{request: {method: "GET", host: "web01"}, response: {result: [{id: "d1", name: "nic0"}, {id: "d2", name: "nic1"}]}},
+ {request: {method: "GET", host: "db01"}, response: {result: [{id: "d3", name: "eth0"}]}},
+ {request: {method: "GET", host: "app07"}, response: {result: []}}]
+| rows_from_calls(.response.result)
+```
+
+Request fields are prefixed `request_`, so they cannot be mistaken for the reply's. The host a row came from is `request_host`, which `join_left` and the others take as a key. A request that is not an object, a URL for one, goes in a single field `request`.
+
+### What is refused
+
+A call whose reply has no rows at that path is an error, and quotes the reply's `error` when it has one; a request field that would replace a field of the row is an error:
+
+```jq run
+[{request: {id: 2}, response: {id: 2, error: {code: -32000, message: "host down"}}}]
+| try rows_from_calls(.response.result) catch .
+```
+
+A rows value that is one object (an RPC reply) is one row. Calls are not made here: fetching, authentication and retry stay with the caller, which keeps each reply with its request.
+
+### The definition
+
+<!-- definition -->
+
+- `_table`: the input must be an array of records.
+- For each call, `[$c | rows]` is the rows filter's result, which must be an array or an object; `$q` is the request's fields with the prefix.
+- Each row gets `$q` added, after checking that none of its names is taken.
+
+## _outline/1, type_outline/0
+<!-- code: 129d85d2 -->
+
+The structure of a document with types in place of values: the first look at an unfamiliar reply, before choosing how to unwrap it. (`shape` gives the row counts and field names of tables; this reads any document.)
+
+### The example
+
+Two incident rows from a ServiceNow-shaped reply:
+
+```jq run
+{result: [
+  {sys_id: "a1", priority: 2, assigned_to: {value: "u1", link: "x"}, tags: ["p2", "net"], closed_at: null},
+  {sys_id: "a2", priority: "3", assigned_to: "", tags: [], closed_at: "2026-01-03", note: "x"}],
+ meta: {total: 2}}
+| type_outline
+```
+
+Read it as: `result` is a list of rows; every row has `sys_id`; `priority` is a number in one row and a string in the other (`"number|string"`); `closed_at` is null or a string; `note?` is missing from some rows; `tags` is a list of strings; `assigned_to` is a string in one row and an object in the other, which `"one of"` lists. Those are the traps of this reply, found without reading the rows.
+
+### The definition
+
+<!-- definition -->
+
+- `_outline($vals)` takes all the values seen at one position. The scalar types are collected and joined; the objects are merged by field name (a field some of them lack gets `?`); the arrays' items are pooled and outlined together; if more than one kind is present they are listed under `"one of"`.
+- Object fields come out in sorted order, the same on every engine.
+
+## merge_docs/2
+<!-- code: c4e01c85 -->
+
+Two documents merged field by field. jq's own `*` does this for objects but replaces an array whole, so `{"owners": ["ada"]} * {"owners": ["bo"]}` loses Ada. `merge_docs` lets the caller choose.
+
+### The example
+
+```jq run
+{name: "web", ports: [80, 443], labels: {env: "prod", tier: "1"}, owners: ["ada"]} as $a
+| {name: "web-eu", ports: [443, 8443], labels: {tier: "2", region: "eu"}, owners: ["ada", "bo"]} as $b
+| ["concat", "union", "replace"] | map(. as $m | $a | merge_docs($b; $m) | {$m, ports, owners})
+```
+
+`concat` keeps every item of both arrays (443 twice), `union` keeps each value once in order of first appearance, `replace` takes the other's array, as `*` does. In every mode objects merge deeply: `labels` has `env` from the first document, `tier` from the second and `region` added.
+
+### What is refused
+
+Any other mode is an error naming the accepted ones. Where the two sides are different kinds (an object and an array, or a null), the other's value wins, null included, as with `*`.
+
+### The definition
+
+<!-- definition -->
+
+- `m($a; $b)` merges one position: two objects, field by field (`reduce` over the other's keys); two arrays, by the mode; anything else, `$b`.
+- `union` appends each item of both arrays unless it is already there; `any(.[]; . == $x)` compares by value.

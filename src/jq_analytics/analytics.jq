@@ -948,6 +948,161 @@ def drop_empty:
          elif type == "array" then map(d | select(_e | not)) else . end;
   d;
 
+# --- replies from APIs: the rows inside an envelope, a connection, side-loaded records, buckets, several calls
+
+# rows_from_pages: the input is an array of page replies; rows says where one page keeps its rows
+# (.result, .value, .data); key is what makes a row the same row (.sys_id, .id). The rows of every
+# page in one table, in page order. A page with no array at that path is an error, and so is a
+# row with no key or a key that appears twice: a page boundary that moved between calls repeats
+# or loses rows, and the repeat is the only trace of it. An empty page contributes no rows.
+def rows_from_pages(rows; key): _list("rows_from_pages")
+  | [to_entries[] | .key as $i | .value as $p | ([$p | rows]) as $r
+     | if ($r | length) == 1 and ($r[0] | type) == "array" then $r[0][] | {page: ($i + 1), row: .}
+       else error("rows_from_pages: page \($i + 1) has no array of rows at that path") end
+     | . as $x | ([$x.row | key]) as $k
+     | if ($k | length) != 1 or $k[0] == null then error("rows_from_pages: a row on page \($x.page) has no key")
+       else $x + {k: ($k[0] | tojson)} end]
+  | (reduce .[] as $x ({};
+       if has($x.k) then error("rows_from_pages: the key \($x.k) is on page \(.[$x.k]) and again on page \($x.page); the pages overlap, or a row moved between the calls")
+       else .[$x.k] = $x.page end)) as $seen
+  | map(.row);
+
+# the rows of one GraphQL connection reply: each edge's node with its cursor; a connection that
+# lists nodes without edges has no cursors; errors beside the data are an error unless $partial
+def _connection_rows($i; conn; $partial):
+  if type != "object" then error("rows_from_connection: reply \($i + 1) is \(_what), not an object") else . end
+  | (.errors // []) as $errs
+  | if ($errs | length) > 0 and ($partial | not)
+    then error("rows_from_connection: reply \($i + 1) has errors, the first: \($errs[0].message // ($errs[0] | tojson) | tojson). Pass true as the second argument to keep the partial data.")
+    else . end
+  | ([conn]) as $c
+  | if ($c | length) != 1 or $c[0] == null
+    then (if ($errs | length) > 0 then [] else error("rows_from_connection: reply \($i + 1) has no connection at that path") end)
+    else $c[0] | if type == "array" then .
+         elif (.edges | type) == "array"
+         then [.edges[] | . as $e | $e.node | if type != "object" then error("rows_from_connection: an edge of reply \($i + 1) has no node")
+              elif has("cursor") then error("rows_from_connection: a node of reply \($i + 1) already has a field named cursor")
+              else . + {cursor: $e.cursor} end]
+         elif (.nodes | type) == "array" then .nodes
+         else error("rows_from_connection: the connection of reply \($i + 1) has neither edges nor nodes") end end;
+
+# rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
+# is one reply or an array of page replies; conn says where the connection is (.data.repository.issues).
+# A reply with an errors array is an error quoting the first message; the second form with true
+# keeps the data that came back beside the errors, and a connection that is null then gives no rows.
+def rows_from_connection(conn; $partial):
+  (if type == "array" then . else [.] end) | to_entries
+  | map(.key as $i | .value | _connection_rows($i; conn; $partial)) | add // [];
+def rows_from_connection(conn): rows_from_connection(conn; false);
+
+# a resource identifier of JSON:API: an object that holds a type and an id and nothing else
+def _is_ref: type == "object" and (keys | sort) == ["id", "type"];
+
+# resolve_refs: every {type, id} reference in a row, at any depth, is replaced by the record of the
+# same type and id in $included (an array of records with type and id); type and id together are the
+# key. A reference with no record stays as it was and is listed in the row's field $unresolved_as
+# (an empty list when all resolved). Two included records with one key, or a row that already has
+# the field $unresolved_as, are errors. The inserted record is not searched again for references.
+def resolve_refs($included; $unresolved_as): _table("resolve_refs"; "the input")
+  | ($included | _table("resolve_refs"; "the included table")) as $inc
+  | (reduce $inc[] as $r ({}; ([$r.type, $r.id] | tojson) as $k
+       | if has($k) then error("resolve_refs: the included records hold \($k) twice") else .[$k] = $r end)) as $idx
+  | def w: if _is_ref then ($idx[[.type, .id] | tojson] // .)
+           elif type == "object" then map_values(w)
+           elif type == "array" then map(w) else . end;
+  to_entries | map(.key as $i | .value | . as $row
+    | if type != "object" then error("resolve_refs: row \($i + 1) is \(_what), not an object")
+      elif has($unresolved_as) then error("resolve_refs: row \($i + 1) already has a field named \($unresolved_as)")
+      else map_values(w) + {($unresolved_as): [$row[] | .. | select(_is_ref) | select($idx[[.type, .id] | tojson] == null)]} end);
+
+# rows_from_buckets: nested aggregation buckets (Elasticsearch, OpenSearch) as one row per leaf
+# bucket. $levels names the grouping levels from the outside in; each becomes a column holding the
+# bucket's key. The input is the aggregations object, or one aggregation with its buckets; a bucket
+# may hold one further aggregation. A leaf row has doc_count and each metric under its name (the
+# value of {"value": v}). Buckets given as an object keyed by name are read in key order. An empty
+# bucket list gives no rows; buckets that go deeper or less deep than $levels, or two sibling
+# aggregations in one bucket, are errors.
+def rows_from_buckets($levels):
+  def sub: [to_entries[] | select((.value | type) == "object" and (.value | has("buckets")))];
+  def blist: if type == "array" then . elif type == "object" then to_entries | sort_by(.key) | map(.value + {key: .key})
+             else error("rows_from_buckets: buckets is \(_what), not an array or an object") end;
+  def metrics: to_entries
+    | map(select(.key != "key" and .key != "key_as_string" and .key != "doc_count"
+                 and ((.value | type) != "object" or (.value | has("buckets") | not)))
+          | {key, value: (if (.value | type) == "object" and (.value | has("value")) then .value.value else .value end)})
+    | from_entries;
+  def holder($i; $acc):
+    sub as $s
+    | if ($s | length) == 0 then
+        (if $i != ($levels | length) then error("rows_from_buckets: the buckets stop at level \($i), $levels names \($levels | length)") else . end)
+        | [$acc + (if has("doc_count") then {doc_count} else {} end) + metrics]
+      elif ($s | length) > 1 then error("rows_from_buckets: one bucket holds \($s | length) aggregations (\($s | map(.key) | join(", "))); keep one")
+      elif $i >= ($levels | length) then error("rows_from_buckets: the buckets go deeper than $levels, which names \($levels | length)")
+      else $s[0].value.buckets | blist | map(. as $b | $b | holder($i + 1; $acc + {($levels[$i]): $b.key})) | add // [] end;
+  if ($levels | length) == 0 then error("rows_from_buckets: $levels names no level")
+  elif type != "object" then error("rows_from_buckets: the input is \(_what), not an aggregations object")
+  else (if has("buckets") then {aggregation: .} else . end) | holder(0; {}) end;
+
+# rows_from_calls: the input is an array of {request, response} records, the form an audited call is
+# kept in; rows says where the rows are in a record (.response.result). The rows of every call in one
+# table, each carrying the request's fields as request_<field> (a request that is not an object, such
+# as a URL, goes in the field request), so that a list call and its detail calls can be joined on
+# them. A rows value that is one object is one row. A call with no rows at that path is an error,
+# quoting the response's error when it has one; a request field that would replace a field of the
+# row is an error. Batches of RPC calls are the same form and join on the id.
+def rows_from_calls(rows): _table("rows_from_calls"; "the input")
+  | to_entries | map(.key as $i | .value as $c
+    | if ($c | type) != "object" or ($c | has("request") | not) then error("rows_from_calls: call \($i + 1) is not a {request, response} record") else . end
+    | ([$c | rows]) as $r
+    | if ($r | length) != 1 or ($r[0] | type) != "array" and ($r[0] | type) != "object"
+      then error("rows_from_calls: call \($i + 1) has no rows at that path\(if ($c.response | type) == "object" and ($c.response | has("error")) then ": " + ($c.response.error | .message // tojson) else "" end)")
+      else . end
+    | (if ($c.request | type) == "object" then ($c.request | with_entries(.key |= "request_" + .)) else {request: $c.request} end) as $q
+    | ($r[0] | if type == "array" then . else [.] end)[]
+    | . as $row
+    | if type != "object" then error("rows_from_calls: call \($i + 1) has a row that is \(_what), not an object")
+      else ([$q | keys[] | . as $k | select($row | has($k))]) as $clash
+           | if ($clash | length) > 0 then error("rows_from_calls: call \($i + 1) would replace the field \($clash[0]) of its row with the request's")
+             else $row + $q end end);
+
+# the outline of the values seen at one position: scalars by type name (joined with | when they
+# differ), objects by field (a field missing from some of the objects ends in ?), arrays by the
+# outline of all their items together; different kinds at one position are listed under "one of"
+def _outline($vals):
+  ($vals | map(select(type != "object" and type != "array") | type) | unique) as $sc
+  | ($vals | map(select(type == "object"))) as $os
+  | ($vals | map(select(type == "array"))) as $as
+  | [ (if ($sc | length) > 0 then ($sc | join("|")) else empty end),
+      (if ($os | length) > 0 then
+         ($os | map(keys[]) | unique | map(. as $k | ([$os[] | select(has($k))]) as $h
+            | {key: (if ($h | length) < ($os | length) then $k + "?" else $k end), value: _outline([$h[] | .[$k]])})
+          | from_entries) else empty end),
+      (if ($as | length) > 0 then ($as | add) as $items | (if ($items | length) == 0 then [] else [_outline($items)] end) else empty end) ]
+  | if length == 1 then .[0] else {"one of": .} end;
+
+# type_outline: the structure of any document with types in place of values: an array becomes a
+# one-item array holding the outline of all its items together, an object an object of outlines, a
+# field that some of the objects lack gets a ? after its name, a field with several types shows
+# them joined by |. The first look at an unfamiliar reply, before choosing how to unwrap it.
+def type_outline: _outline([.]);
+
+# merge_docs: $other merged into the input, objects field by field and deeper; where both sides
+# are arrays, $arrays says how: "concat" (both, in order), "union" (both without repeats, in
+# order of first appearance) or "replace" (the other's, as jq's * always does). Anything else on
+# the two sides: the other's value wins, null included, as with *. A field only the other has is added after the input's fields, in sorted order.
+def merge_docs($other; $arrays):
+  def m($a; $b):
+    if ($a | type) == "object" and ($b | type) == "object"
+    then reduce ($b | keys[]) as $k ($a; .[$k] = (if has($k) then m($a[$k]; $b[$k]) else $b[$k] end))
+    elif ($a | type) == "array" and ($b | type) == "array"
+    then (if $arrays == "concat" then $a + $b
+          elif $arrays == "union" then reduce ($a + $b)[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end)
+          else $b end)
+    else $b end;
+  if $arrays != "concat" and $arrays != "union" and $arrays != "replace"
+  then error("merge_docs: $arrays is \($arrays | tojson); use \"concat\", \"union\" or \"replace\"")
+  else m(.; $other) end;
+
 # ---------------------------------------------------------------- intervals
 
 # Intervals are rows with a key, a start and an end, [start, end): closed at the start, open at

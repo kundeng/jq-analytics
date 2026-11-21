@@ -1,0 +1,46 @@
+[
+ {
+  "request": {
+   "method": "GET",
+   "path": "/devices",
+   "host": "web01"
+  },
+  "response": {
+   "result": [
+    {
+     "id": "d1",
+     "name": "nic0"
+    },
+    {
+     "id": "d2",
+     "name": "nic1"
+    }
+   ]
+  }
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/devices",
+   "host": "db01"
+  },
+  "response": {
+   "result": [
+    {
+     "id": "d3",
+     "name": "eth0"
+    }
+   ]
+  }
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/devices",
+   "host": "app07"
+  },
+  "response": {
+   "result": []
+  }
+ }
+]

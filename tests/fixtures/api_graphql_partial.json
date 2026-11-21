@@ -1,0 +1,26 @@
+{
+ "data": {
+  "repository": {
+   "issues": {
+    "edges": [
+     {
+      "cursor": "c1",
+      "node": {
+       "number": 1,
+       "title": "Crash on start"
+      }
+     }
+    ]
+   }
+  },
+  "viewer": null
+ },
+ "errors": [
+  {
+   "message": "viewer is not available",
+   "path": [
+    "viewer"
+   ]
+  }
+ ]
+}

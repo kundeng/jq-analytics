@@ -1,0 +1,38 @@
+{
+ "data": {
+  "repository": {
+   "issues": {
+    "pageInfo": {
+     "hasNextPage": true,
+     "endCursor": "c2"
+    },
+    "edges": [
+     {
+      "cursor": "c1",
+      "node": {
+       "number": 1,
+       "title": "Crash on start",
+       "labels": {
+        "nodes": [
+         {
+          "name": "bug"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cursor": "c2",
+      "node": {
+       "number": 2,
+       "title": "Add export",
+       "labels": {
+        "nodes": []
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

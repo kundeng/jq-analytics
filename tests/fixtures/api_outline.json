@@ -1,0 +1,30 @@
+{
+ "result": [
+  {
+   "sys_id": "a1",
+   "number": "INC001",
+   "priority": 2,
+   "assigned_to": {
+    "value": "u1",
+    "link": "x"
+   },
+   "tags": [
+    "p2",
+    "net"
+   ],
+   "closed_at": null
+  },
+  {
+   "sys_id": "a2",
+   "number": "INC002",
+   "priority": "3",
+   "assigned_to": "",
+   "tags": [],
+   "closed_at": "2026-01-03",
+   "note": "x"
+  }
+ ],
+ "meta": {
+  "total": 2
+ }
+}

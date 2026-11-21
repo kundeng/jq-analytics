@@ -96,6 +96,12 @@ Find the question; the shape tells you what one row must be; then read those fun
 | Hand the result to another tool | a table | `to_csv`, `to_tsv` (`null` for every column, nested values as JSON text), `to_map`, `node_link`, `nested_from_nodes` |
 | Print rows as columns in a terminal | a table | `to_table` |
 | Read a CSV file | the file's text, read with `jq -Rs` | `from_csv`, then `cast_columns`; `rows_from_arrays` for `[header, row, ...]` |
+| An API reply: rows in an envelope, paged | the replies, collected into an array | `type_outline` first to see its structure; `rows_from_pages(.result; .sys_id)`; a repeated key is an error |
+| A GraphQL reply | one reply or an array of page replies | `rows_from_connection(.data.x.y)` (`; true` keeps partial data beside `errors`) |
+| Records that point to others by type and id (JSON:API) | rows and the `included` records | `resolve_refs($included; "unresolved")` |
+| Aggregation buckets (Elasticsearch, OpenSearch) | the aggregations object | `rows_from_buckets(["site", "month"])`, one column per level |
+| A list call and its detail calls; calls to several systems | `{request, response}` records | `rows_from_calls(.response.result)`, then a join on `request_<field>` |
+| Combine two documents, arrays included | two objects | `merge_docs($other; "concat" or "union" or "replace")` |
 
 ## What the names do not tell you
 

@@ -1,0 +1,22 @@
+{
+ "aggregations": {
+  "by_site": {
+   "buckets": [
+    {
+     "key": "North",
+     "doc_count": 5,
+     "avg_hours": {
+      "value": 4.5
+     }
+    },
+    {
+     "key": "South",
+     "doc_count": 4,
+     "avg_hours": {
+      "value": 2.0
+     }
+    }
+   ]
+  }
+ }
+}

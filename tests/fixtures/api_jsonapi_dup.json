@@ -1,0 +1,32 @@
+{
+ "data": [
+  {
+   "type": "articles",
+   "id": "1",
+   "relationships": {
+    "author": {
+     "data": {
+      "type": "people",
+      "id": "9"
+     }
+    }
+   }
+  }
+ ],
+ "included": [
+  {
+   "type": "people",
+   "id": "9",
+   "attributes": {
+    "name": "Ada"
+   }
+  },
+  {
+   "type": "people",
+   "id": "9",
+   "attributes": {
+    "name": "Ada again"
+   }
+  }
+ ]
+}

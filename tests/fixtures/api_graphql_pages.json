@@ -1,0 +1,36 @@
+[
+ {
+  "data": {
+   "repository": {
+    "issues": {
+     "edges": [
+      {
+       "cursor": "c1",
+       "node": {
+        "number": 1,
+        "title": "Crash on start"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "data": {
+   "repository": {
+    "issues": {
+     "edges": [
+      {
+       "cursor": "c2",
+       "node": {
+        "number": 2,
+        "title": "Add export"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+]

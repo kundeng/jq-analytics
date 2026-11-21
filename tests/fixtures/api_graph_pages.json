@@ -1,0 +1,25 @@
+[
+ {
+  "@odata.context": "x",
+  "value": [
+   {
+    "id": "u1",
+    "displayName": "Ada"
+   },
+   {
+    "id": "u2",
+    "displayName": "Bo"
+   }
+  ],
+  "@odata.nextLink": "https://example.test/users?$skiptoken=1"
+ },
+ {
+  "@odata.context": "x",
+  "value": [
+   {
+    "id": "u3",
+    "displayName": "Cy"
+   }
+  ]
+ }
+]
