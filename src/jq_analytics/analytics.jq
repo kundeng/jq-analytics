@@ -1627,3 +1627,62 @@ def join_fuzzy($right; lblock; rblock; lstr; rstr; $min; $as): _table("join_fuzz
                | if $sim >= $min and (. == null or $sim > .similarity) then {similarity: $sim, row: $c.r} else . end)
          end) as $m
       | $l + {($as): $m});
+
+# ---------------------------------------------------------------- table checks
+
+# check_unique: the rows whose key is shared, as {key, count, rows} per key in order of first
+# appearance, rows being 1-based row numbers. Rows with a null key are always reported, as one group
+# (key null): a null key never matches in a join, which is how rows get lost. An empty result means
+# the keys are unique. The key is a filter run on each row; keys are compared by their JSON text.
+def check_unique(key): _table("check_unique"; "the input")
+  | [to_entries[] | {n: (.key + 1), k: (.value | key)}]
+  | group_by(.k | tojson) | map({key: .[0].k, count: length, rows: map(.n)})
+  | map(select(.count > 1 or .key == null)) | sort_by(.rows[0]);
+
+# the rules check_columns knows, and the types
+def _check_rules: ["type", "required", "nullable", "min", "max", "in", "pattern"];
+
+# check_columns: $spec maps a field name to rules, any of: type ("number", "string", "boolean",
+# "array", "object"), required (the field must be present), nullable (false: null is a violation),
+# min and max (numbers), in (a list of allowed values), pattern (a regular expression a string
+# must match). The result is a table of violations {row, field, rule, value}, rows in order and
+# fields in name order; empty means the table passes. A null value is judged by nullable only, and
+# a missing field by required only. Values are checked as they are: the string "5" is not a number
+# (cast_columns first). An unknown rule or type, or an in that is not a list, is an error.
+def check_columns($spec): _table("check_columns"; "the input") as $rows
+  | ($spec | to_entries | sort_by(.key)) as $fields
+  | [$fields[] | .key as $f | .value | keys[] | select(. as $k | _check_rules | index($k) | not)
+     | error("check_columns: field \($f | tojson) has the unknown rule \(. | tojson); the rules are \(_check_rules | join(", "))")] as $_
+  | [$fields[] | .key as $f | .value | select(has("type")) | .type
+     | select(. != "number" and . != "string" and . != "boolean" and . != "array" and . != "object")
+     | error("check_columns: field \($f | tojson) has type \(. | tojson); use number, string, boolean, array or object")] as $_
+  | [$fields[] | .key as $f | .value | select(has("in") and (.in | type) != "array")
+     | error("check_columns: the in rule of field \($f | tojson) is not a list")] as $_
+  | [$rows | to_entries[] | .key as $i | .value as $r
+     | $fields[] | .key as $f | .value as $s
+     | if ($r | type) != "object" then error("check_columns: row \($i + 1) is \($r | _what), not an object")
+       elif ($r | has($f) | not) then (if ($s.required // false) then {row: ($i + 1), field: $f, rule: "required", value: null} else empty end)
+       else $r[$f] as $v
+         | if $v == null then (if $s.nullable == false then {row: ($i + 1), field: $f, rule: "nullable", value: null} else empty end)
+           else ({row: ($i + 1), field: $f, value: $v}) as $x
+             | (if ($s | has("type")) and ($v | type) != $s.type then $x + {rule: "type"} else empty end),
+               (if ($s | has("min")) and ($v | type) == "number" and $v < $s.min then $x + {rule: "min"} else empty end),
+               (if ($s | has("max")) and ($v | type) == "number" and $v > $s.max then $x + {rule: "max"} else empty end),
+               (if ($s | has("in")) and ($s.in | index([$v]) | not) then $x + {rule: "in"} else empty end),
+               (if ($s | has("pattern")) and ($v | type) == "string" and ($v | test($s.pattern) | not) then $x + {rule: "pattern"} else empty end)
+           end
+       end
+     | {row, field, rule, value}];
+
+# an object as JSON text with its keys sorted, so that a message reads the same on every engine
+# (gojq sorts keys, the others keep the written order); a nested object inside it is written as it is
+def _sorted_text: if type == "object" then "{" + (to_entries | sort_by(.key) | map("\(.key | tojson):\(.value | tojson)") | join(",")) + "}" else tojson end;
+
+# assert_table: the input table, unchanged, when every violation table that checks gives is empty
+# (checks is a filter that may give several: check_unique(.id), check_columns({...})); otherwise an
+# error giving how many violations there are and the first three. For a flow that must not go on
+# with a bad table.
+def assert_table(checks): . as $t
+  | [$t | checks | .[]] as $v
+  | if ($v | length) == 0 then $t
+    else error("assert_table: \($v | length) violation\(if ($v | length) == 1 then "" else "s" end); the first: \($v[:3] | map(_sorted_text) | join("; "))") end;

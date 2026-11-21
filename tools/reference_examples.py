@@ -149,6 +149,7 @@ PROFILE_EXAMPLES: dict[str, tuple[str, bool, bool]] = {
     "time_bucket": ('[1772953200, 1773039600, 1793511000, 1793514600] | map(time_bucket("day"; "America/Detroit") | {start: ., label: format_local("America/Detroit"; "%Y-%m-%d %H:%M")})', False, True),
     "duration": ('["1h30m", "90 s", "2d 3h", "1.5h", "250ms", "PT1H30M"] | map(parse_duration), ([5400, 7199, 0, -90, 172800, 90061.5] | map(format_duration)), ([90061.5] | map(format_duration(3)))', False, True),
     "rolling_fill": ('[{t: 0, v: 1}, {t: 5, v: null}, {t: 5, v: 3}, {t: 20, v: 10}, {t: 21, v: null}] | window(.t >= 0; .t; "mean10"; rolling(.t; 10; .v; mean)) | window(.t >= 0; .t; "down"; fill_down(.v)) | window(.t >= 0; .t; "up"; fill_up(.v)) | map([.t, .v, .mean10, .down, .up])', False, True),
+    "table_checks": ('[{id: 1, n: 5, c: "x"}, {id: 1, n: 250, c: "q"}, {id: 2, n: null}] as $t | ($t | check_unique(.id)), ($t | check_columns({n: {type: "number", nullable: false, max: 100}, c: {required: true, in: ["x", "y"]}}))', False, True),
     "diff_docs": ('{host: "web01", tags: ["disk", "p2"], owner: {team: "ops"}} | diff_docs({host: "web01", tags: ["disk"], owner: {team: "net", lead: "kim"}})', False, True),
 }
 EXAMPLES.update(PROFILE_EXAMPLES)

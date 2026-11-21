@@ -1,7 +1,7 @@
 ---
 spec_id: 105-table-checks
-status: DRAFT
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-21
 until: null
 epic: quality
@@ -33,14 +33,24 @@ JSON Schema (`$ref`, `oneOf`, nested object rules), cross-table references (a fo
 
 ## Design
 
-To be written when the spec opens: the violation row shape, why the checks return rows and only `assert_table` raises (so that a flow can write them to a file and a person can read them), how the rules are ordered, the worked case on the library's made-up service requests with one of each violation, and what `profile` already says (present, missing, empty, type per column) so that the two do not drift: `profile` describes, `check_columns` judges.
+**The violation row.** `{row, field, rule, value}`: row 1-based, the field name, the rule that failed (`type`, `required`, `nullable`, `min`, `max`, `in`, `pattern`) and the value as found. Rows are in table order and then field-name order, sorted so that every engine lists them alike. `check_unique` rows are `{key, count, rows}`, one per repeated key, groups in order of first appearance.
+
+**Why the checks return rows.** Only `assert_table` raises, so that a flow can write the violations to a file for a person to read and decide, instead of stopping at the first. `assert_table(checks)` takes a filter that may give several violation tables (the comma gives two), counts all their rows together, and gives the count and the first three in its message; a pass returns the table unchanged, so it can sit in the middle of a pipeline.
+
+**Ordering of the rules for one value.** A missing field is `required`'s alone and a null is `nullable`'s alone: a missing field is not also reported as null, and a null is not also reported as the wrong type. For any other value the rules `type`, `min`, `max`, `in`, `pattern` are tried in that order; `min` and `max` apply to numbers and `pattern` to strings, so a string in a number field is one `type` violation and not four.
+
+**Worked case.** Rows `{id 1, n 5, s "a", c "x"}`, `{id 1, n null, s "b1"}`, `{id null, n "7", s "zz", c "q"}`, `{id 2, n 200, s 3}` with `n` a number that is not null and at most 100, `s` a string matching `^[a-z]+$`, `c` required and one of x or y give, per row: row 2 `c` required, `n` nullable, `s` pattern; row 3 `c` in, `n` type; row 4 `c` required, `n` max, `s` type. `check_unique(.id)` gives key 1 on rows 1 and 2 and the null on row 3.
+
+**`profile` and these.** `profile` describes a table (present, missing, empty, type per column); `check_columns` judges it against rules the caller states. They do not overlap: describe first, then write the rules.
+
 
 ## Tasks
 
-- [ ] 1. Design section with the worked case; `check_unique` (R1).
-- [ ] 2. `check_columns` (R2) and `assert_table` (R3), with cases.
-- [ ] 3. Read-out notes, README, skill, matrix; version.
+- [x] 1. Design section with the worked case; `check_unique` (R1). Cases: repeated and null keys, all unique, a key expression, a non-table input; and 300 generated rows against an independent Python implementation (`tests/make_table_checks.py`).
+- [x] 2. `check_columns` (R2) and `assert_table` (R3), with cases. Every rule broken once, passing tables, min with `false` and `0`, four error cases for the spec and the rows, `assert_table` passing, with one violation and with several; 369 violations on the 300 generated rows equal to the Python implementation's on all four engines.
+- [x] 3. Read-out notes, README, skill, matrix; version. A new page 95 (table checks, twenty pages now), README section, a skill row, a matrix row, a section on `docs/core-jq.md`, CHANGELOG, version 0.19.0 (committed, not tagged or pushed).
 
 ## Log
 
 - 2026-11-21. Drafted from jq #3437 and #3540 in the survey and from rule 5.
+- 2026-11-21. Shipped as 0.19.0: 290 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2). The first version of `check_columns` returned nothing, not an empty list, for a spec with no mistakes, because a validation written as `(generator) as $_` binds nothing when the generator is empty; the checks are collected into lists first. `assert_table`'s message sorts the keys of each violation so that it reads the same on gojq, which sorts them, and on the others.

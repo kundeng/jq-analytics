@@ -23,3 +23,4 @@ How each definition in `src/jq_analytics/analytics.jq` is written: the code as i
 | [80](80-event-paths.md) | event paths: funnels, cohorts, retention | 8 |
 | [85](85-distributions-profiles-diffs.md) | distributions, profiles, diffs | 10 |
 | [90](90-approximate-matching.md) | approximate matching | 4 |
+| [95](95-table-checks.md) | table checks | 5 |

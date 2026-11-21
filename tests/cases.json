@@ -3140,5 +3140,191 @@
       10,
       null
     ]
+  },
+  {
+    "name": "check_unique_repeated_and_null_keys",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1, n: 5, s: \"a\", c: \"x\"}, {id: 1, n: null, s: \"b1\"}, {id: null, n: \"7\", s: \"zz\", c: \"q\"}, {id: 2, n: 200, s: 3}] | check_unique(.id)",
+    "expect_value": [
+      {
+        "key": 1,
+        "count": 2,
+        "rows": [
+          1,
+          2
+        ]
+      },
+      {
+        "key": null,
+        "count": 1,
+        "rows": [
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "name": "check_unique_all_unique_is_empty",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1}, {id: 2}, {id: \"1\"}] | check_unique(.id)",
+    "expect_value": []
+  },
+  {
+    "name": "check_unique_key_expression",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{a: \"X\", b: 1}, {a: \"x\", b: 2}] | check_unique(.a | ascii_downcase)",
+    "expect_value": [
+      {
+        "key": "x",
+        "count": 2,
+        "rows": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "name": "check_unique_not_a_table_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "{id: 1} | check_unique(.id)",
+    "expect_error": "check_unique: the input is one object"
+  },
+  {
+    "name": "check_columns_every_rule",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1, n: 5, s: \"a\", c: \"x\"}, {id: 1, n: null, s: \"b1\"}, {id: null, n: \"7\", s: \"zz\", c: \"q\"}, {id: 2, n: 200, s: 3}] | check_columns({n: {type: \"number\", nullable: false, max: 100}, s: {type: \"string\", pattern: \"^[a-z]+$\"}, c: {required: true, in: [\"x\", \"y\"]}})",
+    "expect_value": [
+      {
+        "row": 2,
+        "field": "c",
+        "rule": "required",
+        "value": null
+      },
+      {
+        "row": 2,
+        "field": "n",
+        "rule": "nullable",
+        "value": null
+      },
+      {
+        "row": 2,
+        "field": "s",
+        "rule": "pattern",
+        "value": "b1"
+      },
+      {
+        "row": 3,
+        "field": "c",
+        "rule": "in",
+        "value": "q"
+      },
+      {
+        "row": 3,
+        "field": "n",
+        "rule": "type",
+        "value": "7"
+      },
+      {
+        "row": 4,
+        "field": "c",
+        "rule": "required",
+        "value": null
+      },
+      {
+        "row": 4,
+        "field": "n",
+        "rule": "max",
+        "value": 200
+      },
+      {
+        "row": 4,
+        "field": "s",
+        "rule": "type",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "name": "check_columns_min_and_false_zero",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{n: 0, ok: false}, {n: -1, ok: true}] | check_columns({n: {min: 0}, ok: {type: \"boolean\"}})",
+    "expect_value": [
+      {
+        "row": 2,
+        "field": "n",
+        "rule": "min",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "name": "check_columns_passing_table_is_empty",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{n: 1}] | check_columns({n: {type: \"number\", min: 0, max: 5}})",
+    "expect_value": []
+  },
+  {
+    "name": "check_columns_unknown_rule_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{n: 1}] | check_columns({n: {foo: 1}})",
+    "expect_error": "check_columns: field "
+  },
+  {
+    "name": "check_columns_unknown_type_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{n: 1}] | check_columns({n: {type: \"int\"}})",
+    "expect_error": "check_columns: field "
+  },
+  {
+    "name": "check_columns_in_not_a_list_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{n: 1}] | check_columns({n: {in: 1}})",
+    "expect_error": "check_columns: the in rule of field "
+  },
+  {
+    "name": "check_columns_row_not_object_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[1] | check_columns({n: {type: \"number\"}})",
+    "expect_error": "check_columns: row 1 is "
+  },
+  {
+    "name": "assert_table_passes_the_table_through",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1}, {id: 2}] | assert_table(check_unique(.id), check_columns({id: {type: \"number\"}}))",
+    "expect_value": [
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      }
+    ]
+  },
+  {
+    "name": "assert_table_stops_with_a_count",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1, n: 5, s: \"a\", c: \"x\"}, {id: 1, n: null, s: \"b1\"}, {id: null, n: \"7\", s: \"zz\", c: \"q\"}, {id: 2, n: 200, s: 3}] | assert_table(check_unique(.id), check_columns({c: {required: true}}))",
+    "expect_error": "assert_table: 4 violations; the first: "
+  },
+  {
+    "name": "assert_table_one_violation",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{id: 1}, {id: 1}] | assert_table(check_unique(.id))",
+    "expect_error": "assert_table: 1 violation; the first: "
+  },
+  {
+    "name": "check_unique_300_generated_rows",
+    "input": "tests/fixtures/table_checks.json",
+    "expect_file": "tests/expected/table_checks.json",
+    "expect_jq": ".unique",
+    "jq": "check_unique(.id)"
+  },
+  {
+    "name": "check_columns_300_generated_rows",
+    "input": "tests/fixtures/table_checks.json",
+    "expect_file": "tests/expected/table_checks.json",
+    "expect_jq": ".columns",
+    "jq": "check_columns({n: {type: \"number\", nullable: false, min: 0, max: 100}, s: {type: \"string\", pattern: \"^[a-z]+$\"}, c: {required: true, in: [\"x\", \"y\", \"z\"]}})"
   }
 ]

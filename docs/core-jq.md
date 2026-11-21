@@ -292,6 +292,22 @@ Core jq: no window functions; a trailing window by hand is a filter over the ear
 
 What the library adds: the same answer without the hand-written filter, the same rules as SQL's `RANGE` frame (peers included, nulls skipped), a refusal of a partition that is not in time order, and `fill_down` with an age limit.
 
+## Checks on a table
+
+Functions: `check_unique`, `check_columns`, `assert_table`.
+
+Core jq: `group_by` and `select` find one rule's violations at a time, with no row numbers and no field.
+
+```jq
+[{id: 1, n: 250}, {id: 1, n: 5}] | [(group_by(.id) | map(select(length > 1) | .[0].id)), (map(select(.n > 100))), (check_unique(.id) | map(.key)), (check_columns({n: {max: 100}}) | map({row, rule}))]
+```
+
+```json
+[[1],[{"id":1,"n":250}],[1],[{"row":1,"rule":"max"}]]
+```
+
+What the library adds: the row and the field and the rule of every violation, from one object of rules, in rows a flow can write out; the null key reported; and `assert_table` to stop a flow with a count.
+
 ## Kept on purpose: `flatten_paths` and `unflatten_fields`
 
 Core jq has `[paths(scalars)]`, and for flattening to path names it is most of the answer. It was kept because it does not round-trip: the idiom drops an empty array or object (`d: []` above is missing from its names) and has no inverse, and an AI or a script that flattens to write a CSV and reads it back loses data without an error. The library's pair gives the same rows back (read-out page 65). This decision, asked for in the spec, is recorded in `docs/specs/75-core-jq-and-engines/spec.md`.

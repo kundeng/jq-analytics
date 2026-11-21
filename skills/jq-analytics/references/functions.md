@@ -1066,3 +1066,41 @@ compared at all (a site, a first letter): the cost is one comparison per pair of
 a block, so choose blocks that stay small. Among equally similar right rows, the first in input
 order. A null block or a null string never matches.
 ```
+
+## Table checks
+
+| Call | What it is for |
+|---|---|
+| `check_unique(key)` | The rows whose key is shared with another row, one result row per key: the key, how many rows have it, and their numbers (1-based, in the table's order) |
+| `check_columns($spec)` | A table's violations of the rules given for its fields, as rows `{row, field, rule, value}` |
+| `assert_table(checks)` | The table, unchanged, when no check finds anything; otherwise an error with the count and the first three violations |
+
+`check_unique(key)`
+
+```text
+check_unique: the rows whose key is shared, as {key, count, rows} per key in order of first
+appearance, rows being 1-based row numbers. Rows with a null key are always reported, as one group
+(key null): a null key never matches in a join, which is how rows get lost. An empty result means
+the keys are unique. The key is a filter run on each row; keys are compared by their JSON text.
+```
+
+`check_columns($spec)`
+
+```text
+check_columns: $spec maps a field name to rules, any of: type ("number", "string", "boolean",
+"array", "object"), required (the field must be present), nullable (false: null is a violation),
+min and max (numbers), in (a list of allowed values), pattern (a regular expression a string
+must match). The result is a table of violations {row, field, rule, value}, rows in order and
+fields in name order; empty means the table passes. A null value is judged by nullable only, and
+a missing field by required only. Values are checked as they are: the string "5" is not a number
+(cast_columns first). An unknown rule or type, or an in that is not a list, is an error.
+```
+
+`assert_table(checks)`
+
+```text
+assert_table: the input table, unchanged, when every violation table that checks gives is empty
+(checks is a filter that may give several: check_unique(.id), check_columns({...})); otherwise an
+error giving how many violations there are and the first three. For a flow that must not go on
+with a bad table.
+```

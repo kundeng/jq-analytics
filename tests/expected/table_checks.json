@@ -1,0 +1,2912 @@
+{
+"unique": [
+{
+"key": 178,
+"count": 3,
+"rows": [
+1,
+17,
+92
+]
+},
+{
+"key": 86,
+"count": 2,
+"rows": [
+3,
+156
+]
+},
+{
+"key": 93,
+"count": 2,
+"rows": [
+4,
+130
+]
+},
+{
+"key": 59,
+"count": 3,
+"rows": [
+5,
+133,
+221
+]
+},
+{
+"key": 63,
+"count": 3,
+"rows": [
+7,
+78,
+288
+]
+},
+{
+"key": 38,
+"count": 2,
+"rows": [
+10,
+239
+]
+},
+{
+"key": 186,
+"count": 2,
+"rows": [
+11,
+278
+]
+},
+{
+"key": 223,
+"count": 3,
+"rows": [
+12,
+69,
+242
+]
+},
+{
+"key": 138,
+"count": 2,
+"rows": [
+14,
+240
+]
+},
+{
+"key": 25,
+"count": 2,
+"rows": [
+16,
+194
+]
+},
+{
+"key": 118,
+"count": 2,
+"rows": [
+18,
+119
+]
+},
+{
+"key": 18,
+"count": 4,
+"rows": [
+19,
+157,
+236,
+263
+]
+},
+{
+"key": 13,
+"count": 3,
+"rows": [
+21,
+49,
+289
+]
+},
+{
+"key": 36,
+"count": 2,
+"rows": [
+22,
+158
+]
+},
+{
+"key": 231,
+"count": 2,
+"rows": [
+23,
+257
+]
+},
+{
+"key": 180,
+"count": 3,
+"rows": [
+24,
+208,
+260
+]
+},
+{
+"key": 49,
+"count": 3,
+"rows": [
+25,
+98,
+228
+]
+},
+{
+"key": 33,
+"count": 3,
+"rows": [
+26,
+52,
+300
+]
+},
+{
+"key": 106,
+"count": 3,
+"rows": [
+28,
+44,
+205
+]
+},
+{
+"key": 209,
+"count": 4,
+"rows": [
+29,
+68,
+109,
+295
+]
+},
+{
+"key": 7,
+"count": 3,
+"rows": [
+30,
+238,
+246
+]
+},
+{
+"key": 242,
+"count": 2,
+"rows": [
+31,
+254
+]
+},
+{
+"key": 229,
+"count": 2,
+"rows": [
+33,
+55
+]
+},
+{
+"key": 142,
+"count": 4,
+"rows": [
+34,
+48,
+73,
+184
+]
+},
+{
+"key": 89,
+"count": 5,
+"rows": [
+36,
+72,
+118,
+128,
+201
+]
+},
+{
+"key": 226,
+"count": 2,
+"rows": [
+37,
+47
+]
+},
+{
+"key": 234,
+"count": 2,
+"rows": [
+38,
+218
+]
+},
+{
+"key": 85,
+"count": 2,
+"rows": [
+40,
+164
+]
+},
+{
+"key": 196,
+"count": 4,
+"rows": [
+41,
+252,
+282,
+298
+]
+},
+{
+"key": 64,
+"count": 5,
+"rows": [
+42,
+58,
+80,
+176,
+268
+]
+},
+{
+"key": 147,
+"count": 3,
+"rows": [
+43,
+77,
+111
+]
+},
+{
+"key": null,
+"count": 6,
+"rows": [
+50,
+192,
+244,
+259,
+283,
+296
+]
+},
+{
+"key": 252,
+"count": 2,
+"rows": [
+51,
+235
+]
+},
+{
+"key": 121,
+"count": 2,
+"rows": [
+54,
+66
+]
+},
+{
+"key": 135,
+"count": 2,
+"rows": [
+57,
+256
+]
+},
+{
+"key": 211,
+"count": 2,
+"rows": [
+59,
+113
+]
+},
+{
+"key": 204,
+"count": 2,
+"rows": [
+60,
+84
+]
+},
+{
+"key": 10,
+"count": 2,
+"rows": [
+61,
+135
+]
+},
+{
+"key": 259,
+"count": 2,
+"rows": [
+62,
+129
+]
+},
+{
+"key": 175,
+"count": 2,
+"rows": [
+63,
+277
+]
+},
+{
+"key": 143,
+"count": 2,
+"rows": [
+65,
+190
+]
+},
+{
+"key": 150,
+"count": 2,
+"rows": [
+70,
+177
+]
+},
+{
+"key": 55,
+"count": 3,
+"rows": [
+74,
+150,
+159
+]
+},
+{
+"key": 46,
+"count": 2,
+"rows": [
+82,
+137
+]
+},
+{
+"key": 202,
+"count": 3,
+"rows": [
+85,
+116,
+121
+]
+},
+{
+"key": 107,
+"count": 2,
+"rows": [
+86,
+189
+]
+},
+{
+"key": 171,
+"count": 2,
+"rows": [
+88,
+248
+]
+},
+{
+"key": 235,
+"count": 2,
+"rows": [
+94,
+115
+]
+},
+{
+"key": 100,
+"count": 3,
+"rows": [
+95,
+139,
+148
+]
+},
+{
+"key": 253,
+"count": 2,
+"rows": [
+96,
+125
+]
+},
+{
+"key": 90,
+"count": 2,
+"rows": [
+97,
+151
+]
+},
+{
+"key": 114,
+"count": 2,
+"rows": [
+99,
+224
+]
+},
+{
+"key": 119,
+"count": 2,
+"rows": [
+100,
+163
+]
+},
+{
+"key": 40,
+"count": 3,
+"rows": [
+105,
+193,
+241
+]
+},
+{
+"key": 213,
+"count": 3,
+"rows": [
+108,
+198,
+285
+]
+},
+{
+"key": 1,
+"count": 2,
+"rows": [
+123,
+216
+]
+},
+{
+"key": 156,
+"count": 2,
+"rows": [
+124,
+136
+]
+},
+{
+"key": 232,
+"count": 2,
+"rows": [
+126,
+286
+]
+},
+{
+"key": 111,
+"count": 2,
+"rows": [
+132,
+261
+]
+},
+{
+"key": 130,
+"count": 2,
+"rows": [
+134,
+213
+]
+},
+{
+"key": 28,
+"count": 2,
+"rows": [
+140,
+174
+]
+},
+{
+"key": 210,
+"count": 3,
+"rows": [
+141,
+172,
+199
+]
+},
+{
+"key": 227,
+"count": 2,
+"rows": [
+142,
+272
+]
+},
+{
+"key": 228,
+"count": 2,
+"rows": [
+153,
+294
+]
+},
+{
+"key": 78,
+"count": 2,
+"rows": [
+154,
+232
+]
+},
+{
+"key": 123,
+"count": 2,
+"rows": [
+160,
+223
+]
+},
+{
+"key": 4,
+"count": 2,
+"rows": [
+165,
+255
+]
+},
+{
+"key": 167,
+"count": 2,
+"rows": [
+166,
+210
+]
+},
+{
+"key": 134,
+"count": 2,
+"rows": [
+168,
+292
+]
+},
+{
+"key": 154,
+"count": 2,
+"rows": [
+169,
+243
+]
+},
+{
+"key": 152,
+"count": 2,
+"rows": [
+175,
+182
+]
+},
+{
+"key": 250,
+"count": 3,
+"rows": [
+178,
+267,
+271
+]
+},
+{
+"key": 222,
+"count": 2,
+"rows": [
+186,
+270
+]
+},
+{
+"key": 67,
+"count": 2,
+"rows": [
+187,
+274
+]
+},
+{
+"key": 91,
+"count": 2,
+"rows": [
+188,
+253
+]
+},
+{
+"key": 208,
+"count": 2,
+"rows": [
+197,
+269
+]
+},
+{
+"key": 61,
+"count": 2,
+"rows": [
+204,
+249
+]
+},
+{
+"key": 94,
+"count": 2,
+"rows": [
+214,
+237
+]
+},
+{
+"key": 237,
+"count": 2,
+"rows": [
+231,
+233
+]
+},
+{
+"key": 82,
+"count": 2,
+"rows": [
+247,
+290
+]
+},
+{
+"key": 62,
+"count": 2,
+"rows": [
+265,
+284
+]
+},
+{
+"key": 58,
+"count": 2,
+"rows": [
+291,
+293
+]
+}
+],
+"columns": [
+{
+"row": 1,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 2,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 3,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 3,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 3,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 5,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 5,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 6,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 6,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 7,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 9,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 10,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 10,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 11,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 11,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 12,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 13,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 14,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 14,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 15,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 15,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 17,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 17,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 17,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 18,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 19,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 19,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 20,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 20,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 21,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 22,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 23,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 23,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 24,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 24,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 27,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 27,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 28,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 28,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 29,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 30,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 30,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 31,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 31,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 32,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 32,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 34,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 35,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 35,
+"field": "n",
+"rule": "type",
+"value": "59"
+},
+{
+"row": 36,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 37,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 38,
+"field": "n",
+"rule": "type",
+"value": "55"
+},
+{
+"row": 39,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 39,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 39,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 40,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 41,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 41,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 43,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 43,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 44,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 45,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 48,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 48,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 49,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 52,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 52,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 53,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 54,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 55,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 56,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 56,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 58,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 59,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 60,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 60,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 61,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 62,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 63,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 64,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 64,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 66,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 67,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 69,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 69,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 70,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 70,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 71,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 72,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 75,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 75,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 76,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 76,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 77,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 77,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 78,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 79,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 79,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 80,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 81,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 82,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 82,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 82,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 83,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 85,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 86,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 87,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 88,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 89,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 89,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 91,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 91,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 92,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 93,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 94,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 94,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 94,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 95,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 96,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 96,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 96,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 97,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 98,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 99,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 99,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 99,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 100,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 101,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 102,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 102,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 103,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 104,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 106,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 107,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 108,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 109,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 110,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 111,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 112,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 113,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 114,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 116,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 117,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 117,
+"field": "n",
+"rule": "type",
+"value": "18"
+},
+{
+"row": 117,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 118,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 118,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 119,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 119,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 119,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 121,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 122,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 122,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 123,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 123,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 124,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 124,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 124,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 125,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 126,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 127,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 127,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 128,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 128,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 128,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 129,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 129,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 130,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 130,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 130,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 132,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 132,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 132,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 135,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 135,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 136,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 136,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 138,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 138,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 139,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 140,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 140,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 143,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 144,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 145,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 145,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 147,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 148,
+"field": "n",
+"rule": "type",
+"value": "45"
+},
+{
+"row": 148,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 149,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 151,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 152,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 152,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 155,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 156,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 157,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 158,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 158,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 160,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 160,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 160,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 161,
+"field": "n",
+"rule": "type",
+"value": "63"
+},
+{
+"row": 161,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 162,
+"field": "n",
+"rule": "type",
+"value": "51"
+},
+{
+"row": 162,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 163,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 164,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 164,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 165,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 167,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 168,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 169,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 169,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 171,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 172,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 173,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 174,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 174,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 175,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 175,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 176,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 176,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 177,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 177,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 178,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 179,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 180,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 180,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 181,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 181,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 182,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 182,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 182,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 183,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 183,
+"field": "n",
+"rule": "type",
+"value": "33"
+},
+{
+"row": 186,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 186,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 186,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 188,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 188,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 189,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 189,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 190,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 190,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 191,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 191,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 192,
+"field": "n",
+"rule": "type",
+"value": "35"
+},
+{
+"row": 193,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 194,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 194,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 195,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 196,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 197,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 199,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 200,
+"field": "n",
+"rule": "type",
+"value": "59"
+},
+{
+"row": 200,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 201,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 202,
+"field": "n",
+"rule": "type",
+"value": "83"
+},
+{
+"row": 202,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 203,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 204,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 205,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 207,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 207,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 208,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 208,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 209,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 210,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 211,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 212,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 213,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 214,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 214,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 216,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 216,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 217,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 218,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 221,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 222,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 223,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 224,
+"field": "n",
+"rule": "type",
+"value": "15"
+},
+{
+"row": 225,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 226,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 227,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 227,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 229,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 229,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 231,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 231,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 232,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 233,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 234,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 234,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 235,
+"field": "n",
+"rule": "type",
+"value": "39"
+},
+{
+"row": 236,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 237,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 238,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 240,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 240,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 242,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 243,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 244,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 244,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 244,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 245,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 245,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 247,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 247,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 248,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 249,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 249,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 251,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 251,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 251,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 253,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 253,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 253,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 254,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 255,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 257,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 258,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 259,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 259,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 261,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 264,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 264,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 265,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 266,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 266,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 266,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 267,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 267,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 270,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 271,
+"field": "n",
+"rule": "min",
+"value": -5
+},
+{
+"row": 272,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 273,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 274,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 275,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 276,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 276,
+"field": "n",
+"rule": "type",
+"value": "57"
+},
+{
+"row": 277,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 278,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 278,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 281,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 282,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 283,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 284,
+"field": "n",
+"rule": "type",
+"value": "60"
+},
+{
+"row": 284,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 285,
+"field": "n",
+"rule": "type",
+"value": "76"
+},
+{
+"row": 285,
+"field": "s",
+"rule": "type",
+"value": 3
+},
+{
+"row": 286,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 287,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 288,
+"field": "n",
+"rule": "nullable",
+"value": null
+},
+{
+"row": 289,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 289,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 290,
+"field": "s",
+"rule": "pattern",
+"value": "B2"
+},
+{
+"row": 291,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 291,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 292,
+"field": "c",
+"rule": "in",
+"value": "q"
+},
+{
+"row": 293,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 294,
+"field": "n",
+"rule": "max",
+"value": 101
+},
+{
+"row": 294,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 295,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 295,
+"field": "n",
+"rule": "max",
+"value": 250
+},
+{
+"row": 296,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 297,
+"field": "s",
+"rule": "pattern",
+"value": ""
+},
+{
+"row": 298,
+"field": "c",
+"rule": "required",
+"value": null
+},
+{
+"row": 299,
+"field": "c",
+"rule": "in",
+"value": 1
+},
+{
+"row": 300,
+"field": "s",
+"rule": "pattern",
+"value": ""
+}
+]
+}

@@ -88,6 +88,7 @@ Find the question; the shape tells you what one row must be; then read those fun
 | The local time, the weekday, office hours | a record with an instant | `parse_ts`, then `local_time` with a zone name; `format_local` for text; `calendar` for a date table |
 | Count per hour, day, week, month, quarter or year in a zone | a record with an instant | `time_bucket("day"; zone)` for the key, then `group_agg`; `format_local` for its label |
 | "1h 30m" to seconds and back | text or seconds | `parse_duration`, `format_duration` |
+| Is the key unique; is every value a number in range, present, on a list | a table | `check_unique(.id)`, `check_columns({n: {type: "number", max: 100}})`; `assert_table(checks)` stops a flow on any violation |
 | Wide to long, long to wide | a record | `unpivot`, `pivot` |
 | New names for fields: after a join, before stacking two tables, for a report | a table | `rename_fields({old: "new"})`; `prefix_fields("reg_")` on one table before a join |
 | An array field into rows; nested objects into columns | a nested record | `unnest`, `flatten_fields`, `rows_from_map`, `nodes_from_nested` |
