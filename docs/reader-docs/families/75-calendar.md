@@ -2,8 +2,8 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@bc3c677
-  - docs/reader-docs/families/notes/calendar.md@0099bec
+  - src/jq_analytics/analytics.jq@29bf95f
+  - docs/reader-docs/families/notes/calendar.md@29bf95f
 generated_by: tools/readout.py
 ---
 
