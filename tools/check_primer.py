@@ -1,7 +1,7 @@
 """check_primer: run every jq block of a Markdown page that is followed by a json block, on each
 engine named, and compare the output with that block (compact JSON, one value per line).
 
-Usage (from the repository root): python tools/check_primer.py docs/primer.md <jq binary> [<jq binary> ...]
+Usage (from the repository root): python tools/check_primer.py docs/reader-docs/teaching/primer.md <jq binary> [<jq binary> ...]
 Each program runs as `<binary> -c -n '<program>'`. Prints "<n> blocks, <m> differences"; exits 1 on any
 difference. Blocks marked ```text or ```bash are not run.
 """

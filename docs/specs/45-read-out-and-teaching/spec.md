@@ -35,10 +35,10 @@ The README says what each function does. Nothing yet explains how each one is wr
 
 ### Requirements
 
-- **R1. `tools/readout.py`.** Reads `analytics.jq` (families, definitions with the comment above each) and `docs/readout/notes/<family>.md`, and writes `docs/readout/<NN>-<family>.md` plus an index. Fails on a definition with no note, a note with no definition, a stale stamp, or a run whose output differs between engines. `--stamp` writes the stamp of notes that have none. `--all` also fails when a family has no notes file.
+- **R1. `tools/readout.py`.** Reads `analytics.jq` (families, definitions with the comment above each) and `docs/reader-docs/families/notes/<family>.md`, and writes `docs/reader-docs/families/<NN>-<family>.md` plus an index. Fails on a definition with no note, a note with no definition, a stale stamp, or a run whose output differs between engines. `--stamp` writes the stamp of notes that have none. `--all` also fails when a family has no notes file.
 - **R2. Notes for every definition**, helpers included, in all families except the generated time-zone tables. Each note says what the definition takes and returns, then explains the code clause by clause, naming the reason for anything not obvious (why an object is used instead of a growing array, why a key is passed through `tojson`), and has at least one run.
 - **R3. Two measurements.** The weighted `shortest_path` at 10,000 and 40,000 edges, with the goal at a stated distance. The calendar steps of `on_calendar` compared with a DAX engine (dax-sql 0.2.2 compiling to DuckDB): previous month and year to date over a month with no rows.
-- **R4. Tutorial outline.** `docs/tutorial-outline.md`: chapters in teaching order, each with the question it answers, its made-up data, the functions it introduces and its hand check.
+- **R4. Tutorial outline.** `docs/reader-docs/teaching/tutorial-outline.md`: chapters in teaching order, each with the question it answers, its made-up data, the functions it introduces and its hand check.
 
 ### Non-functional
 
@@ -52,7 +52,7 @@ Writing the tutorial chapters; changing library behaviour (a defect found while 
 
 ### End-to-end walkthrough
 
-`docs/readout/notes/joins.md` holds, for the five equality joins:
+`docs/reader-docs/families/notes/joins.md` holds, for the five equality joins:
 
 ````markdown
 ## join_inner/3, join_left/3, join_full/3, join_semi/3, join_anti/3
@@ -65,7 +65,7 @@ Each is `join_on` with no extra condition and a fixed kind …
 ```
 ````
 
-The build finds those five definitions in the joins family, checks that the hash of their code is `3f9a1c20`, and writes into `docs/readout/30-joins.md`: the heading, the five definitions in a `jq` block with their line numbers in `analytics.jq`, the note, the run and, under it, the output all engines printed. Rename `join_semi` or change its body and the build stops, naming the note.
+The build finds those five definitions in the joins family, checks that the hash of their code is `3f9a1c20`, and writes into `docs/reader-docs/families/30-joins.md`: the heading, the five definitions in a `jq` block with their line numbers in `analytics.jq`, the note, the run and, under it, the output all engines printed. Rename `join_semi` or change its body and the build stops, naming the note.
 
 ### Components and boundaries
 
@@ -75,7 +75,7 @@ flowchart LR
   N[notes/family.md] --> M[match notes to definitions, check stamps]
   P --> M
   M --> R[run each example on every engine]
-  R --> W[readout/NN-family.md and the index]
+  R --> W[reader-docs/families/NN-family.md and the index]
 ```
 
 ### APIs and interfaces
@@ -157,7 +157,7 @@ build:   for each family with notes: order notes by their first definition's lin
   Doubling the graph multiplies the far-goal time by four: the search is quadratic in the nodes it settles, as its comment says. Every cost equals the reference's. This closes the gap spec 30 left ("no measurement worth quoting beyond 4,000 edges"); the README's two statements about it now carry these numbers. A priority queue is still not built.
 - 2026-11-18: 3.2 done. The DAX query `SUMMARIZECOLUMNS(Sales[Region], 'Date'[Month], "revenue", [Revenue], "prior", CALCULATE([Revenue], PREVIOUSMONTH('Date'[Date])), "to_date", TOTALYTD([Revenue], 'Date'[Date]))`, compiled to DuckDB SQL by dax-sql 0.2.2 and run on the `sales_gap` fixture, gives the same revenue, previous calendar month and running total as `on_calendar` for every region and month that has sales: east March has no prior (February is empty), east April's prior is 45. The compiled SQL is stored as the answer of the new case `on_calendar_dax`; 135 cases pass on five engines. Two differences, both by design and now stated in the README: DAX also returns the months without sales (three rows here) where the jq report has none, and `TOTALYTD` restarts each year where `to_date` runs over the whole period list; the fixture lies within one year, so the second is not exercised. This closes the gap spec 20 left ("no comparison with a DAX engine").
 
-- 2026-11-18: 4 done. `docs/tutorial-outline.md`: thirteen chapters in teaching order, one made-up service-desk scenario throughout, each chapter with its question, its rows, the functions it introduces and a hand check; the answer is shown before the program. All but thirteen public functions are placed in a chapter; the thirteen are variants left to the reference.
+- 2026-11-18: 4 done. `docs/reader-docs/teaching/tutorial-outline.md`: thirteen chapters in teaching order, one made-up service-desk scenario throughout, each chapter with its question, its rows, the functions it introduces and a hand check; the answer is shown before the program. All but thirteen public functions are placed in a chapter; the thirteen are variants left to the reference.
 - 2026-11-18: 5 done, closed as SHIPPED. `tools/readout.py --all` builds 18 pages; 135 cases pass on five engines; every README example agrees on four engines. Version 0.8.1: no change to `analytics.jq`.
 
 ## As built

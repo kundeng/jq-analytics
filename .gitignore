@@ -6,3 +6,4 @@ build/
 
 # lock files the comment store leaves while writing
 .comments/**/*.lock
+.comments/**/*.lock

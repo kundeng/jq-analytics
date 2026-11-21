@@ -1,6 +1,15 @@
+---
+audience: readers of the library's code, and contributors
+status: published
+written_from:
+  - src/jq_analytics/analytics.jq@38c5a6a
+  - docs/reader-docs/families/notes/several-tables-at-once.md@b18e78a
+generated_by: tools/readout.py
+---
+
 # Several tables at once
 
-Generated from `src/jq_analytics/analytics.jq` and `docs/readout/notes/several-tables-at-once.md`. Do not edit.
+Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/several-tables-at-once.md`. Do not edit.
 
 ## Design
 

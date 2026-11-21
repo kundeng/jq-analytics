@@ -6,7 +6,7 @@ The design decisions that span families, and the context they were made in. Each
 
 A jq library for everyday analytic work on JSON and YAML as it arrives, nested and with every value a string: joins, grouping, statistics, time zones, state over time, trees, graphs and reports at several levels, and the reshaping that comes before and after them, short of fitting a model. It has four purposes:
 
-1. **Learning.** Every definition has a read-out with an example, the result after each step and the code; `docs/primer.md` teaches jq's own model from the questions people ask.
+1. **Learning.** Every definition has a read-out with an example, the result after each step and the code; `docs/reader-docs/teaching/primer.md` teaches jq's own model from the questions people ask.
 2. **Practical answers to the questions people ask about jq** (`docs/research/questions-2026-11-19.md`): grouping, joins across files, dates and time zones, CSV in and out, what changed, as one named call each instead of a hand-written `reduce`.
 3. **Glue between raw data and heavier analysis.** It turns nested replies and logs into typed tables and hands them on in the form the next tool reads, and says where it stops (about 200,000 rows; `10-conventions.md`).
 4. **A tested vocabulary for code an AI writes.** The same functions run in jq and, through the Python package, in Python pipelines. An agent that calls a named, tested function writes code that varies less between runs, fails loudly, and reads at a glance; the agent skill in `skills/jq-analytics/` says which function answers which question.
@@ -27,7 +27,7 @@ flowchart LR
 ## How it ships
 
 - **Repository:** public, MIT. A tagged commit per released version; pushed history is never rewritten.
-- **Layout:** `src/jq_analytics/analytics.jq` is the library, one file. `tests/` holds the cases, their fixtures and a DuckDB answer for each case that has one. `docs/design/` holds the numbered design documents and the feature matrix, `docs/specs/` one spec per sprint, `docs/readout/` the read-out (one page per family, its design first), `docs/primer.md` and `docs/research/` the teaching material, `tools/` the generators, checks and benchmarks, `skills/jq-analytics/` the skill for agents.
+- **Layout:** `src/jq_analytics/analytics.jq` is the library, one file. `tests/` holds the cases, their fixtures and a DuckDB answer for each case that has one. `docs/design/` holds the numbered design documents and the feature matrix, `docs/specs/` one spec per sprint, `docs/reader-docs/families/` the read-out (one page per family, its design first), `docs/reader-docs/teaching/primer.md` and `docs/research/` the teaching material, `tools/` the generators, checks and benchmarks, `skills/jq-analytics/` the skill for agents.
 - **Python:** a small package, `jq_analytics`, that only knows where the file is; `jq_analytics.include()` returns the line that loads it.
 
 | Version | Sprint | Added |

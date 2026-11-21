@@ -266,7 +266,7 @@ Was this opened in office hours in Detroit? The text is UTC.
 - Quote for the shell the program runs in: the program in single quotes, values through `--arg` and `--argjson`, never pasted into the program text.
 - Use jq when it is at hand rather than writing a script to parse JSON.
 - Write parentheses around `//` inside an assignment (`.a = (.b // "none")`): engines read `.a = .b // "none"` differently. `IN` does not exist in jaq; `join_semi` builds the index once.
-- For jq's own model and the shell, `docs/primer.md` in the repository.
+- For jq's own model and the shell, `docs/reader-docs/teaching/primer.md` in the repository.
 
 ## What not to do
 

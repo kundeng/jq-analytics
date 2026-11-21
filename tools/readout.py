@@ -3,8 +3,8 @@
 Usage (from the repository root):
     python tools/readout.py [--all] [--stamp] [--list] <jq binary> [<jq binary> ...]
 
-For every family (section of analytics.jq) that has docs/readout/notes/<family>.md, writes
-docs/readout/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
+For every family (section of analytics.jq) that has docs/reader-docs/families/notes/<family>.md, writes
+docs/reader-docs/families/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
 numbers, the note, and the output of each `jq run` block. Stops, writing nothing, on a definition
 with no note, a note naming no definition, a stale stamp, a comment that sits above another
 function than the one it describes, or a run whose output differs between the engines. --all also stops when a family has no notes file. --stamp writes missing stamps into
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "src" / "jq_analytics"
 SOURCE = LIB / "analytics.jq"
-OUT = ROOT / "docs" / "readout"
+OUT = ROOT / "docs" / "reader-docs" / "families"
 NOTES = OUT / "notes"
 SKIP = ("tzdata", "end of tzdata")
 SECTION = re.compile(r"^# -{20,} (.+)$")
@@ -39,6 +39,22 @@ DESIGN_PARTS = ("### What it is for", "### The rules it keeps", "### Beside core
 # the parts every family's design section (the notes text before its first definition) must have
 PLACE = "<!-- definition -->"   # a line of a note: the definition's code goes here instead of first
 
+
+
+def last_commit(*paths: str) -> str:
+    """The short hash of the last commit that changed any of the paths, or "uncommitted" for files git has not seen."""
+    run = subprocess.run(["git", "log", "-1", "--format=%h", "--", *paths], cwd=ROOT, capture_output=True, text=True)
+    return run.stdout.strip() or "uncommitted"
+
+
+def front_matter(family: dict) -> list[str]:
+    """The reader-doc front matter of a generated page: its audience, state and the record files it was built from, each
+    with the commit that last changed it (a later change to either file marks the page for revision)."""
+    notes = f"docs/reader-docs/families/notes/{family['slug']}.md"
+    source = "src/jq_analytics/analytics.jq"
+    return ["---", "audience: readers of the library's code, and contributors", "status: published",
+            "written_from:", f"  - {source}@{last_commit(source)}", f"  - {notes}@{last_commit(notes)}",
+            "generated_by: tools/readout.py", "---", ""]
 
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.split(":")[0].lower()).strip("-")
@@ -325,8 +341,8 @@ def main() -> None:
             path.write_text("\n".join(lines).rstrip("\n") + "\n")
         if problems or "--list" in flags:
             continue
-        page = [f"# {family['name'][0].upper() + family['name'][1:]}", "",
-                f"Generated from `src/jq_analytics/analytics.jq` and `docs/readout/notes/{family['slug']}.md`. Do not edit.", ""]
+        page = front_matter(family) + [f"# {family['name'][0].upper() + family['name'][1:]}", "",
+                f"Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/{family['slug']}.md`. Do not edit.", ""]
         page += ["## Design", ""] + render_body(intro, engines)
         notes.sort(key=lambda note: by_key[note["keys"][0]]["first"])
         page += ["", "## The functions", "", "In the order of the file:", "", "| Function | Whose | What it is for |", "|---|---|---|"]

@@ -1,3 +1,12 @@
+---
+audience: readers learning jq and the library
+status: review
+written_from:
+  - src/jq_analytics/analytics.jq@9d451ba
+  - README.md@9d451ba
+  - docs/specs/45-read-out-and-teaching/spec.md@9d451ba
+---
+
 # Tutorial outline
 
 An outline for a tutorial on `analytics.jq`, not the tutorial itself. The library is for learning, for practical answers to the questions people ask about jq, as glue between raw data and heavier analysis, and as a tested vocabulary for code an AI writes; the tutorial serves the first two. Thirteen chapters in teaching order, after the primer. Each row of a chapter says the question it answers, the made-up data it runs on, the functions it introduces, and the hand check the reader can do before running anything.
@@ -13,7 +22,7 @@ A reader who can write a jq filter with `map` and `select`, has data arriving as
 
 ## Before chapter 1: the primer
 
-Most questions people ask about jq are not analytic: they are about jq's model of evaluation (one value in, one or many out; `select` dropping a value; several values inside `if` or an object) and about the shell (quotes, `--arg`, loops). `docs/primer.md` covers those, from the two surveys in `docs/research/questions-2026-11-19.md`, and the tutorial assumes it. A reader who can already explain why `.[] | length` prints once per row can skip it.
+Most questions people ask about jq are not analytic: they are about jq's model of evaluation (one value in, one or many out; `select` dropping a value; several values inside `if` or an object) and about the shell (quotes, `--arg`, loops). `docs/reader-docs/teaching/primer.md` covers those, from the two surveys in `docs/research/questions-2026-11-19.md`, and the tutorial assumes it. A reader who can already explain why `.[] | length` prints once per row can skip it.
 
 Each chapter below opens on a question people really ask (its source is in the survey page) and ends with the hand-written jq answer it replaces, where that answer exists.
 

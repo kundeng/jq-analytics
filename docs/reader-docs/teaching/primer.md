@@ -1,3 +1,12 @@
+---
+audience: readers learning jq and the library
+status: review
+written_from:
+  - docs/research/questions-2026-11-19.md@9d451ba
+  - src/jq_analytics/analytics.jq@9d451ba
+  - docs/specs/67-learning-from-the-questions/spec.md@9d451ba
+---
+
 # A primer on jq, from the questions people ask
 
 What to know about jq before any function of this library helps. It is built from two surveys of what people ask about jq (`docs/research/questions-2026-11-19.md`): the 200 highest-voted Stack Overflow questions of all time and the questions of the last twelve months. Most of those questions are not about analytics at all. They come from two places: jq's own model of evaluation, and the shell around it. Each section below starts from a question people really ask, shows a small run with its output, and shows the version that goes wrong.
@@ -68,7 +77,7 @@ jq -c --slurp 'length' hosts.jsonl      # 2: the lines, as one array
 jq -c -n '[inputs] | length' hosts.jsonl   # 2: the same
 ```
 
-`--slurp` reads the whole file into one array first. `-n` with `inputs` reads the values one by one, which lets a program keep only what it needs (`[inputs | select(.ram > 32)]`).
+`--slurp` reads the whole file into one array first. `-n` with `inputs` reads the values one by one, which lets a program keep only what it needs (`[inputs | select(.ram > 32)]`). The `[ ]` around `inputs` collects every value it yields, so `[inputs]` holds as much memory as `--slurp` (about 515 MB for 200,000 rows of 25 MB); keeping only the fields a question needs, or folding with `reduce inputs`, holds far less. `docs/design/10-conventions.md`, "Patterns that cost time", has the measurements.
 
 ## 2. Selecting: `select` drops a value, it does not say false
 

@@ -1,6 +1,15 @@
+---
+audience: readers of the library's code, and contributors
+status: published
+written_from:
+  - src/jq_analytics/analytics.jq@38c5a6a
+  - docs/reader-docs/families/notes/distributions-profiles-diffs.md@b18e78a
+generated_by: tools/readout.py
+---
+
 # Distributions, profiles, diffs
 
-Generated from `src/jq_analytics/analytics.jq` and `docs/readout/notes/distributions-profiles-diffs.md`. Do not edit.
+Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/distributions-profiles-diffs.md`. Do not edit.
 
 ## Design
 
