@@ -101,7 +101,7 @@ A table that is not an array of rows: `{id: 1} | check_unique(.id)` stops and sa
 
 ### check_unique: the definition
 
-`check_unique/1`, lines 1633 to 1640:
+`check_unique/1`, lines 1691 to 1698:
 
 ```jq
 # check_unique: the rows whose key is shared, as {key, count, rows} per key in order of first
@@ -165,14 +165,14 @@ The rules, each optional: `type` (`number`, `string`, `boolean`, `array`, `objec
 
 ### _check_rules and the others: the definition
 
-`_check_rules/0`, lines 1642 to 1643:
+`_check_rules/0`, lines 1700 to 1701:
 
 ```jq
 # the rules check_columns knows, and the types
 def _check_rules: ["type", "required", "nullable", "min", "max", "in", "pattern"];
 ```
 
-`check_columns/1`, lines 1645 to 1675:
+`check_columns/1`, lines 1703 to 1733:
 
 ```jq
 # check_columns: $spec maps a field name to rules, any of: type ("number", "string", "boolean",
@@ -238,7 +238,7 @@ The table, unchanged, when no check finds anything; otherwise an error with the 
 
 ### _sorted_text and the others: the definition
 
-`_sorted_text/0`, lines 1677 to 1679:
+`_sorted_text/0`, lines 1735 to 1737:
 
 ```jq
 # an object as JSON text with its keys sorted, so that a message reads the same on every engine
@@ -248,7 +248,7 @@ def _sorted_text: if type == "object" then "{" + (to_entries | sort_by(.key) | m
 
 Built into jq: `join`, `map`, `sort_by`, `to_entries`, `tojson`, `type`.
 
-`assert_table/1`, lines 1681 to 1688:
+`assert_table/1`, lines 1739 to 1746:
 
 ```jq
 # assert_table: the input table, unchanged, when every violation table that checks gives is empty

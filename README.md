@@ -1,6 +1,6 @@
 # analytics.jq: tables and statistics for jq
 
-`analytics.jq` is a jq module of 124 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
+`analytics.jq` is a jq module of 127 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
 
 It exists because plain jq leaves those rules to whoever writes the program. In one analysis of service requests, four shared jq helpers each decided a number without saying how: one dropped unresolved tickets, one used a different percentile rule, one hardcoded a single year's daylight-saving switch, one rounded before comparing with a threshold and miscounted by one. This library is one place where those rules are written down, tested against DuckDB, and the same for every analysis that loads it.
 
@@ -110,7 +110,7 @@ Event 120 falls between the two leases and has no holder. A join on the address 
 
 The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
 
-- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 290 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
+- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 304 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
 - Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
 - Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
 - Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
@@ -201,7 +201,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 290 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 304 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 
@@ -646,6 +646,29 @@ calendar("2026-03-07"; "2026-03-09"; "America/Detroit") as $days | {hours: ($day
 <!-- /example -->
 
 Event 2, at 05:30 UTC on 8 March, is 00:30 in Detroit on the 8th; event 1, an hour earlier, is still the 7th there. The 8th is 23 hours long.
+
+
+**`business_calendar($from; $to; $opts)`**, **`business_days_between($from; $to; $cal)`**, **`add_business_days($date; $n; $cal)`**. `calendar` with a fiscal year and business days. `$opts` is an object, every field optional: `zone` (default `"UTC"`), `fiscal_start` (the month the fiscal year starts, 1 to 12, default 1), `weekend` (weekday numbers, 0 is Sunday, default `[0, 6]`) and `holidays` (a list of dates; the library ships none, since they differ by country and institution). Each day gets `calendar`'s fields and `fiscal_year` (named by the calendar year in which the fiscal year ends, so with an October start, 1 October 2026 is in 2027), `fiscal_quarter`, `fiscal_month`, `is_holiday` and `is_business_day`. `business_days_between` counts the business days from one date up to, not including, another in such a calendar (negative when reversed); `add_business_days` gives the date n business days later or earlier, and the date itself for zero. A date or a result outside the calendar is an error. Equal to a SQL table of days with the same rules on four years of days.
+
+<!-- example: business_calendar -->
+```jq
+business_calendar("2026-09-29"; "2026-10-09"; {fiscal_start: 10, holidays: ["2026-10-05"]}) as $c | ($c[:8] | map([.date, .fiscal_year, .fiscal_quarter, .fiscal_month, .is_business_day])), [business_days_between("2026-09-29"; "2026-10-06"; $c), add_business_days("2026-10-02"; 1; $c), add_business_days("2026-10-06"; -2; $c)]
+```
+
+```json
+[
+  ["2026-09-29", 2026, 4, 12, true],
+  ["2026-09-30", 2026, 4, 12, true],
+  ["2026-10-01", 2027, 1, 1, true],
+  ["2026-10-02", 2027, 1, 1, true],
+  ["2026-10-03", 2027, 1, 1, false],
+  ["2026-10-04", 2027, 1, 1, false],
+  ["2026-10-05", 2027, 1, 1, false],
+  ["2026-10-06", 2027, 1, 1, true]
+]
+[4, "2026-10-06", "2026-10-01"]
+```
+<!-- /example -->
 
 ### Grouping
 
@@ -1597,7 +1620,7 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 - **Distributions, profiles, diffs.** At 200,000 rows of five fields in the Python `jq` package, parsing included: `mode` 1.5 s, `value_counts` 1.6 s, `histogram` 2.8 s, `corr` 2.0 s, `profile` 7.8 s, `diff_tables` 4.4 s.
 - **Converters.** At 200,000 rows in the Python `jq` package, parsing included: `unnest` 2.1 s, `to_map` 0.9 s, `rows_from_map` 2.1 s, `to_csv` 0.8 s, `node_link` 2.6 s, `flatten_fields` 12.6 s (it walks every field of every row).
 - **Trees and graphs.** Time grows in step with the input. In the Python `jq` package, parsing included, 200,000 edges or nodes take: `reachable` 6.9 s, `hops` 7.1 s, `components` 11.6 s, `topo_order` 8.1 s, `tree_paths` 7.7 s in a shallow tree and 20.1 s in one thousands of levels deep (its output, every node's full ancestry, is what grows). `tree_rollup` and `nested_from_nodes` call `tree_paths`. The weighted `shortest_path` scans for the nearest node at each step, so it slows with the square of the nodes it settles: with one node per four edges and the goal the farthest node, 10,000 edges take 3.3 s, 20,000 take 12.3 s and 40,000 take 51.5 s; a goal among the nearest hundred nodes takes 0.1 to 0.4 s at those sizes. Its costs equal a heap-based reference at each size (`tools/bench_weighted_path.py`).
-- **Not included yet.** Relationships between tables in the DAX sense (join or `lookup` first), edit distance and phonetic matching (use a database), approximate quantiles, rank correlation, fill-down, top-n per group, fiscal calendars and holidays.
+- **Not included yet.** Relationships between tables in the DAX sense (join or `lookup` first), edit distance and phonetic matching (use a database), approximate quantiles, rank correlation, holiday lists (`business_calendar` takes the caller's), time zones other than the six in the tables. Top n per group is `window` with `row_number` or `rank_by`.
 
 ## Files and tests
 

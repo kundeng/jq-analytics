@@ -87,6 +87,7 @@ Find the question; the shape tells you what one row must be; then read those fun
 | Subtotals and a grand total; share of the total; this period against the last | a fact record with dimension fields | `rollup` with `measure`, `share_of`, `measure_with` and `without_filter`, `only_filters`, `shift`, `to_date` |
 | The local time, the weekday, office hours | a record with an instant | `parse_ts`, then `local_time` with a zone name; `format_local` for text; `calendar` for a date table |
 | Count per hour, day, week, month, quarter or year in a zone | a record with an instant | `time_bucket("day"; zone)` for the key, then `group_agg`; `format_local` for its label |
+| Fiscal year and quarter; business days between dates; the date n business days away | a date range, a holiday list the caller owns | `business_calendar(from; to; {fiscal_start, holidays, weekend, zone})`, then `business_days_between`, `add_business_days` |
 | "1h 30m" to seconds and back | text or seconds | `parse_duration`, `format_duration` |
 | Is the key unique; is every value a number in range, present, on a list | a table | `check_unique(.id)`, `check_columns({n: {type: "number", max: 100}})`; `assert_table(checks)` stops a flow on any violation |
 | Wide to long, long to wide | a record | `unpivot`, `pivot` |

@@ -308,6 +308,22 @@ Core jq: `group_by` and `select` find one rule's violations at a time, with no r
 
 What the library adds: the row and the field and the rule of every violation, from one object of rules, in rows a flow can write out; the null key reported; and `assert_table` to stop a flow with a count.
 
+## Business days and the fiscal year
+
+Functions: `business_calendar`, `business_days_between`, `add_business_days`.
+
+Core jq: `strptime`, `mktime` and `gmtime` give the weekday of a date, so a weekend test is a line; the holidays, the count between two dates and "n business days later" are each a loop written by hand, and the fiscal year of a date is arithmetic on the month. The idiom below finds the weekdays of the first nine days of October 2026 and leaves out nothing for the holiday:
+
+```jq
+business_calendar("2026-10-01"; "2026-10-09"; {holidays: ["2026-10-05"]}) as $c | [("2026-10-05" | strptime("%Y-%m-%d") | mktime | gmtime | .[6]), ($c | map(select(.is_business_day) | .date)), ([range(1; 10)] | map("2026-10-0\(.)") | map(select((. | strptime("%Y-%m-%d") | mktime | gmtime | .[6]) as $w | $w != 0 and $w != 6)) )]
+```
+
+```json
+[1,["2026-10-01","2026-10-02","2026-10-06","2026-10-07","2026-10-08","2026-10-09"],["2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09"]]
+```
+
+What the library adds: the holiday list is applied (the 5th is gone from the second list and still in the third, the idiom's), the fiscal year, quarter and month come with each day, and counting and moving by business days are functions that refuse a date outside the calendar.
+
 ## Kept on purpose: `flatten_paths` and `unflatten_fields`
 
 Core jq has `[paths(scalars)]`, and for flattening to path names it is most of the answer. It was kept because it does not round-trip: the idiom drops an empty array or object (`d: []` above is missing from its names) and has no inverse, and an AI or a script that flattens to write a CSV and reads it back loses data without an error. The library's pair gives the same rows back (read-out page 65). This decision, asked for in the spec, is recorded in `docs/specs/75-core-jq-and-engines/spec.md`.

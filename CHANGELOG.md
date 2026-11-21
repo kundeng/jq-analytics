@@ -2,6 +2,10 @@
 
 Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
+## 0.20.0
+
+Sprint 110. `business_calendar` (fiscal year and business days from options), `business_days_between` and `add_business_days`.
+
 ## 0.19.0
 
 Sprint 105. `check_unique`, `check_columns` and `assert_table`: a table's rules stated as data and its violations returned as rows.

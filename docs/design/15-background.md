@@ -1,6 +1,6 @@
 # Background: why the library exists, how it ships, how it is checked
 
-The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.19.0.
+The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.20.0.
 
 ## What it is for
 
@@ -57,6 +57,7 @@ flowchart LR
 | 0.17.0 | 95 | `time_bucket` (hour to year, in a zone), `parse_duration`, `format_duration` |
 | 0.18.0 | 100 | `rolling` (a trailing window over time), `fill_down`, `fill_up` |
 | 0.19.0 | 105 | `check_unique`, `check_columns`, `assert_table` |
+| 0.20.0 | 110 | `business_calendar` (fiscal year, business days), `business_days_between`, `add_business_days` |
 
 ## How it is checked
 

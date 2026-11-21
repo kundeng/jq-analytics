@@ -15,7 +15,7 @@ Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/no
 
 ### What it is for
 
-Eight definitions; six are small helpers of `calendar`, which makes one row per day. It answers "which ISO week, quarter or month is this day in", "how do I put each event in its local day", and "which periods exist, rows or not". A day row carries the day's calendar fields (year, quarter, month, ISO week, US week) and the moments its local day starts and ends in a named zone, so a day is an interval and `join_within` can put an event in its day.
+Twelve definitions; six are small helpers of `calendar`, which makes one row per day, and four turn that table into a fiscal and business calendar. It answers "which ISO week, quarter or month is this day in", "how do I put each event in its local day", and "which periods exist, rows or not". A day row carries the day's calendar fields (year, quarter, month, ISO week, US week) and the moments its local day starts and ends in a named zone, so a day is an interval and `join_within` can put an event in its day.
 
 Three events placed in their local day in Detroit, through the day rows as intervals:
 
@@ -85,6 +85,8 @@ In the order of the file:
 | `_cal_pad2` | Internal helper, not for callers | A number as text of at least two digits, for `2026-03` and `2026-W09` |
 | `_cal_midnight` | Internal helper, not for callers | Input: `$m`, midnight UTC of some date |
 | `calendar` | Public function | A date table: one row per day from `$from` to `$to`, both included |
+| `business_calendar` | Public function | `calendar` with a fiscal year and business days |
+| `_bc_check`, `business_days_between`, `add_business_days` | Public functions and internal helpers | Counting and moving by business days in a calendar made by `business_calendar` |
 
 ---
 
@@ -480,3 +482,197 @@ def calendar($from; $to): calendar($from; $to; "UTC");
 - `$jan1`: the weekday of 1 January, worked back from this day's weekday and day of year. The double `% 7 + 7) % 7` keeps it from going negative.
 - `$q = floor(($mo - 1) / 3) + 1` is the quarter.
 - `def calendar($from; $to): calendar($from; $to; "UTC");` is the two-argument form.
+
+---
+
+## business_calendar
+
+**Public function** · `business_calendar($from; $to; $opts)`
+
+`calendar` with a fiscal year and business days. The options are an object, because `calendar`'s own third argument is a zone and a released signature keeps its meaning.
+
+### business_calendar: the example
+
+Seven days across the end of a fiscal year that starts in October, with one holiday (Monday 5 October) and the default weekend (Saturday and Sunday):
+
+```jq
+business_calendar("2026-09-29"; "2026-10-06"; {fiscal_start: 10, holidays: ["2026-10-05"]})
+| map([.date, .weekday, .fiscal_year, .fiscal_quarter, .fiscal_month, .is_holiday, .is_business_day])
+```
+
+```json
+[
+  ["2026-09-29", 2, 2026, 4, 12, false, true],
+  ["2026-09-30", 3, 2026, 4, 12, false, true],
+  ["2026-10-01", 4, 2027, 1, 1, false, true],
+  ["2026-10-02", 5, 2027, 1, 1, false, true],
+  ["2026-10-03", 6, 2027, 1, 1, false, false],
+  ["2026-10-04", 0, 2027, 1, 1, false, false],
+  ["2026-10-05", 1, 2027, 1, 1, true, false],
+  ["2026-10-06", 2, 2027, 1, 1, false, true]
+]
+```
+
+30 September is the last day of fiscal 2026 (month 12 of its fourth quarter); 1 October starts fiscal 2027, month 1 of quarter 1. A fiscal year is named by the calendar year in which it ends, as most companies and the US government do; with `fiscal_start` 1 (the default) it is the calendar year. Saturday 3 and Sunday 4 October are weekend; Monday 5 is a holiday; the rest are business days. Every other field is `calendar`'s: with no options and a zone other than UTC, the rows are the same as `calendar($from; $to; $zone)` plus the five new fields.
+
+Options, all optional: `zone` (a name, default `"UTC"`; the days' `start` and `end` are local midnights), `fiscal_start` (1 to 12), `weekend` (weekday numbers, 0 is Sunday, default `[0, 6]`; a Friday-Saturday weekend is `[5, 6]`) and `holidays` (a list of `"YYYY-MM-DD"`). The library ships no holidays: they differ by country, institution and year, and a table the caller owns can be wrong in ways the library could not know.
+
+### business_calendar: what is refused
+
+```jq
+(try business_calendar("2026-01-01"; "2026-01-02"; {foo: 1}) catch .),
+(try business_calendar("2026-01-01"; "2026-01-02"; {fiscal_start: 13}) catch .),
+(try business_calendar("2026-01-01"; "2026-01-02"; {holidays: ["2026-02-30"]}) catch .)
+```
+
+```json
+"business_calendar: unknown option \"foo\"; the options are zone, fiscal_start, weekend, holidays"
+"business_calendar: fiscal_start is 13, not a month from 1 to 12"
+"business_calendar: \"2026-02-30\" is not a date (YYYY-MM-DD)"
+```
+
+An unknown option, a start month outside 1 to 12, a weekend that is not weekday numbers, a holiday that is not a real date.
+
+### business_calendar: the definition
+
+`business_calendar/3`, lines 1393 to 1420:
+
+```jq
+# business_calendar: calendar($from; $to; zone) with a fiscal year and business days. $opts is an
+# object, every field optional: zone (a name, default "UTC"), fiscal_start (the month the fiscal
+# year starts, 1 to 12, default 1), weekend (weekday numbers, 0 = Sunday, default [0, 6]) and
+# holidays (a list of "YYYY-MM-DD"; the library ships none). Each day gets fiscal_year (named by the
+# calendar year in which the fiscal year ends, as in most companies and the US government: with a
+# start in October, 1 October 2026 is in 2027), fiscal_quarter, fiscal_month (1 to 12 from the start
+# month), is_holiday and is_business_day (not a weekend day and not a holiday). An unknown option,
+# a fiscal_start outside 1 to 12, a weekend that is not a list of 0 to 6, or a holiday that is not a
+# date are errors.
+def business_calendar($from; $to; $opts):
+  ["zone", "fiscal_start", "weekend", "holidays"] as $known
+  | (if ($opts | type) == "object" then [$opts | keys[] | select(. as $k | $known | index($k) | not)] else [] end) as $unknown
+  | if ($opts | type) != "object" then error("business_calendar: $opts is \($opts | _what), not an object")
+    elif ($unknown | length) > 0 then error("business_calendar: unknown option \($unknown[0] | tojson); the options are \($known | join(", "))")
+    else ($opts.fiscal_start // 1) as $fs | ($opts.weekend // [0, 6]) as $we | ($opts.holidays // []) as $hol
+      | if ($fs | type) != "number" or $fs < 1 or $fs > 12 or $fs != ($fs | floor) then error("business_calendar: fiscal_start is \($fs | tojson), not a month from 1 to 12")
+        elif ($we | type) != "array" or ([$we[] | select(type != "number" or . < 0 or . > 6 or . != floor)] | length) > 0 then error("business_calendar: weekend is not a list of weekday numbers from 0 (Sunday) to 6")
+        elif ($hol | type) != "array" then error("business_calendar: holidays is not a list of dates")
+        else ([$hol[] | _cal_date("business_calendar") | gmtime | strftime("%Y-%m-%d")] | map({key: ., value: true}) | from_entries) as $hset
+          | calendar($from; $to; $opts.zone // "UTC")
+          | map(. as $d
+              | ((($d.month - $fs + 12) % 12) + 1) as $fm
+              | $d + {fiscal_year: (if $fs > 1 and $d.month >= $fs then $d.year + 1 else $d.year end),
+                      fiscal_quarter: ((($fm - 1) / 3 | floor) + 1), fiscal_month: $fm,
+                      is_holiday: ($hset | has($d.date)),
+                      is_business_day: (($we | index($d.weekday) | not) and ($hset | has($d.date) | not))})
+        end
+    end;
+```
+
+Built into jq: `error`, `floor`, `from_entries`, `gmtime`, `has`, `index`, `join`, `keys`, `length`, `map`, `not`, `select`, `strftime`, `tojson`, `type`. From this library: `_cal_date`, `_what`, `calendar`.
+
+- The options are checked first, so that a mistake is not found halfway through the table.
+- `$hset` holds the holidays as an object keyed by date, read through `_cal_date`, which refuses an impossible date; a holiday on a weekend stays a holiday.
+- The fiscal month is `((month - start + 12) % 12) + 1`; the fiscal year is the calendar year, plus one from the start month on when the start is not January.
+
+---
+
+## _bc_check, business_days_between, add_business_days
+
+**Public functions and internal helpers** · `_bc_check($who; $d)`, `business_days_between($from; $to; $cal)`, `add_business_days($date; $n; $cal)`
+
+Counting and moving by business days in a calendar made by `business_calendar`.
+
+### _bc_check and the others: the example
+
+```jq
+business_calendar("2026-09-29"; "2026-10-09"; {holidays: ["2026-10-05"]}) as $c
+| business_days_between("2026-09-29"; "2026-10-06"; $c),
+  business_days_between("2026-10-06"; "2026-09-29"; $c),
+  add_business_days("2026-10-02"; 1; $c),
+  add_business_days("2026-10-06"; -2; $c),
+  add_business_days("2026-10-03"; 0; $c)
+```
+
+```json
+4
+-4
+"2026-10-06"
+"2026-10-01"
+"2026-10-03"
+```
+
+From 29 September up to, not including, 6 October there are four business days: the 29th, the 30th, 1 and 2 October; the weekend and the holiday are not. Reversed, the count is negative. One business day after Friday 2 October is Tuesday 6 October, since the 3rd and 4th are the weekend and the 5th a holiday. Two business days before the 6th is the 1st. Zero gives the date itself, as the `WORKDAY` function of spreadsheets does, whether or not it is a business day.
+
+### _bc_check and the others: what is refused
+
+```jq
+business_calendar("2026-01-01"; "2026-01-10"; {}) as $c
+| (try business_days_between("2026-01-01"; "2026-02-01"; $c) catch .),
+  (try add_business_days("2026-01-09"; 5; $c) catch .),
+  (try (calendar("2026-01-01"; "2026-01-10") | add_business_days("2026-01-02"; 1; .)) catch .)
+```
+
+```json
+"business_days_between: \"2026-02-01\" is outside the calendar, which covers 2026-01-01 to 2026-01-10"
+"add_business_days: the calendar ends before 5 business days after \"2026-01-09\""
+"add_business_days: the calendar has no is_business_day: make it with business_calendar"
+```
+
+A date outside the table, a move that runs off its end or start, and a table that was not made by `business_calendar` are errors, each saying what is wrong; the calendar's range is part of the call, so a result is never silently short.
+
+### _bc_check and the others: beside DuckDB
+
+A table of days with the same rules (`dayofweek` not in the weekend, date not in the holiday list) gives the same counts and dates: the cases compare 4 years of fiscal fields and business-day flags, and counts and moves around Christmas, New Year and a May holiday, with DuckDB.
+
+### _bc_check and the others: the definition
+
+`_bc_check/2`, lines 1422 to 1428:
+
+```jq
+# the part of a business calendar a date function reads: its days in order, and the date within it
+def _bc_check($who; $d):
+  _table($who; "the calendar") as $c
+  | if ($c | length) == 0 then error("\($who): the calendar is empty")
+    elif ([$c[] | has("is_business_day")] | all | not) then error("\($who): the calendar has no is_business_day: make it with business_calendar")
+    elif $d < $c[0].date or $d > $c[-1].date then error("\($who): \($d | tojson) is outside the calendar, which covers \($c[0].date) to \($c[-1].date)")
+    else $c end;
+```
+
+Built into jq: `all`, `error`, `has`, `length`, `not`, `tojson`. From this library: `_table`.
+
+`business_days_between/3`, lines 1430 to 1437:
+
+```jq
+# business_days_between: the business days from $from up to, not including, $to, counted in the
+# calendar $cal (from business_calendar); negative when $from is after $to. Both dates must be inside it.
+def business_days_between($from; $to; $cal):
+  ($from | _cal_date("business_days_between") | gmtime | strftime("%Y-%m-%d")) as $a
+  | ($to | _cal_date("business_days_between") | gmtime | strftime("%Y-%m-%d")) as $b
+  | ($cal | _bc_check("business_days_between"; $a)) as $c | ($cal | _bc_check("business_days_between"; $b)) as $_
+  | if $a <= $b then [$c[] | select(.is_business_day and .date >= $a and .date < $b)] | length
+    else -([$c[] | select(.is_business_day and .date >= $b and .date < $a)] | length) end;
+```
+
+Built into jq: `gmtime`, `length`, `select`, `strftime`. From this library: `_bc_check`, `_cal_date`.
+
+`add_business_days/3`, lines 1439 to 1449:
+
+```jq
+# add_business_days: the date $n business days after $date (before when $n is negative), from the
+# calendar $cal. Zero gives $date itself, as WORKDAY does, whether or not it is a business day. A
+# result outside the calendar is an error.
+def add_business_days($date; $n; $cal):
+  ($date | _cal_date("add_business_days") | gmtime | strftime("%Y-%m-%d")) as $d
+  | ($cal | _bc_check("add_business_days"; $d)) as $c
+  | if $n == 0 then $d
+    elif $n > 0 then ([$c[] | select(.is_business_day and .date > $d) | .date][$n - 1]
+        // error("add_business_days: the calendar ends before \($n) business days after \($d | tojson)"))
+    else ([$c[] | select(.is_business_day and .date < $d) | .date] | reverse | .[-$n - 1]
+        // error("add_business_days: the calendar starts after \(-$n) business days before \($d | tojson)")) end;
+```
+
+Built into jq: `error`, `gmtime`, `reverse`, `select`, `strftime`, `tojson`. From this library: `_bc_check`, `_cal_date`.
+
+- `_bc_check` takes the calendar, refuses an empty one or one with no `is_business_day`, and checks that the date lies inside it.
+- `business_days_between` counts the business days with `from <= date < to`, or the negative of the count the other way; both dates are checked.
+- `add_business_days` takes the business days after (or before) the date, in order, and picks the n-th; running out of calendar is the error.

@@ -897,6 +897,8 @@ with a null end never stops counting. The peak is `concurrency(...) | max_by(.op
 | Call | What it is for |
 |---|---|
 | `calendar($from; $to; $zone)`, `calendar($from; $to)` | A date table: one row per day from `$from` to `$to`, both included |
+| `business_calendar($from; $to; $opts)` | `calendar` with a fiscal year and business days |
+| `business_days_between($from; $to; $cal)`, `add_business_days($date; $n; $cal)` | Counting and moving by business days in a calendar made by `business_calendar` |
 
 `calendar($from; $to; $zone)`
 
@@ -911,6 +913,35 @@ calendar: one row per day from $from to $to inclusive (both "YYYY-MM-DD"), ignor
                         day's start and end, so a day is the interval [start, end): 23 or 25
                         hours long when the clocks change, and join_within puts an event in its day.
 calendar($from; $to) is in UTC. Not a date, $from after $to, or an unknown zone: an error.
+```
+
+`business_calendar($from; $to; $opts)`
+
+```text
+business_calendar: calendar($from; $to; zone) with a fiscal year and business days. $opts is an
+object, every field optional: zone (a name, default "UTC"), fiscal_start (the month the fiscal
+year starts, 1 to 12, default 1), weekend (weekday numbers, 0 = Sunday, default [0, 6]) and
+holidays (a list of "YYYY-MM-DD"; the library ships none). Each day gets fiscal_year (named by the
+calendar year in which the fiscal year ends, as in most companies and the US government: with a
+start in October, 1 October 2026 is in 2027), fiscal_quarter, fiscal_month (1 to 12 from the start
+month), is_holiday and is_business_day (not a weekend day and not a holiday). An unknown option,
+a fiscal_start outside 1 to 12, a weekend that is not a list of 0 to 6, or a holiday that is not a
+date are errors.
+```
+
+`business_days_between($from; $to; $cal)`
+
+```text
+business_days_between: the business days from $from up to, not including, $to, counted in the
+calendar $cal (from business_calendar); negative when $from is after $to. Both dates must be inside it.
+```
+
+`add_business_days($date; $n; $cal)`
+
+```text
+add_business_days: the date $n business days after $date (before when $n is negative), from the
+calendar $cal. Zero gives $date itself, as WORKDAY does, whether or not it is a business day. A
+result outside the calendar is an error.
 ```
 
 ## Event paths: funnels, cohorts, retention

@@ -3326,5 +3326,100 @@
     "expect_file": "tests/expected/table_checks.json",
     "expect_jq": ".columns",
     "jq": "check_columns({n: {type: \"number\", nullable: false, min: 0, max: 100}, s: {type: \"string\", pattern: \"^[a-z]+$\"}, c: {required: true, in: [\"x\", \"y\", \"z\"]}})"
+  },
+  {
+    "name": "business_calendar_fiscal_and_weekend_four_years",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2024-01-01\"; \"2027-12-31\"; {fiscal_start: 7, weekend: [5, 6], holidays: [\"2026-12-25\", \"2027-01-01\", \"2026-07-03\"]}) | map({date, fiscal_year, fiscal_quarter, fiscal_month, is_business_day})",
+    "sql": "business_calendar.sql"
+  },
+  {
+    "name": "business_days_between_and_add_against_sql",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2027-06-30\"; {holidays: [\"2026-12-25\", \"2027-01-01\", \"2026-07-03\", \"2026-05-25\"]}) as $c | {between: [business_days_between(\"2026-12-18\"; \"2027-01-06\"; $c), business_days_between(\"2027-01-06\"; \"2026-12-18\"; $c), business_days_between(\"2026-05-22\"; \"2026-05-26\"; $c), business_days_between(\"2026-03-07\"; \"2026-03-08\"; $c)], plus: [add_business_days(\"2026-12-23\"; 10; $c), add_business_days(\"2026-12-24\"; 1; $c)], minus: [add_business_days(\"2027-01-04\"; -3; $c), add_business_days(\"2026-05-26\"; -1; $c)]}",
+    "sql": "business_days_counts.sql"
+  },
+  {
+    "name": "business_calendar_default_matches_calendar",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "calendar(\"2026-03-01\"; \"2026-03-10\") as $c | business_calendar(\"2026-03-01\"; \"2026-03-10\"; {}) | map(del(.fiscal_year, .fiscal_quarter, .fiscal_month, .is_holiday, .is_business_day)) == $c",
+    "expect_value": true
+  },
+  {
+    "name": "business_calendar_zone_changes_start_and_end",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-03-08\"; \"2026-03-08\"; {zone: \"America/Detroit\"}) | map(.end - .start)",
+    "expect_value": [
+      82800
+    ]
+  },
+  {
+    "name": "business_calendar_holiday_on_a_weekend_is_still_a_holiday",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-10-03\"; \"2026-10-03\"; {holidays: [\"2026-10-03\"]}) | map([.is_holiday, .is_business_day])",
+    "expect_value": [
+      [
+        true,
+        false
+      ]
+    ]
+  },
+  {
+    "name": "add_business_days_zero_is_the_date_itself",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-10-01\"; \"2026-10-10\"; {}) as $c | [add_business_days(\"2026-10-03\"; 0; $c), add_business_days(\"2026-10-02\"; 1; $c), add_business_days(\"2026-10-09\"; -1; $c)]",
+    "expect_value": [
+      "2026-10-03",
+      "2026-10-05",
+      "2026-10-08"
+    ]
+  },
+  {
+    "name": "business_unknown_option_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-02\"; {foo: 1})",
+    "expect_error": "business_calendar: unknown option "
+  },
+  {
+    "name": "business_fiscal_start_out_of_range_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-02\"; {fiscal_start: 13})",
+    "expect_error": "business_calendar: fiscal_start is 13"
+  },
+  {
+    "name": "business_weekend_not_weekdays_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-02\"; {weekend: [7]})",
+    "expect_error": "business_calendar: weekend is not a list"
+  },
+  {
+    "name": "business_holiday_not_a_date_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-02\"; {holidays: [\"2026-02-30\"]})",
+    "expect_error": "business_calendar: "
+  },
+  {
+    "name": "business_opts_not_an_object_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-02\"; 1)",
+    "expect_error": "business_calendar: $opts is "
+  },
+  {
+    "name": "business_between_outside_calendar_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-10\"; {}) as $c | business_days_between(\"2026-01-01\"; \"2026-02-01\"; $c)",
+    "expect_error": "business_days_between: "
+  },
+  {
+    "name": "business_add_beyond_calendar_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "business_calendar(\"2026-01-01\"; \"2026-01-10\"; {}) as $c | add_business_days(\"2026-01-09\"; 5; $c)",
+    "expect_error": "add_business_days: the calendar ends before "
+  },
+  {
+    "name": "business_calendar_without_business_days_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "calendar(\"2026-01-01\"; \"2026-01-10\") as $c | add_business_days(\"2026-01-02\"; 1; $c)",
+    "expect_error": "add_business_days: the calendar has no is_business_day"
   }
 ]
