@@ -21,7 +21,7 @@ Every row was run by `tools/engine_differences.py` on 2026-11-21 (macOS; the day
 | `from_entries` with Name, Key, Value (jaq #478) | `{"a":1,"b":2,"c":3}` | `{"a":1,"b":2,"c":3}` | `{null:null}` | `{"a":1,"b":2,"c":3}` |
 | `isnan` of a string (gojq #327) | `[false,false,false,false]` | `[false,false,false,false]` | `[false,false,false,false]` | `[false,false,false,false]` |
 | `--slurp` with two files (jaq #377) | `[[1,2],[3]]` | `[[1,2],[3]]` | `[[1,2]] [[3]]` | `[[[1,2],[3]]]` |
-| `fromstream` with and without the closing marker | jq, gojq: the object with the marker, nothing without it; jaq: error on both | streaming parsers | not used |
+| `fromstream` without the closing marker (jq #3479) | `[{"a":1}] []` | `[{"a":1}] []` | `error` | `[{"a":1}] []` |
 | `INDEX` defined | `["1"]` | `["1"]` | `error` | `["1"]` |
 | `INDEX` on a null key | `{"null":{"id":null}}` | `{"null":{"id":null}}` | `error` | `{"null":{"id":null}}` |
 | `fromdateiso8601` with fractional seconds | `error` | `error` | `1772359200.5` | `error` |
@@ -49,7 +49,7 @@ Every row was run by `tools/engine_differences.py` on 2026-11-21 (macOS; the day
 | `from_entries` reads `key` and `value` only | jaq (jq, gojq also read `name`, `Name`, `Key`, `Value`) | entries written with those names | the library always builds entries as `{key, value}` |
 | `isnan` of a non-number | all four print `false` in this run (gojq 0.12.19 raised an error: gojq #327) | testing a value of unknown type | the library does not call `isnan` |
 | `--slurp` with several files | jaq 3.1.2 prints one array per file; jq and gojq one array of all values (the Python package column of the table is not comparable: the harness passes it the values, not files) | reading several files into one table | not in the library; the README says to read one file or `[inputs]` |
-| `fromstream` without its closing marker | jaq: error; others: nothing | streaming parsers | not used |
+| `fromstream` with and without the closing marker | jq, gojq: the object with the marker, nothing without it; jaq: error on both | streaming parsers | not used |
 | `fromdateiso8601` | fractional seconds: jaq only; a `+05:30` offset: gojq and jaq only; 30 February: jq, gojq roll over to 2 March, jaq errors | parsing timestamps | `parse_ts` reads fractions and offsets itself and refuses an impossible date; cases `parse_ts_fraction_and_offsets_equal_on_every_engine` and `hardening_parse_ts_impossible_date` |
 | `" 12" \| tonumber` | gojq and the Python package (jq 1.8.2) refuse it; jq 1.7.1 and jaq accept it | text numbers with a space | `cast_columns` checks the text against a number pattern first and refuses it on every engine; case `cast_number_with_a_space_refused_on_every_engine` |
 | `strflocaltime` on the first second of daylight saving | jq 1.7.1 prints the winter offset (`03:00 -0500 EST`) | local time of an instant | the library does not use `strflocaltime`: `local_time` and `format_local` read their own zone tables |
