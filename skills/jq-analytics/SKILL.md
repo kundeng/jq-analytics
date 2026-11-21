@@ -75,6 +75,7 @@ Find the question; the shape tells you what one row must be; then read those fun
 | Which rows have no match, or any match | a record with a key | `join_anti`, `join_semi` |
 | The latest reading at or before each event | a record with a key and a time | `join_asof` |
 | Previous value, change since last, rank within a group, running total | a record with a key and an order | `window` with `lag`, `lead`, `rank_by`, `row_number`, `running_sum`, `moving_mean` |
+| Mean or sum over the last 7 days; carry the last known value over a gap | a record with a key and a time | `window` with `rolling(.t; seconds; f; mean)`; `fill_down(f)`, `fill_up(f)` |
 | Who or what held this at that moment | events that grant and release something | `intervals_from_events`, then `join_within` |
 | Do these two things overlap in time; how many at once | an interval with a start and an end | `join_overlap`, `merge_intervals`, `concurrency` |
 | How long in each state; when did it change | an event with an entity, a time and a state | `state_blocks`, `transitions` |

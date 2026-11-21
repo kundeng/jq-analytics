@@ -1,7 +1,7 @@
 ---
 spec_id: 100-rolling-windows-and-fill
-status: DRAFT
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-21
 until: null
 epic: windows
@@ -33,14 +33,24 @@ Centred and forward-looking windows, `RANGE` frames over non-time orderings, and
 
 ## Design
 
-To be written when the spec opens: the two-pointer pass over a sorted partition for R1 (each row's window start only moves forward), why `agg` is passed the list and not an accumulator (the library's aggregates are functions of lists and skip nulls by the same rules everywhere), the worked case with a gap in the readings and a 7-day mean from a table of seven rows on uneven days, and the DuckDB queries. Anchors: the window section of `10-conventions.md`.
+**The window.** `window` hands a window function one partition, sorted. `rolling` reads the times and values of the partition once, and keeps two indexes that only move forward: `lo`, the first row whose time is later than `t - $span`, and `hi`, the first row whose time is later than `t`. The rows from `lo` up to `hi` are the window `(t - $span, t]`; rows with the same time as the current row are inside it (SQL's RANGE peers). The aggregate is passed the list of those rows' values, not an accumulator, because the library's aggregates (`mean`, `sum_nonnull`, `count_nonnull`, `max_nonnull`) are functions of lists and share one rule for nulls. So finding the windows is one pass and aggregating them costs the window sizes.
+
+**Worked case.** Rows at times 0, 5, 5, 20, 21 with values 1, null, 3, 10, null, span 10, `mean`: row 0 sees only itself (mean 1); the two rows at 5 see rows 0 to 2 (values 1, null, 3; mean 2); the row at 20 sees only itself, since `(10, 20]` holds no earlier row (10); the row at 21 sees the rows at 20 and 21 (10 and null; mean 10). Result 1, 2, 2, 10, 10. The `count_nonnull` result 1, 2, 2, 1, 1 shows the nulls skipped.
+
+**Open on the left.** The window is `(t - span, t]`. DuckDB's `RANGE BETWEEN n PRECEDING` is closed on the left, so the SQL span for whole-second times is `$span - 1`; the cases use 86,399 against 86,400.
+
+**The check on order.** A partition that is not in ascending order of the time given to `rolling` produces windows that are plausible and wrong, so it is an error naming the row, not a silent result: order `window` by the same expression.
+
+**`fill_down`.** `foreach` carries the last non-null value of `f`; null is the only gap, so `false` and `0` are carried. The age form keeps the time the value was seen and gives null when the row's time minus that time is more than `$max_age`. `fill_up` is the same read from the end.
+
 
 ## Tasks
 
-- [ ] 1. Design section with worked cases; `rolling` (R1) with cases against DuckDB.
-- [ ] 2. `fill_down`, `fill_up` and the age limit (R2, R3).
-- [ ] 3. Read-out notes, README, skill, matrix; the window limits in the conventions page; version.
+- [x] 1. Design section with worked cases; `rolling` (R1) with cases against DuckDB. One DuckDB case over 14 readings of two keys (uneven times, nulls, equal times), four hand-worked cases (peers included, the open left end, two errors).
+- [x] 2. `fill_down`, `fill_up` and the age limit (R2, R3). One DuckDB case (`last_value` and `first_value` with `IGNORE NULLS`, per key), a case that `false` and `0` are carried, and the age limit.
+- [x] 3. Read-out notes, README, skill, matrix; the window limits in the conventions page; version. A note on page 35 (eleven definitions there now), README entry with a generated example, a skill row, a matrix row, a section on `docs/core-jq.md`, the window limit in the conventions and the README, CHANGELOG, version 0.18.0 (committed, not tagged or pushed). The cost was not measured at scale: the pass is linear and the aggregate is the window size, as the note says.
 
 ## Log
 
 - 2026-11-21. Drafted from the two stated limits in `docs/design/10-conventions.md`.
+- 2026-11-21. Shipped as 0.18.0: 274 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2). The spec said "two pointers, linear"; the windows are found in one pass but the aggregate reads each window, so it is the number of rows times the window size; the spec's cost claim is corrected in the note.

@@ -1,6 +1,6 @@
 # Background: why the library exists, how it ships, how it is checked
 
-The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.17.0.
+The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in `05-shapes.md` and the rules every function keeps in `10-conventions.md`. Version 0.18.0.
 
 ## What it is for
 
@@ -55,6 +55,7 @@ flowchart LR
 | 0.16.0 | 70 | replies from APIs: `rows_from_pages`, `rows_from_connection`, `resolve_refs`, `rows_from_buckets`, `rows_from_calls`; `type_outline`, `merge_docs` |
 | 0.16.1 | 75 | `docs/core-jq.md` and `docs/engines.md`; two cases for engine differences; no function changed |
 | 0.17.0 | 95 | `time_bucket` (hour to year, in a zone), `parse_duration`, `format_duration` |
+| 0.18.0 | 100 | `rolling` (a trailing window over time), `fill_down`, `fill_up` |
 
 ## How it is checked
 

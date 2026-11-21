@@ -16,12 +16,12 @@ Recommendation: B for the alpha (a visible limit of six zones is the first thing
 
 ## Q2. What does the alpha contain?
 
-Specs 70, 75 and 95 (0.16.0, 0.16.1, 0.17.0) are committed after what was last pushed. Options: tag the alpha at 0.16.1, the state described in the announcement drafts, and ship 0.17.0 after it; or tag at 0.17.0. Recommendation: tag at the state you have reviewed; 0.17.0's functions are small and independent, so the first is safe. The commit of 0.16.1 is `173ab5d` plus the repairs after it (see `git log`).
+Specs 70, 75, 95 and 100 (0.16.0, 0.16.1, 0.17.0, 0.18.0) are committed after what was last pushed. Options: tag the alpha at 0.16.1, the state described in the announcement drafts, and ship 0.17.0 and 0.18.0 after it; or tag at 0.18.0. Recommendation: tag at the state you have reviewed; 0.17.0's and 0.18.0's functions are small and independent, so the first is safe. The commit of 0.16.1 is `173ab5d` plus the repairs after it (see `git log`).
 
 ## Q3. Order of the drafted specs
 
-Drafted 2026-11-21: 95 durations and time buckets (implemented, 0.17.0), 100 rolling windows and fill-down, 105 table checks, 110 fiscal years and business days. The order is the agent's guess at value for the library's own use; none of the four is asked for in the survey (see each spec's Scope). Say if any should be dropped or moved.
+Drafted 2026-11-21: 95 durations and time buckets (implemented, 0.17.0), 100 rolling windows and fill-down (implemented, 0.18.0), 105 table checks, 110 fiscal years and business days. The order is the agent's guess at value for the library's own use; none of the four is asked for in the survey (see each spec's Scope). Say if any should be dropped or moved.
 
 ## Meanwhile
 
-Q1 is not acted on: no zone is added. Q2: nothing is tagged. Q3: spec 100 is next in the order given.
+Q1 is not acted on: no zone is added. Q2: nothing is tagged. Q3: spec 105 is next in the order given.

@@ -276,6 +276,22 @@ Core jq: `strftime("%Hh %Mm")` on a number of seconds reads it as a time of day,
 
 What the library adds: 90,061 seconds is 1 day 1 hour 1 minute; the idiom prints `01h 01m`. `parse_duration` is the inverse and refuses a bare number, a month or a year.
 
+## A trailing window over time, and carrying a value over a gap
+
+Functions: `rolling`, `fill_down`, `fill_up`.
+
+Core jq: no window functions; a trailing window by hand is a filter over the earlier rows for each row (quadratic, and it has to remember to skip the nulls and to include rows with the same time), and carrying a value is a `foreach`.
+
+```jq
+[{t: 0, v: 1}, {t: 5, v: null}, {t: 20, v: 10}] | . as $a | [(to_entries | map(.key as $i | [$a[:$i + 1][] | select(.t > $a[$i].t - 10) | .v] | map(select(. != null)) | if length == 0 then null else add / length end)), (window(.t >= 0; .t; "m"; rolling(.t; 10; .v; mean)) | map(.m))]
+```
+
+```json
+[[1,1,10],[1,1,10]]
+```
+
+What the library adds: the same answer without the hand-written filter, the same rules as SQL's `RANGE` frame (peers included, nulls skipped), a refusal of a partition that is not in time order, and `fill_down` with an age limit.
+
 ## Kept on purpose: `flatten_paths` and `unflatten_fields`
 
 Core jq has `[paths(scalars)]`, and for flattening to path names it is most of the answer. It was kept because it does not round-trip: the idiom drops an empty array or object (`d: []` above is missing from its names) and has no inverse, and an AI or a script that flattens to write a CSV and reads it back loses data without an error. The library's pair gives the same rows back (read-out page 65). This decision, asked for in the spec, is recorded in `docs/specs/75-core-jq-and-engines/spec.md`.

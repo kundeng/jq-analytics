@@ -485,6 +485,40 @@ def running_sum(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null the
 # moving mean of f over the current row and the $n - 1 rows before it (fewer at the start); nulls skipped
 def moving_mean(f; $n): . as $a | [range(length) as $i | [$a[([$i - $n + 1, 0] | max):($i + 1)][] | f] | mean];
 
+# rolling: window function over time. For each row of a sorted partition, f of the rows whose
+# time is in (t - $span, t], the row itself and rows with the same time included, then agg (a
+# function of a list: mean, sum_nonnull, max_nonnull, count_nonnull, ...) on that list. Time is a
+# number (epoch seconds) read by `time`; the partition must already be in ascending time order, which
+# window gives when it is ordered by the same expression, and a null time or an order that goes
+# backwards is an error naming the row. The first rows have fewer rows in their window: nothing is padded.
+# The left end moves forward only, so finding the windows costs one pass; agg then costs the window's size.
+def rolling(time; $span; f; agg):
+  . as $a | length as $n
+  | [$a[] | time] as $t
+  | [$a[] | f] as $v
+  | (reduce range($n) as $i (null;
+       if $t[$i] == null then error("rolling: row \($i + 1) of the partition has no time")
+       elif $i > 0 and $t[$i] < $t[$i - 1] then error("rolling: the partition is not in ascending time order at row \($i + 1); order the window by the same time")
+       else . end)) as $_
+  | reduce range($n) as $i ({lo: 0, hi: 0, out: []};
+      .lo = (.lo | until(. >= $n or $t[.] > $t[$i] - $span; . + 1))
+      | .hi = (.hi | until(. >= $n or $t[.] > $t[$i]; . + 1))
+      | .out += [$v[.lo:.hi] | agg])
+  | .out;
+
+# fill_down: each row gets f of the nearest row at or before it where f is not null; null where
+# there is none. false and 0 are values. With $max_age and a time expression the carried value is
+# dropped (null) once the row where it was seen is more than $max_age seconds older.
+def fill_down(f): [foreach .[] as $r (null; ($r | f) as $x | if $x == null then . else $x end; .)];
+def fill_down(f; $max_age; time):
+  [foreach .[] as $r ({v: null, t: null, out: null};
+     ($r | f) as $x | ($r | time) as $at
+     | if $x != null then .v = $x | .t = $at | .out = $x
+       elif .t != null and $at != null and ($at - .t) <= $max_age then .out = .v
+       else .out = null end; .out)];
+# fill_up: the same from the later rows
+def fill_up(f): reverse | fill_down(f) | reverse;
+
 # ---------------------------------------------------------------- reshape
 
 # unpivot: every field not in $keep becomes its own row {keep fields..., $name: field, $value: value}.

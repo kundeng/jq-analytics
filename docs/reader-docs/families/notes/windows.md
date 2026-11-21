@@ -1,6 +1,6 @@
 ### What it is for
 
-Seven definitions. `window` does what SQL's `OVER (PARTITION BY ... ORDER BY ...)` does: it adds a column whose value for each row depends on the other rows of its group in a chosen order. That answers "the running total per site by day", "the previous reading of the same sensor", "the rank of each host within its site", "the mean of the last three days". The other six are window functions: each takes one sorted partition and computes one value per row of it. They are passed to `window` as its last argument.
+Eleven definitions. `window` does what SQL's `OVER (PARTITION BY ... ORDER BY ...)` does: it adds a column whose value for each row depends on the other rows of its group in a chosen order. That answers "the running total per site by day", "the previous reading of the same sensor", "the rank of each host within its site", "the mean of the last three days". The other six are window functions: each takes one sorted partition and computes one value per row of it. They are passed to `window` as its last argument.
 
 ```jq run
 [{day: 2, site: "N", x: 5}, {day: 1, site: "N", x: 3}, {day: 1, site: "S", x: 9}, {day: 3, site: "N", x: null}]
@@ -344,3 +344,58 @@ Step 3, `mean` of each list. It is the library's own `mean` from the math page, 
 - `$a[first:($i + 1)]`: a slice; the end position is not included, so `$i + 1` makes the current row the last one.
 - `[...[] | f] | mean`: steps 2 and 3.
 - Each row slices its own window, so the cost is rows times `$n`.
+
+## rolling/4, fill_down/1, fill_down/3, fill_up/1
+<!-- code: d522dbc6 -->
+
+Two things the row-count windows above cannot say. `rolling` is a window over a span of time, not a count of rows: "the mean over the last 7 days" for readings that do not arrive evenly. `fill_down` and `fill_up` carry the last (or the next) known value over a gap, as `LAST_VALUE(x IGNORE NULLS)` does in SQL. All four are window functions: `window` hands each the rows of one partition, sorted.
+
+### The example
+
+Readings of one sensor, uneven in time, with gaps:
+
+```jq run
+[{t: 0, v: 1}, {t: 5, v: null}, {t: 5, v: 3}, {t: 20, v: 10}, {t: 21, v: null}]
+| window(.t >= 0; .t; "mean10"; rolling(.t; 10; .v; mean))
+| window(.t >= 0; .t; "n10"; rolling(.t; 10; .v; count_nonnull))
+| window(.t >= 0; .t; "down"; fill_down(.v))
+| window(.t >= 0; .t; "up"; fill_up(.v))
+| map([.t, .v, .mean10, .n10, .down, .up])
+```
+
+`rolling(.t; 10; .v; mean)` is, for each row, the mean of `.v` over the rows whose time is in the last 10 seconds, the row itself included: `(t - 10, t]`. The row at 5 sees the rows at 0 and 5 (and the other row at 5, which has the same time and is a peer, as in SQL's `RANGE`): values 1, null and 3, mean 2, since the null is skipped. The row at 21 sees 20 and 21: 10 and null, mean 10. The first row has only itself in its window; nothing is padded. A window that holds no value gives null.
+
+`fill_down(.v)` gives each row the last value that is not null at or before it: 1, 1, 3, 10, 10; `fill_up` the next one: 1, 3, 3, 10, null (nothing after the last row). `false` and `0` are values and are carried, as null is the only gap.
+
+With an age limit, a value is not carried for ever:
+
+```jq run
+[{t: 0, v: 1}, {t: 5, v: null}, {t: 20, v: null}, {t: 21, v: 10}, {t: 40, v: null}] | fill_down(.v; 10; .t)
+```
+
+The row at 20 is 20 seconds after the value was seen, over the limit of 10, so it stays null; the row at 40 is 19 seconds after 21, also over.
+
+### What is refused
+
+```jq run
+(try ([{t: 2}, {t: 1}] | rolling(.t; 3; .t; length)) catch .), (try ([{t: null}] | rolling(.t; 3; .t; length)) catch .)
+```
+
+A partition that is not in ascending time order gives wrong windows without a word, so it is an error naming the row: order the window by the same time expression. A row with no time has no window.
+
+### Against SQL
+
+`AVG(v) OVER (PARTITION BY k ORDER BY t RANGE BETWEEN 86399 PRECEDING AND CURRENT ROW)` gives the same values as `rolling(.t; 86400; .v; mean)` on whole-second times: DuckDB's frame is closed on the left, the function's is open, so the SQL span is one second shorter. `last_value(v IGNORE NULLS)` and `first_value(v IGNORE NULLS)` are `fill_down` and `fill_up`. Both are checked on 14 readings of two keys.
+
+### Cost
+
+The left and right ends of the windows only move forward, so the windows are found in one pass; `agg` then reads each window's values, so the cost is the number of rows times the typical window size. A window that holds most of the partition makes it quadratic.
+
+### The definition
+
+<!-- definition -->
+
+- `rolling`: `$t` and `$v` are the times and values of the partition, read once. The `reduce` over `range($n)` checks every row's time first (null or going backwards is the error), then keeps `lo`, the first row inside the window, and `hi`, the first row after the current time, each moved forward by `until`; `$v[lo:hi]` is the window.
+- `fill_down(f)`: `foreach` carries the last non-null value; a null leaves it unchanged.
+- `fill_down(f; $max_age; time)`: keeps the value and the time it was seen, and gives null when the row's time minus that time is more than `$max_age`.
+- `fill_up`: `reverse`, `fill_down`, `reverse`.

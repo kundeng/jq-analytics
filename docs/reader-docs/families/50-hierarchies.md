@@ -201,7 +201,7 @@ Three kinds of input stop with an error: a cycle, a parent id that is not a node
 
 ### tree_paths: the definition
 
-`tree_paths/2`, lines 586 to 607:
+`tree_paths/2`, lines 620 to 641:
 
 ```jq
 # tree_paths: adds to every node `ancestry` (the ids from its root down to itself) and `depth`
@@ -306,7 +306,7 @@ Step 3, the last line: each row gets its own entry of `$sum` as `subtree`.
 
 ### tree_rollup: the definition
 
-`tree_rollup/3`, lines 609 to 615:
+`tree_rollup/3`, lines 643 to 649:
 
 ```jq
 # tree_rollup: tree_paths, plus `subtree`: the node's own value plus the values of all its

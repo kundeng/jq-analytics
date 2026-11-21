@@ -3055,5 +3055,90 @@
         1792890000
       ]
     ]
+  },
+  {
+    "name": "rolling_mean_one_day",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "window(.k; .t; \"m\"; rolling(.t; 86400; .v; mean)) | map(.m)",
+    "sql": "rolling.sql"
+  },
+  {
+    "name": "fill_down_and_up_per_key",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "window(.k; .t; \"d\"; fill_down(.v)) | window(.k; .t; \"u\"; fill_up(.v)) | {down: map(.d), up: map(.u)}",
+    "sql": "fill_down.sql"
+  },
+  {
+    "name": "rolling_count_and_sum_peers_included",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{t: 0, v: 1}, {t: 5, v: null}, {t: 5, v: 3}, {t: 20, v: 10}, {t: 21, v: null}] | [rolling(.t; 10; .v; count_nonnull), rolling(.t; 10; .v; sum_nonnull)]",
+    "expect_value": [
+      [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        4,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "name": "rolling_window_is_open_on_the_left",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{t: 0, v: 1}, {t: 10, v: 2}] | rolling(.t; 10; .v; count_nonnull)",
+    "expect_value": [
+      1,
+      1
+    ]
+  },
+  {
+    "name": "rolling_unsorted_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{t: 2}, {t: 1}] | rolling(.t; 3; .t; length)",
+    "expect_error": "rolling: the partition is not in ascending time order at row 2"
+  },
+  {
+    "name": "rolling_null_time_error",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{t: null}] | rolling(.t; 3; .t; length)",
+    "expect_error": "rolling: row 1 of the partition has no time"
+  },
+  {
+    "name": "fill_down_false_and_zero_are_values",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{v: false}, {v: null}, {v: 0}, {v: null}] | [fill_down(.v), fill_up(.v)]",
+    "expect_value": [
+      [
+        false,
+        false,
+        0,
+        0
+      ],
+      [
+        false,
+        0,
+        0,
+        null
+      ]
+    ]
+  },
+  {
+    "name": "fill_down_with_age_limit",
+    "input": "tests/fixtures/readings_gaps.json",
+    "jq": "[{t: 0, v: 1}, {t: 5, v: null}, {t: 20, v: null}, {t: 21, v: 10}, {t: 40, v: null}] | fill_down(.v; 10; .t)",
+    "expect_value": [
+      1,
+      1,
+      null,
+      10,
+      null
+    ]
   }
 ]

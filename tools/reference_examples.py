@@ -148,6 +148,7 @@ PROFILE_EXAMPLES: dict[str, tuple[str, bool, bool]] = {
     "open_held_lib": ('[{ip: "10.0.0.5", mac: "aa", start: 0, end: 100}, {ip: "10.0.0.5", mac: "bb", start: 150, end: 300}] as $leases | [{ip: "10.0.0.5", t: 50}, {ip: "10.0.0.5", t: 120}, {ip: "10.0.0.5", t: 200}] | join_within($leases; .ip; .ip; .t; .start; .end) | map({ip, t, mac})', False, True),
     "time_bucket": ('[1772953200, 1773039600, 1793511000, 1793514600] | map(time_bucket("day"; "America/Detroit") | {start: ., label: format_local("America/Detroit"; "%Y-%m-%d %H:%M")})', False, True),
     "duration": ('["1h30m", "90 s", "2d 3h", "1.5h", "250ms", "PT1H30M"] | map(parse_duration), ([5400, 7199, 0, -90, 172800, 90061.5] | map(format_duration)), ([90061.5] | map(format_duration(3)))', False, True),
+    "rolling_fill": ('[{t: 0, v: 1}, {t: 5, v: null}, {t: 5, v: 3}, {t: 20, v: 10}, {t: 21, v: null}] | window(.t >= 0; .t; "mean10"; rolling(.t; 10; .v; mean)) | window(.t >= 0; .t; "down"; fill_down(.v)) | window(.t >= 0; .t; "up"; fill_up(.v)) | map([.t, .v, .mean10, .down, .up])', False, True),
     "diff_docs": ('{host: "web01", tags: ["disk", "p2"], owner: {team: "ops"}} | diff_docs({host: "web01", tags: ["disk"], owner: {team: "net", lead: "kim"}})', False, True),
 }
 EXAMPLES.update(PROFILE_EXAMPLES)

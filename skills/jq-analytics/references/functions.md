@@ -293,6 +293,7 @@ on the left: the left row alone. Right rows with a null key or time are dropped.
 | `lag(f; $k)`, `lead(f; $k)` | The value from the row `$k` places before the current one (`lag`) or after it (`lead`) |
 | `running_sum(f)` | The sum of a value from the start of the partition up to each row |
 | `moving_mean(f; $n)` | The mean of a value over the current row and the `$n - 1` rows before it |
+| `rolling(time; $span; f; agg)`, `fill_down(f)`, `fill_down(f; $max_age; time)`, `fill_up(f)` | Two things the row-count windows above cannot say |
 
 `window(part; ord; $col; wf)`
 
@@ -328,6 +329,32 @@ running sum of f, ROWS frame from the partition start: nulls skipped; null until
 
 ```text
 moving mean of f over the current row and the $n - 1 rows before it (fewer at the start); nulls skipped
+```
+
+`rolling(time; $span; f; agg)`
+
+```text
+rolling: window function over time. For each row of a sorted partition, f of the rows whose
+time is in (t - $span, t], the row itself and rows with the same time included, then agg (a
+function of a list: mean, sum_nonnull, max_nonnull, count_nonnull, ...) on that list. Time is a
+number (epoch seconds) read by `time`; the partition must already be in ascending time order, which
+window gives when it is ordered by the same expression, and a null time or an order that goes
+backwards is an error naming the row. The first rows have fewer rows in their window: nothing is padded.
+The left end moves forward only, so finding the windows costs one pass; agg then costs the window's size.
+```
+
+`fill_down(f)`
+
+```text
+fill_down: each row gets f of the nearest row at or before it where f is not null; null where
+there is none. false and 0 are values. With $max_age and a time expression the carried value is
+dropped (null) once the row where it was seen is more than $max_age seconds older.
+```
+
+`fill_up(f)`
+
+```text
+fill_up: the same from the later rows
 ```
 
 ## Reshape
