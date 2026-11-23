@@ -12,7 +12,7 @@ depends_on: [65-common-question-gaps]
 anchors: []
 ---
 
-# 80 Learning from the questions people ask
+# 67 Learning from the questions people ask
 
 ## Requirements
 

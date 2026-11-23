@@ -1,10 +1,10 @@
 # Alpha: how to give people a demo with no install, and when to tag
 
-Status: open. Raised 2026-11-21 while working spec 85.
+Status: open. Raised 2026-11-21 while working spec 85 (renumbered 125 on 2026-11-23).
 
 ## Decision asked
 
-Two things in spec 85 are outward-facing and so the owner's: the demo that needs no install (R4) and the alpha tag (task 5).
+Two things in spec 125 (was 85) are outward-facing and so the owner's: the demo that needs no install (R4) and the alpha tag (task 5).
 
 ## What was checked
 

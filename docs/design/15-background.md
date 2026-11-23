@@ -114,7 +114,7 @@ Decisions about one family are on its read-out page.
 
 ## Not decided
 
-- The text of the public posts, which wait for the alpha (spec 90) and the author's approval of each.
+- The text of the public posts, which wait for the alpha (spec 130) and the author's approval of each.
 - A native version, which waits on what the jq maintainers say.
 
 Dropped from the earlier review page this replaces, with the reason: the working rule that an unanswered proposal counts as yes (how the project was run, not a design decision); the per-family decisions on joins, as-of ties, fuzzy matching, the measure layer and DAX (now on the joins, measures and approximate-matching pages); the version list's engine and case counts (current counts are in `10-conventions.md`).
