@@ -1,6 +1,6 @@
 # Error values beside raising: a Go-style result for the casts
 
-Status: open. Raised 2026-11-23 from the owner's comment on the Types page, at the rule "Both refuse what they cannot read": can a function return a separate error object, as Go does, and put a default in place of the bad value; should the library support that, and what happens when a caller ignores it.
+Status: open; direction given 2026-11-23 (see Owner's direction). Raised 2026-11-23 from the owner's comment on the Types page, at the rule "Both refuse what they cannot read": can a function return a separate error object, as Go does, and put a default in place of the bad value; should the library support that, and what happens when a caller ignores it.
 
 ## How jq reports errors now
 
@@ -108,6 +108,20 @@ What that shows:
 What a user does after the check is their own step, and the data is untouched until then: drop the rows (`select`), keep them and let the cast report them, or turn them to null by hand.
 
 Recommendation: **A**, a rule rather than a function, because a marker is one more thing to say about a column and `check_columns` is where columns are described; it also lets `assert_table` stop a flow on markers like any other rule. Whether it is worth adding at all, against B, is the owner's call. Nothing in Q1 depends on it: `cast_columns_report` stays a cast, and a marker that reaches it is reported there as a bad value.
+
+## Owner's direction, 2026-11-23 (in chat)
+
+"Yes to a check function": the goal is a quality check that produces a quality report, so its output must be structured and easy to use; the check should be flexible and take predicate filters. A replace step should take predicate filters too. Then the cast. Whether `cast_columns_report` is needed now is not settled.
+
+So the shape is three stages, each its own function: **check** (data unchanged, violations and a report out), **replace** (the user's choice of what to change, by predicate), **cast** (as now). Q3's options A to C are superseded by this; Q1 and Q2 wait.
+
+A prototype of the three, on five rows with markers, a defect and an out-of-range value, ran the same on jq 1.7.1 and gojq (gojq sorts keys):
+
+- `check_where($field; pred; $rule)`: violation rows `{row, field, rule, value}` where the predicate holds, the same row shape as `check_columns`.
+- `quality_report`: violation rows grouped by field and rule into `{field, rule, count, values, rows}`.
+- `replace_where($field; pred; $new)`.
+
+jaq refused the prototype's predicates because it has no `IN`; library code would test membership with `index` instead, as the rest of the library does.
 
 ## Meanwhile
 
