@@ -19,12 +19,15 @@ Recommendation: A. Move `docs/reader-docs/project-board/` out of the repo before
 
 ## Q2. Where the tutorial and articles go
 
+The owner's sites direction (homecloud-sites, `docs/steering/direction.md`) already names three kinds of site: the main site `bayeslearner.org` (employers, clients), the learn site `learn.bayeslearner.org` (practitioners: free courses as Quarto books and the tech blog, together), and product sites `<product>.bayeslearner.org` (users of one product: landing, docs, changelog). The learn site is not built yet: it is step 3 of that plan, after the hosting choice. The old "jq tips" series sits in that repo's `sources/`, which is to be redone into the learn site and retired.
+
 | Option | What it is | Cost |
 |---|---|---|
-| A. The site (bayeslearner.org), as a series beside "jq tips", linked from the README | chapters written from the outline after the alpha; articles from "One value or many" and the design docs; the cookbook recipe | one more series to keep in step with the library |
-| B. GitHub Pages in the repo | the tutorial versioned with the code | a site build inside the library repo |
+| A. The learn site | the tutorial as a Quarto book from the outline; articles ("One value or many", the design docs) and the cookbook recipe as blog posts; linked from the README | waits for the learn site to exist |
+| B. A product site, `jq-analytics.bayeslearner.org` | landing, docs and changelog for the library | a site for what the GitHub README already does; teaching would still belong on the learn site |
+| C. GitHub Pages in the library repo | the tutorial versioned with the code | a site build inside the library repo, outside the sites plan |
 
-Recommendation: A. The outline stays in the repo as the plan until chapter 1 is written, then becomes the series index on the site.
+Recommendation: A, and no separate site for the library. The README and repo docs are its product page. The outline stays in this repo as the plan until chapter 1 is written, then becomes the book's table of contents on the learn site.
 
 ## Meanwhile
 
