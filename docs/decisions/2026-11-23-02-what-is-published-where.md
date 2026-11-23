@@ -19,11 +19,11 @@ Recommendation: A. Move `docs/reader-docs/project-board/` out of the repo before
 
 ## Q2. Where the tutorial and articles go
 
-The owner's sites direction (homecloud-sites, `docs/steering/direction.md`) already names three kinds of site: the main site `bayeslearner.org` (employers, clients), the learn site `learn.bayeslearner.org` (practitioners: free courses as Quarto books and the tech blog, together), and product sites `<product>.bayeslearner.org` (users of one product: landing, docs, changelog). The learn site is not built yet: it is step 3 of that plan, after the hosting choice. The old "jq tips" series sits in that repo's `sources/`, which is to be redone into the learn site and retired.
+The owner's sites direction (homecloud-sites, `docs/steering/direction.md`) already names three kinds of site: the main site `bayeslearner.org` (employers, clients), the learn site `learn.bayeslearner.org` (practitioners: free courses as Quarto books and the tech blog, together), and product sites `<product>.bayeslearner.org` (users of one product: landing, docs, changelog). The learn site's builder was settled on 2026-11-23 in filebay (`docs/decisions/2026-11-23-01-file-viewer-product.md`, question 5): Docusaurus for Markdown and MDX pages, Quarto for course books under `/courses/<book>/`, one address. Hosting was settled in homecloud-sites (Q5, 2026-10-03): each site's source in the private sites repository, its built output released to its own public repository's `gh-pages` branch and served by GitHub Pages. The learn site is not built yet. The old "jq tips" series sits in that repo's `sources/`, which is to be redone into the learn site and retired.
 
 | Option | What it is | Cost |
 |---|---|---|
-| A. The learn site | the tutorial as a Quarto book from the outline; articles ("One value or many", the design docs) and the cookbook recipe as blog posts; linked from the README | waits for the learn site to exist |
+| A. The learn site | the tutorial as a Quarto book at `/courses/jq-analytics/`, since its chapters run jq examples at build time (frozen per chapter, so one chapter's change re-runs only that chapter); articles ("One value or many", the design docs) and the cookbook recipe as Docusaurus pages; each chapter pinned to a tagged library release and its examples checked the way the repo checks the read-out; linked from the README | waits for the learn site to exist |
 | B. A product site, `jq-analytics.bayeslearner.org` | landing, docs and changelog for the library | a site for what the GitHub README already does; teaching would still belong on the learn site |
 | C. GitHub Pages in the library repo | the tutorial versioned with the code | a site build inside the library repo, outside the sites plan |
 
