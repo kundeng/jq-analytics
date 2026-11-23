@@ -123,6 +123,8 @@ A prototype of the three, on five rows with markers, a defect and an out-of-rang
 
 jaq refused the prototype's predicates because it has no `IN`; library code would test membership with `index` instead, as the rest of the library does.
 
+Later the same day: the owner judged the three-stage shape "decent": replacement as R and Power Query already provide it, with check functions added. `cast_columns_report` stays, as an optional task in the same spec.
+
 ## Meanwhile
 
 Nothing is built. The `cast_columns_report` prototype is in the session's scratchpad only.
