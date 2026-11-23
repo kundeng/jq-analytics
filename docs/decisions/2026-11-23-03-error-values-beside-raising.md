@@ -75,31 +75,40 @@ With `cast_columns_report($schema; {})` (default null), every row comes out and 
 
 Two things show. The markers `N/A` and `NA` are reported as errors next to the real defects (30 February, the leading space), so the list mixes "the export says missing" with "the value is broken". And `9999` passes as a temperature of 9999, which no cast can catch, because it is a well-formed number; it would pull every later mean up.
 
-## Q3. Missing markers: inside the cast, or a separate step
+## Q3. Missing markers: leave them in the data and find them with a check
+
+The owner's option (thread on the Types page, 2026-11-23): keep the markers as they are, and have a separate function that finds them, as a data-quality check; whether that needs a new function is open. An earlier draft of this question read it as "replace the markers with null before the cast" (`null_if`), which throws away exactly what a quality check needs to see. That reading is withdrawn.
+
+Where it fits: the table checks (spec 95). `check_columns` already judges values as they are, without changing the table, and gives each violation as a row `{row, field, rule, value}`. Run on the four raw rows today, with a pattern for each column:
+
+```
+check_columns({temp: {pattern: "^-?[0-9]+(\\.[0-9]+)?$"}, opened: {pattern: "^[0-9]{4}-"}})
+```
+
+| row | field | rule | value |
+|---|---|---|---|
+| 2 | temp | pattern | `"N/A"` |
+| 3 | opened | pattern | `""` |
+| 4 | opened | pattern | `"NA"` |
+| 4 | temp | pattern | `" 12"` |
+
+What that shows:
+
+- The word markers are found, but under the same rule name as the real defect `" 12"`, so the list cannot tell "the export says missing" from "the value is broken".
+- `"9999"` is not found: it matches the number pattern. Only a check that names it does.
+- `""` is reported, though it is the ordinary empty value; the pattern has to be written to allow it.
+- 30 February is not found: no pattern can know which dates exist. That is the cast's job.
 
 | Option | What it is | Cost |
 |---|---|---|
-| **A. A separate `null_if($markers)`**, `$markers` = column to the values that mean missing, run before the cast | SQL's `NULLIF(col, 9999)` and dplyr's `na_if`, for several columns at once; `cast_columns` keeps doing one thing | one more stage in a program |
-| B. Markers in the cast's options, `{missing: ["N/A", "NA"]}` | pandas' `read_csv(na_values=...)`, DuckDB's `read_csv(nullstr=...)` | the cast learns a second job; a list for all columns would also blank a real `"NA"` (the sodium symbol, a country code) |
-| C. No function; leave the markers, let the cast raise on the words and the user write a `map` | nothing to build | the `9999` case still passes silently, and the per-column `map` is easy to get wrong |
+| **A. One new rule in `check_columns`, `missing: [values]`** | a cell holding one of the column's markers is reported with rule `missing` and its value; the table is not changed. `check_columns({temp: {missing: ["N/A", "9999"]}, opened: {missing: ["NA"]}})` gives rows 2 and 3 for `temp`, row 4 for `opened`, and nothing else | one rule beside the seven, its tests, a line on the Table checks page |
+| B. No change: `pattern` and `in` as above | nothing to build | markers and defects share one rule name; a number marker such as 9999 needs a hand-written `select` |
+| C. A function of its own, `find_markers($markers)` | the same rows as A | a second function that returns check rows, beside `check_columns` |
 
-With A first, the same four rows give:
+What a user does after the check is their own step, and the data is untouched until then: drop the rows (`select`), keep them and let the cast report them, or turn them to null by hand.
 
-```
-null_if({temp: ["N/A", "9999"], opened: ["NA"]}) | cast_columns_report({opened: "timestamp", temp: "number"}; {})
-```
-
-| row | temp | opened | listed in `errors` |
-|---|---|---|---|
-| 0 | 21.5 | 1786539900 | |
-| 1 | null | null | `opened = "2026-02-30 00:00:00"` |
-| 2 | null | null | |
-| 3 | null | null | `temp = " 12"` |
-
-Only the two real defects are left in `errors`. The prototype is six lines and gives the same answer on the three engines.
-
-Recommendation: **A**, per column, because a marker is a fact about one column (9999 can be a sentinel in `temp` and a real value in a count column), and because a number marker has to be removed by value before or after the cast, never by the cast's parsing. Whether the library needs it at all, against C, is the owner's call: the argument for it is that every CSV-shaped source has such markers and the plain `map` form is where mistakes come in; the argument against is that it is a small function the user could write.
+Recommendation: **A**, a rule rather than a function, because a marker is one more thing to say about a column and `check_columns` is where columns are described; it also lets `assert_table` stop a flow on markers like any other rule. Whether it is worth adding at all, against B, is the owner's call. Nothing in Q1 depends on it: `cast_columns_report` stays a cast, and a marker that reaches it is reported there as a bad value.
 
 ## Meanwhile
 
-Nothing is built. The prototypes (`cast_columns_report`, `null_if`) are in the session's scratchpad only.
+Nothing is built. The `cast_columns_report` prototype is in the session's scratchpad only.
