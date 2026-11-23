@@ -59,7 +59,7 @@ The smallest zone is UTC: one entry. Its `t` is -1000000000000000, a moment far 
 tz("UTC")
 ```
 
-A zone with daylight saving time gets two entries per year, one for each clock change. `America/Detroit` has several hundred, so the run picks three of them, positions 106 to 108. The output has three lists: `t` and `o` are taken from the zone's rules; `t_as_date` is not in the rules, it is the same three moments of `t` printed as dates by `todate`, so they can be read:
+A zone with daylight saving time gets two entries per year, one for each clock change. The tables cover 1970 to 2100, so `America/Detroit` has 255 entries: the first one, for "from the beginning", then a spring and an autumn change for each year from 1973 to 2099 (the tzdata records no clock change in Detroit for 1970 to 1972). The run picks three of them, positions 106 to 108. The output has three lists: `t` and `o` are taken from the zone's rules; `t_as_date` is not in the rules, it is the same three moments of `t` printed as dates by `todate`, so they can be read:
 
 ```jq run
 tz("America/Detroit") | {t: .t[106:109], t_as_date: (.t[106:109] | map(todate)), o: .o[106:109]}
