@@ -23,11 +23,12 @@ The owner's sites direction (homecloud-sites, `docs/steering/direction.md`) alre
 
 | Option | What it is | Cost |
 |---|---|---|
-| A. The learn site | the tutorial as a Quarto book at `/courses/jq-analytics/`, since its chapters run jq examples at build time (frozen per chapter, so one chapter's change re-runs only that chapter); articles ("One value or many", the design docs) and the cookbook recipe as Docusaurus pages; each chapter pinned to a tagged library release and its examples checked the way the repo checks the read-out; linked from the README | waits for the learn site to exist |
+| A. The learn site, all Docusaurus | the tutorial chapters, the articles ("One value or many", the design docs) and the cookbook recipe as Docusaurus pages. Their jq outputs are written and checked by this repo's own tools (`tools/reference_examples.py` fills an example's output, `tools/check_primer.py` compares every block on each engine), which Quarto cannot do: it has no jq engine and runs one interpreter, not five. Each chapter pinned to a tagged library release; linked from the README | waits for the learn site to exist; the two tools take a page path instead of the README and the primer |
+| A2. The learn site, the tutorial as a Quarto book | as A, but the tutorial at `/courses/jq-analytics/`, its jq run through bash chunks | one engine only, outputs not checked across engines, and Quarto's default look unless the site's design tokens become a Quarto theme |
 | B. A product site, `jq-analytics.bayeslearner.org` | landing, docs and changelog for the library | a site for what the GitHub README already does; teaching would still belong on the learn site |
 | C. GitHub Pages in the library repo | the tutorial versioned with the code | a site build inside the library repo, outside the sites plan |
 
-Recommendation: A, and no separate site for the library. The README and repo docs are its product page. The outline stays in this repo as the plan until chapter 1 is written, then becomes the book's table of contents on the learn site.
+Recommendation: A, and no separate site for the library. Quarto stays for the course books whose code is R or Python, or which need numbered equations and cross-references. The README and repo docs are its product page. The outline stays in this repo as the plan until chapter 1 is written, then becomes the book's table of contents on the learn site.
 
 ## Meanwhile
 
