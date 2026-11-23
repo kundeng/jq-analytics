@@ -8,7 +8,7 @@ epic: release
 features: [readme-opener, ci-engine-matrix, one-line-install, playground-demo, authorship-note, cookbook-recipe]
 supersedes: []
 superseded_by: null
-depends_on: [70-api-response-shapes, 75-core-jq-and-engines, 67-learning-from-the-questions, 115-more-window-functions, 120-ranks-and-interpolation, 122-quality-check-and-replace]
+depends_on: [70-api-response-shapes, 75-core-jq-and-engines, 67-learning-from-the-questions, 115-more-window-functions, 120-ranks-and-interpolation, 122-quality-check-and-replace, 123-time-between]
 anchors: []
 ---
 
@@ -47,3 +47,4 @@ What a first-time reader needs before the library is announced (sprint 130), fro
 - 2026-11-21. Specs 95, 100, 105 and 110 (versions 0.17.0 to 0.20.0) were added after this spec started; the README, the release-notes draft and the CHANGELOG are updated for them (127 functions, 304 cases). What the alpha contains is the owner's question 2 in decision 2026-11-21-04. The local stand-in for CI was run again after each: all steps pass.
 - 2026-11-23. Renumbered from 85 to 125, and the announcement from 90 to 130, so that the feature specs 95 to 120, built or drafted after it, come before it in number order (`docs/decisions/2026-11-23-01-alpha-after-the-feature-specs.md`). Tasks 1 and 4 stay done; the CHANGELOG and release notes they wrote stop at 0.16.1 and are brought up to what the alpha holds when it is tagged.
 - 2026-11-23. Depends on 122 (quality checks and replace), which the owner placed before the alpha.
+- 2026-11-23. Depends on 123 (time between in any unit), placed before the alpha.

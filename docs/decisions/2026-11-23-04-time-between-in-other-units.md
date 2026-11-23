@@ -1,6 +1,6 @@
 # Time between two moments in weeks, days, hours or minutes
 
-Status: open. Raised 2026-11-23 from the owner's comment on `hours_between` (Time zones page): "do we want to be more flexible to give me weeks/days/hours/minutes?"
+Status: decided by the agent at the owner's word ("you decide", 2026-11-23); the owner may reverse. Raised 2026-11-23 from the owner's comment on `hours_between` (Time zones page): "do we want to be more flexible to give me weeks/days/hours/minutes?"
 
 ## What exists
 
@@ -32,6 +32,6 @@ Run on DuckDB 2.0.0, for 23:00 on 12 August to 01:00 on 13 August, two hours apa
 
 Recommendation: **A now**, **B** if a report needs the breakdown as numbers. **C** only on a real question that needs calendar days; it is a different answer, not a more flexible form of the same one.
 
-## Where it would land
+## Decided
 
-As a task in a feature spec before the alpha, or after it; the owner says which. Nothing is built.
+A and B, as spec 123 (`docs/specs/123-time-between/`), before the alpha. C is left out until a question needs calendar days. `format_duration` keeps its output: making it write weeks would change answers programs already rely on; `split_duration` gives weeks as a number instead.
