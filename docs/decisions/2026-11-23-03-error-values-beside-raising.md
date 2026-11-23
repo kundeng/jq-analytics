@@ -51,6 +51,55 @@ Recommendation: **A**. It keeps rule 4 (no bad value disappears: it is in `error
 
 `cast_columns($schema; $opts)` (an arity with an options object, as `business_calendar($from; $to; $opts)` has) or `cast_columns_report($schema; $opts)` (a name that says the output is different). Recommendation: the second, because a call whose output changes shape should not look like the call that does not.
 
+## What it looks like, on input with missing markers
+
+Raised in the same thread: real exports often mark a missing value with a word or a number (`N/A`, `NA`, `9999`) instead of leaving it empty. Four rows, run on jq 1.7.1, gojq and jaq with the same result:
+
+```json
+[{"id": 1, "temp": "21.5", "opened": "2026-08-12 13:05:00"},
+ {"id": 2, "temp": "N/A",  "opened": "2026-02-30 00:00:00"},
+ {"id": 3, "temp": "9999", "opened": ""},
+ {"id": 4, "temp": " 12",  "opened": "NA"}]
+```
+
+Today, `cast_columns({opened: "timestamp", temp: "number"})` stops at row 2 with `parse_ts: not a timestamp: "2026-02-30 00:00:00"`, and nothing comes out.
+
+With `cast_columns_report($schema; {})` (default null), every row comes out and four cells are listed:
+
+| row | temp | opened | listed in `errors` |
+|---|---|---|---|
+| 0 | 21.5 | 1786539900 | |
+| 1 | null | null | `temp = "N/A"`, `opened = "2026-02-30 00:00:00"` |
+| 2 | **9999** | null | nothing: `""` is missing, not bad, and `"9999"` is a valid number |
+| 3 | null | null | `temp = " 12"`, `opened = "NA"` |
+
+Two things show. The markers `N/A` and `NA` are reported as errors next to the real defects (30 February, the leading space), so the list mixes "the export says missing" with "the value is broken". And `9999` passes as a temperature of 9999, which no cast can catch, because it is a well-formed number; it would pull every later mean up.
+
+## Q3. Missing markers: inside the cast, or a separate step
+
+| Option | What it is | Cost |
+|---|---|---|
+| **A. A separate `null_if($markers)`**, `$markers` = column to the values that mean missing, run before the cast | SQL's `NULLIF(col, 9999)` and dplyr's `na_if`, for several columns at once; `cast_columns` keeps doing one thing | one more stage in a program |
+| B. Markers in the cast's options, `{missing: ["N/A", "NA"]}` | pandas' `read_csv(na_values=...)`, DuckDB's `read_csv(nullstr=...)` | the cast learns a second job; a list for all columns would also blank a real `"NA"` (the sodium symbol, a country code) |
+| C. No function; leave the markers, let the cast raise on the words and the user write a `map` | nothing to build | the `9999` case still passes silently, and the per-column `map` is easy to get wrong |
+
+With A first, the same four rows give:
+
+```
+null_if({temp: ["N/A", "9999"], opened: ["NA"]}) | cast_columns_report({opened: "timestamp", temp: "number"}; {})
+```
+
+| row | temp | opened | listed in `errors` |
+|---|---|---|---|
+| 0 | 21.5 | 1786539900 | |
+| 1 | null | null | `opened = "2026-02-30 00:00:00"` |
+| 2 | null | null | |
+| 3 | null | null | `temp = " 12"` |
+
+Only the two real defects are left in `errors`. The prototype is six lines and gives the same answer on the three engines.
+
+Recommendation: **A**, per column, because a marker is a fact about one column (9999 can be a sentinel in `temp` and a real value in a count column), and because a number marker has to be removed by value before or after the cast, never by the cast's parsing. Whether the library needs it at all, against C, is the owner's call: the argument for it is that every CSV-shaped source has such markers and the plain `map` form is where mistakes come in; the argument against is that it is a small function the user could write.
+
 ## Meanwhile
 
-Nothing is built. The prototype is in the session's scratchpad only.
+Nothing is built. The prototypes (`cast_columns_report`, `null_if`) are in the session's scratchpad only.
