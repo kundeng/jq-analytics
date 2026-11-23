@@ -42,21 +42,30 @@ What the family adds to jq is named zones with their rules inside the library fi
 
 The rules of one zone, looked up by name. A program that converts many rows calls it once and keeps the result.
 
+A zone's rules are an object with two lists of the same length, read position by position:
+
+| key | what it holds | unit |
+|---|---|---|
+| `t` | the moments at which the zone's offset changes, sorted | seconds since 1970-01-01 UTC, the same number `parse_ts` gives |
+| `o` | the offset in force from the moment at the same position until the next one | seconds; negative is behind UTC, so -18000 is five hours behind |
+
+So position `i` says: "from moment `t[i]` on, local time is UTC plus `o[i]` seconds". To find the offset at any moment, find the last `t` at or before it and take the `o` at that position; that is what `tz_offset` below does.
+
 ### The example
 
-The smallest zone is UTC: one entry, offset 0, in force from the start.
+The smallest zone is UTC: one entry. Its `t` is -1000000000000000, a moment far before any real date, which stands for "from the beginning", and its `o` is 0.
 
 ```jq run
 tz("UTC")
 ```
 
-A zone with daylight saving time has two entries per year. `America/Detroit` has several hundred, so the run shows three of them, positions 106 to 108, with each `t` also printed as a date:
+A zone with daylight saving time gets two entries per year, one for each clock change. `America/Detroit` has several hundred, so the run picks three of them, positions 106 to 108. The output has three lists: `t` and `o` are taken from the zone's rules; `t_as_date` is not in the rules, it is the same three moments of `t` printed as dates by `todate`, so they can be read:
 
 ```jq run
-tz("America/Detroit") | {t: .t[106:109], starts: (.t[106:109] | map(todate)), o: .o[106:109]}
+tz("America/Detroit") | {t: .t[106:109], t_as_date: (.t[106:109] | map(todate)), o: .o[106:109]}
 ```
 
-Read the three lists position by position: from 2 November 2025 the offset is -18000 seconds (five hours behind UTC), from 8 March 2026 it is -14400 (four hours behind), and from 1 November 2026 it is -18000 again.
+Read the three lists position by position. Position 106: from 2 November 2025 at 06:00 UTC (2 a.m. local, when the clocks go back) the offset is -18000 seconds, five hours behind UTC (Eastern Standard Time). Position 107: from 8 March 2026 it is -14400, four hours behind (Eastern Daylight Time). Position 108: from 1 November 2026 it is -18000 again.
 
 A name that is not in the tables is an error:
 
