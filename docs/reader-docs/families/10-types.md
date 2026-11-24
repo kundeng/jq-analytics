@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@57469fa
+  - src/jq_analytics/analytics.jq@9848bb5
   - docs/reader-docs/families/notes/types.md@c739eb6
 generated_by: tools/readout.py
 ---
@@ -162,9 +162,9 @@ In the order of the file:
 |---|---|---|
 | `one_of` | Public function | True when the input equals one of the listed values |
 | `_fields`, `_rule`, `_picked` | Internal helpers, not for callers | Three helpers the checks and the replace share: two read an argument, the third runs a predicate |
-| `_json_text`, `quality_report` | Public functions and internal helpers | `quality_report` turns violation rows into the report a person reads: one line per field and rule, with how many cells, how many distinct values, the values, and the row numbers |
 | `check_where` | Public function | The cells that a predicate picks, as violation rows |
 | `check_rows` | Public function | The rows a predicate picks, for a rule that needs more than one field of the row |
+| `_json_text`, `quality_report` | Public functions and internal helpers | `quality_report` turns violation rows into the report a person reads: one line per field and rule, with how many cells, how many distinct values, the values, and the row numbers |
 | `replace_where` | Public function | The table with the cells a predicate picks set to a new value |
 | `_ts_exact`, `parse_ts` | Public functions and internal helpers | `parse_ts` turns a timestamp string into seconds since 1970-01-01 UTC, the number that every time function in the library takes |
 | `cast_columns` | Public function | Gives the named columns of a table their types: text to number, timestamp or boolean, and anything to string |
@@ -310,6 +310,197 @@ Built into jq: `any`, `error`, `tojson`, `type`.
 
 ---
 
+## check_where
+
+**Public function** · `check_where($field; pred; $rule)`
+
+The cells that a predicate picks, as violation rows. It is the `WHERE` of SQL turned into a list of findings: which row, which field, under which rule, holding which value. The table is not changed.
+
+### check_where: the example
+
+The markers in two columns of the page's table:
+
+```jq
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "missing marker")
+```
+
+```json
+[
+  {"row": 2, "field": "temp", "rule": "missing marker", "value": "N/A"},
+  {"row": 3, "field": "temp", "rule": "missing marker", "value": "9999"},
+  {"row": 4, "field": "opened", "rule": "missing marker", "value": "NA"}
+]
+```
+
+Three cells. Row 2's `temp`, row 3's `temp` and row 4's `opened` hold a marker. The rows are in row order; within a row, in the order the fields were listed.
+
+### check_where: reading the call
+
+`check_where($field; pred; $rule)`:
+
+- `$field` is a field name, or a list of names, each checked in turn.
+- `pred` is a filter run on the cell's value, so `.` inside it is the value: `. == ""`, `one_of([...])`, `type == "string" and test("^ ")`.
+- `$rule` is the name that goes into each violation row. It is yours to choose, and it is what `quality_report` groups by.
+
+### check_where: a field the row lacks
+
+The predicate is given null, as everywhere in jq, so "no value" can be checked for a missing field and a null one together:
+
+```jq
+[{id: 1, temp: "20"}, {id: 2}, {id: 3, temp: null}] | check_where("temp"; . == null; "no value")
+```
+
+```json
+[
+  {"row": 2, "field": "temp", "rule": "no value", "value": null},
+  {"row": 3, "field": "temp", "rule": "no value", "value": null}
+]
+```
+
+### check_where: what is refused
+
+An input that is not a table, a row that is not an object, a field that is not a name or a list of names, a rule name that is not a string. An error inside the predicate stops the check and names the field and the row. Here the predicate compares only numbers and raises an error of its own on anything else:
+
+```jq
+[{temp: 70}, {temp: 21}, {temp: "N/A"}]
+| try check_where("temp"; if type == "number" then . > 60 else error("not a number yet") end; "hot") catch .
+```
+
+```json
+"check_where: the predicate failed on field \"temp\", row 3: not a number yet"
+```
+
+A predicate that calls `test` on a number, or `tonumber` on `"N/A"`, stops the same way with the engine's own message after the place. Guard the type first (`type == "string" and test(...)`), or use `tonumber? // null`, as the out-of-range check at the top of the page does.
+
+### check_where: what happens inside, on the example
+
+Step 1, `to_entries`: each row with its position, counted from 0. The row number in a violation is the position plus 1.
+
+```jq
+[{temp: "21.5"}, {temp: "N/A"}] | to_entries
+```
+
+```json
+[
+  {"key": 0, "value": {"temp": "21.5"}},
+  {"key": 1, "value": {"temp": "N/A"}}
+]
+```
+
+Step 2: for each row, each field name in turn; the cell is `$r[$f]`. The pairs for row 2 of the example:
+
+```jq
+{id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"} as $r | ["temp", "opened"] | map([., $r[.]])
+```
+
+```json
+[
+  ["temp", "N/A"],
+  ["opened", "2026-02-30 00:00:00"]
+]
+```
+
+Step 3: `select` keeps the pairs whose value the predicate picks, and each becomes a violation row. Of the two cells above, only `temp` holds a marker:
+
+```jq
+["N/A", "2026-02-30 00:00:00"] | map(one_of(["N/A", "NA", "9999"]))
+```
+
+```json
+[true,false]
+```
+
+### check_where: the definition
+
+`check_where/3`, lines 134 to 145:
+
+```jq
+# check_where: the cells of $field (one name, or a list of names) that pred picks, as violation rows
+# {row, field, rule, value}: row counts from 1, rule is the name the caller gives, value is the cell
+# as it is. The same row shape as check_columns, so both can be listed together. Rows come out in
+# row order, then in the order of $field. A row without the field is passed null. An error inside
+# pred stops the check, naming the field and the row.
+def check_where($field; pred; $rule): _table("check_where"; "the input") as $rows
+  | _fields("check_where"; $field) as $fs | _rule("check_where"; $rule) as $_
+  | [$rows | to_entries[] | .key as $i | .value as $r
+     | if ($r | type) != "object" then error("check_where: row \($i + 1) is \($r | _what), not an object") else . end
+     | $fs[] as $f | $r[$f] as $v
+     | select($v | _picked("check_where"; "field \($f | tojson), row \($i + 1)"; pred))
+     | {row: ($i + 1), field: $f, rule: $rule, value: $v}];
+```
+
+Built into jq: `error`, `select`, `to_entries`, `tojson`, `type`. From this library: `_fields`, `_picked`, `_rule`, `_table`, `_what`.
+
+- `_table(...) as $rows`, `_fields(...) as $fs`, `_rule(...) as $_`: the input checks. `$_` is a name for a result that is not used; the call is made for its error.
+- `[$rows | to_entries[] | .key as $i | .value as $r | ...]`: step 1, with the position as `$i` and the row as `$r`.
+- `if ($r | type) != "object" then error(...)`: a row that is a number or a list is named by its row number.
+- `$fs[] as $f | $r[$f] as $v`: step 2. `$fs[] as $f` runs what follows once per field name.
+- `select($v | _picked(...; pred))`: step 3. The second argument of `_picked` is the place, written out only when the predicate raises an error.
+- `{row: ($i + 1), field: $f, rule: $rule, value: $v}`: the violation row.
+
+---
+
+## check_rows
+
+**Public function** · `check_rows(pred; $rule)`
+
+The rows a predicate picks, for a rule that needs more than one field of the row. The violation's `field` is null and its `value` is the whole row.
+
+### check_rows: the example
+
+Tickets that were closed before they were opened:
+
+```jq
+[{id: 1, opened: "2026-08-12 09:00:00", closed: "2026-08-12 11:30:00"}, {id: 2, opened: "2026-08-12 10:00:00", closed: "2026-08-12 09:45:00"}, {id: 3, opened: "2026-08-13 08:00:00", closed: null}]
+| check_rows(.closed != null and .closed < .opened; "closed before opened")
+```
+
+```json
+[
+  {"row": 2, "field": null, "rule": "closed before opened", "value": {"id": 2, "opened": "2026-08-12 10:00:00", "closed": "2026-08-12 09:45:00"}}
+]
+```
+
+Row 2 only. Row 3 is still open; the predicate lets a null `closed` pass, because null sorts below every string in jq and `.closed < .opened` alone would pick it. Timestamps in this layout compare correctly as text.
+
+### check_rows: reading the call
+
+`check_rows(pred; $rule)`: `pred` runs on the row, so `.` inside it is the row and `.closed` is a field of it. `$rule` is the rule name, as in `check_where`.
+
+### check_rows: what is refused
+
+The same as `check_where`, without the field: an input that is not a table, a row that is not an object, a rule name that is not a string, and an error inside the predicate, which names the row.
+
+```jq
+[{a: 1}, {a: 2}] | try check_rows(if .a == 2 then error("stop") else false end; "r") catch .
+```
+
+```json
+"check_rows: the predicate failed on row 2: stop"
+```
+
+### check_rows: the definition
+
+`check_rows/2`, lines 147 to 154:
+
+```jq
+# check_rows: the rows pred picks, for a rule across fields (a close time before the open time),
+# as violation rows {row, field: null, rule, value: the row}.
+def check_rows(pred; $rule): _table("check_rows"; "the input") as $rows
+  | _rule("check_rows"; $rule) as $_
+  | [$rows | to_entries[] | .key as $i | .value as $r
+     | if ($r | type) != "object" then error("check_rows: row \($i + 1) is \($r | _what), not an object") else . end
+     | select($r | _picked("check_rows"; "row \($i + 1)"; pred))
+     | {row: ($i + 1), field: null, rule: $rule, value: $r}];
+```
+
+Built into jq: `error`, `select`, `to_entries`, `type`. From this library: `_picked`, `_rule`, `_table`, `_what`.
+
+The same three steps as `check_where` with one cell per row, the row itself: `select($r | _picked("check_rows"; "row \($i + 1)"; pred))`, then `{row: ($i + 1), field: null, rule: $rule, value: $r}`.
+
+---
+
 ## _json_text, quality_report
 
 **Public functions and internal helpers** · `_json_text`, `quality_report`
@@ -433,7 +624,7 @@ Step 3, per group: `map(.value) | unique` leaves one of each value, and `sort_by
 
 ### _json_text and the others: the definition
 
-`_json_text/0`, lines 134 to 139:
+`_json_text/0`, lines 156 to 161:
 
 ```jq
 # a value as JSON text with the keys of every object sorted, so the text is the same on every engine
@@ -480,197 +671,6 @@ Built into jq: `error`, `group_by`, `has`, `length`, `map`, `sort_by`, `to_entri
 - `group_by([.field, .rule])`: step 2.
 - `(map(.value) | unique | sort_by(_json_text)) as $u`: step 3. `unique` compares values, so `{a: 1, b: 2}` and `{b: 2, a: 1}` are one value.
 - `values: $u[0:10]`, `distinct: ($u | length)`, `rows: map(.row)`: the first ten, the full count, and every row number.
-
----
-
-## check_where
-
-**Public function** · `check_where($field; pred; $rule)`
-
-The cells that a predicate picks, as violation rows. It is the `WHERE` of SQL turned into a list of findings: which row, which field, under which rule, holding which value. The table is not changed.
-
-### check_where: the example
-
-The markers in two columns of the page's table:
-
-```jq
-[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
-| check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "missing marker")
-```
-
-```json
-[
-  {"row": 2, "field": "temp", "rule": "missing marker", "value": "N/A"},
-  {"row": 3, "field": "temp", "rule": "missing marker", "value": "9999"},
-  {"row": 4, "field": "opened", "rule": "missing marker", "value": "NA"}
-]
-```
-
-Three cells. Row 2's `temp`, row 3's `temp` and row 4's `opened` hold a marker. The rows are in row order; within a row, in the order the fields were listed.
-
-### check_where: reading the call
-
-`check_where($field; pred; $rule)`:
-
-- `$field` is a field name, or a list of names, each checked in turn.
-- `pred` is a filter run on the cell's value, so `.` inside it is the value: `. == ""`, `one_of([...])`, `type == "string" and test("^ ")`.
-- `$rule` is the name that goes into each violation row. It is yours to choose, and it is what `quality_report` groups by.
-
-### check_where: a field the row lacks
-
-The predicate is given null, as everywhere in jq, so "no value" can be checked for a missing field and a null one together:
-
-```jq
-[{id: 1, temp: "20"}, {id: 2}, {id: 3, temp: null}] | check_where("temp"; . == null; "no value")
-```
-
-```json
-[
-  {"row": 2, "field": "temp", "rule": "no value", "value": null},
-  {"row": 3, "field": "temp", "rule": "no value", "value": null}
-]
-```
-
-### check_where: what is refused
-
-An input that is not a table, a row that is not an object, a field that is not a name or a list of names, a rule name that is not a string. An error inside the predicate stops the check and names the field and the row. Here the predicate compares only numbers and raises an error of its own on anything else:
-
-```jq
-[{temp: 70}, {temp: 21}, {temp: "N/A"}]
-| try check_where("temp"; if type == "number" then . > 60 else error("not a number yet") end; "hot") catch .
-```
-
-```json
-"check_where: the predicate failed on field \"temp\", row 3: not a number yet"
-```
-
-A predicate that calls `test` on a number, or `tonumber` on `"N/A"`, stops the same way with the engine's own message after the place. Guard the type first (`type == "string" and test(...)`), or use `tonumber? // null`, as the out-of-range check at the top of the page does.
-
-### check_where: what happens inside, on the example
-
-Step 1, `to_entries`: each row with its position, counted from 0. The row number in a violation is the position plus 1.
-
-```jq
-[{temp: "21.5"}, {temp: "N/A"}] | to_entries
-```
-
-```json
-[
-  {"key": 0, "value": {"temp": "21.5"}},
-  {"key": 1, "value": {"temp": "N/A"}}
-]
-```
-
-Step 2: for each row, each field name in turn; the cell is `$r[$f]`. The pairs for row 2 of the example:
-
-```jq
-{id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"} as $r | ["temp", "opened"] | map([., $r[.]])
-```
-
-```json
-[
-  ["temp", "N/A"],
-  ["opened", "2026-02-30 00:00:00"]
-]
-```
-
-Step 3: `select` keeps the pairs whose value the predicate picks, and each becomes a violation row. Of the two cells above, only `temp` holds a marker:
-
-```jq
-["N/A", "2026-02-30 00:00:00"] | map(one_of(["N/A", "NA", "9999"]))
-```
-
-```json
-[true,false]
-```
-
-### check_where: the definition
-
-`check_where/3`, lines 141 to 152:
-
-```jq
-# check_where: the cells of $field (one name, or a list of names) that pred picks, as violation rows
-# {row, field, rule, value}: row counts from 1, rule is the name the caller gives, value is the cell
-# as it is. The same row shape as check_columns, so both can be listed together. Rows come out in
-# row order, then in the order of $field. A row without the field is passed null. An error inside
-# pred stops the check, naming the field and the row.
-def check_where($field; pred; $rule): _table("check_where"; "the input") as $rows
-  | _fields("check_where"; $field) as $fs | _rule("check_where"; $rule) as $_
-  | [$rows | to_entries[] | .key as $i | .value as $r
-     | if ($r | type) != "object" then error("check_where: row \($i + 1) is \($r | _what), not an object") else . end
-     | $fs[] as $f | $r[$f] as $v
-     | select($v | _picked("check_where"; "field \($f | tojson), row \($i + 1)"; pred))
-     | {row: ($i + 1), field: $f, rule: $rule, value: $v}];
-```
-
-Built into jq: `error`, `select`, `to_entries`, `tojson`, `type`. From this library: `_fields`, `_picked`, `_rule`, `_table`, `_what`.
-
-- `_table(...) as $rows`, `_fields(...) as $fs`, `_rule(...) as $_`: the input checks. `$_` is a name for a result that is not used; the call is made for its error.
-- `[$rows | to_entries[] | .key as $i | .value as $r | ...]`: step 1, with the position as `$i` and the row as `$r`.
-- `if ($r | type) != "object" then error(...)`: a row that is a number or a list is named by its row number.
-- `$fs[] as $f | $r[$f] as $v`: step 2. `$fs[] as $f` runs what follows once per field name.
-- `select($v | _picked(...; pred))`: step 3. The second argument of `_picked` is the place, written out only when the predicate raises an error.
-- `{row: ($i + 1), field: $f, rule: $rule, value: $v}`: the violation row.
-
----
-
-## check_rows
-
-**Public function** · `check_rows(pred; $rule)`
-
-The rows a predicate picks, for a rule that needs more than one field of the row. The violation's `field` is null and its `value` is the whole row.
-
-### check_rows: the example
-
-Tickets that were closed before they were opened:
-
-```jq
-[{id: 1, opened: "2026-08-12 09:00:00", closed: "2026-08-12 11:30:00"}, {id: 2, opened: "2026-08-12 10:00:00", closed: "2026-08-12 09:45:00"}, {id: 3, opened: "2026-08-13 08:00:00", closed: null}]
-| check_rows(.closed != null and .closed < .opened; "closed before opened")
-```
-
-```json
-[
-  {"row": 2, "field": null, "rule": "closed before opened", "value": {"id": 2, "opened": "2026-08-12 10:00:00", "closed": "2026-08-12 09:45:00"}}
-]
-```
-
-Row 2 only. Row 3 is still open; the predicate lets a null `closed` pass, because null sorts below every string in jq and `.closed < .opened` alone would pick it. Timestamps in this layout compare correctly as text.
-
-### check_rows: reading the call
-
-`check_rows(pred; $rule)`: `pred` runs on the row, so `.` inside it is the row and `.closed` is a field of it. `$rule` is the rule name, as in `check_where`.
-
-### check_rows: what is refused
-
-The same as `check_where`, without the field: an input that is not a table, a row that is not an object, a rule name that is not a string, and an error inside the predicate, which names the row.
-
-```jq
-[{a: 1}, {a: 2}] | try check_rows(if .a == 2 then error("stop") else false end; "r") catch .
-```
-
-```json
-"check_rows: the predicate failed on row 2: stop"
-```
-
-### check_rows: the definition
-
-`check_rows/2`, lines 154 to 161:
-
-```jq
-# check_rows: the rows pred picks, for a rule across fields (a close time before the open time),
-# as violation rows {row, field: null, rule, value: the row}.
-def check_rows(pred; $rule): _table("check_rows"; "the input") as $rows
-  | _rule("check_rows"; $rule) as $_
-  | [$rows | to_entries[] | .key as $i | .value as $r
-     | if ($r | type) != "object" then error("check_rows: row \($i + 1) is \($r | _what), not an object") else . end
-     | select($r | _picked("check_rows"; "row \($i + 1)"; pred))
-     | {row: ($i + 1), field: null, rule: $rule, value: $r}];
-```
-
-Built into jq: `error`, `select`, `to_entries`, `type`. From this library: `_picked`, `_rule`, `_table`, `_what`.
-
-The same three steps as `check_where` with one cell per row, the row itself: `select($r | _picked("check_rows"; "row \($i + 1)"; pred))`, then `{row: ($i + 1), field: null, rule: $rule, value: $r}`.
 
 ---
 
