@@ -93,6 +93,7 @@ Find the question; the shape tells you what one row must be; then read those fun
 | How many minutes, hours, days or weeks between two moments | two instants | `time_between(a; b; "d")`, a fraction of elapsed time (a day is 86,400 s; not calendar days); `hours_between(a; b)` for hours |
 | A duration as numbers: days, hours and minutes to compute with | seconds | `split_duration` for weeks to seconds; `split_duration(["d", "h", "m"])` for chosen units |
 | Is the key unique; is every value a number in range, present, on a list | a table | `check_unique(.id)`, `check_columns({n: {type: "number", max: 100}})`; `assert_table(checks)` stops a flow on any violation |
+| Which cells hold a marker for "missing" (`N/A`, `9999`) or a value that breaks a rule of your own; a report of them; set them to null or another value | a table of raw values | `check_where("temp"; one_of(["N/A", "9999"]); "missing marker")`, `check_rows(pred; rule)` for a rule across fields; `quality_report` on the violation rows; `replace_where("temp"; one_of(["N/A", "9999"]); null)`, then `cast_columns` |
 | Wide to long, long to wide | a record | `unpivot`, `pivot` |
 | New names for fields: after a join, before stacking two tables, for a report | a table | `rename_fields({old: "new"})`; `prefix_fields("reg_")` on one table before a join |
 | An array field into rows; nested objects into columns | a nested record | `unnest`, `flatten_fields`, `rows_from_map`, `nodes_from_nested` |
@@ -128,6 +129,7 @@ Facts that cost a wrong answer or a wasted run when guessed. The comment of each
 - **`pivot`'s last argument reduces the values that fall in one cell,** given as a list: `pivot(["jan", "feb"]; {k}; .m; .v; sum_nonnull)` gives one row per `k` with the columns `jan` and `feb`, null where a cell has no rows.
 - **Interpolated numbers print with float noise** (`quantile_cont(0.9)` of `[1, 2, 9]` is 7.6000000000000005): apply `round_to(2)` to what a person will read.
 - **Intervals include their start and not their end.** One that ends at 10 and one that starts at 10 do not overlap, and a moment equal to an end belongs to the next interval. A null end means still open.
+- **A marker for "missing" is not null until you replace it.** `cast_columns` turns only `""` and null into null; `"N/A"` stops it and `"9999"` becomes the number 9999. Name the markers: `check_where` to see them, `replace_where(...; null)` to remove them, both before the cast. A predicate runs on the cell's value (`. == "N/A"`), not on the row.
 - **Empty or null time text gives null** from `parse_ts`; text that is not a time is an error naming it. `cast_columns` takes the types `"number"`, `"timestamp"`, `"string"` and `"boolean"`.
 - **A limit that does not apply is null:** `funnel(...; $steps; null)` puts no time limit between the first and the last step; a number is a limit in the unit of the time argument.
 
@@ -268,7 +270,8 @@ Was this opened in office hours in Detroit? The text is UTC.
 | `x/0 is not defined` | a bare field name as an argument (rule 2) | `.x` |
 | `string ("57") and number (2) cannot be divided`, `cannot be subtracted` | arithmetic on an uncast column (rule 3) | `cast_columns` first |
 | `join: field "x_right" already exists, so the right table's "x" cannot take that name; pass another suffix` | a table already has a field with the suffixed name | `join_on(...; "inner"; "_r2")`, or drop the field first |
-| `cast_columns: x = "..." is not a number` | a value that is not a number in a column you declared as one | look at the value; clean it or leave the column a string |
+| `cast_columns: x = "..." is not a number` | a value that is not a number in a column you declared as one | look at the value; find all such cells with `check_where`, set them with `replace_where`, or leave the column a string |
+| `check_where: the predicate failed on field "x", row 3: ...` | the predicate raised an error on that cell, often `test` on a number or `tonumber` on text | guard the type first: `type == "string" and test(...)`, or `tonumber? // null` |
 | `has no keys`, `Cannot iterate over null` | the input is null or a scalar, often a wrong path into the document | print the input of that stage |
 | a message that starts with a function's name | the library refused the input and says why | read it; it names the value |
 | one group where you expected many | the key is a constant: `"site"` instead of `.site` (rule 2) | `.site` or `{site}` |

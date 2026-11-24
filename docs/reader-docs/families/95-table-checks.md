@@ -2,8 +2,8 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
-  - docs/reader-docs/families/notes/table-checks.md@bc3c677
+  - src/jq_analytics/analytics.jq@9848bb5
+  - docs/reader-docs/families/notes/table-checks.md@c739eb6
 generated_by: tools/readout.py
 ---
 
@@ -41,6 +41,8 @@ flowchart LR
 ```
 
 `profile` describes a table (what is present, missing, empty, of which type, per column); `check_columns` judges it against rules you state. The two do not overlap: describe first, then write the rules.
+
+For a rule the seven of `check_columns` cannot state (a marker for "missing" such as `N/A` or `9999`, a rule across two fields), `check_where` and `check_rows` on the [Types](10-types.md) page take any jq filter as the rule and give the same violation rows; `quality_report` there turns violation rows from all of these checks into one line per field and rule.
 
 ### The rules it keeps
 
@@ -101,7 +103,7 @@ A table that is not an array of rows: `{id: 1} | check_unique(.id)` stops and sa
 
 ### check_unique: the definition
 
-`check_unique/1`, lines 1717 to 1724:
+`check_unique/1`, lines 1780 to 1787:
 
 ```jq
 # check_unique: the rows whose key is shared, as {key, count, rows} per key in order of first
@@ -165,14 +167,14 @@ The rules, each optional: `type` (`number`, `string`, `boolean`, `array`, `objec
 
 ### _check_rules and the others: the definition
 
-`_check_rules/0`, lines 1726 to 1727:
+`_check_rules/0`, lines 1789 to 1790:
 
 ```jq
 # the rules check_columns knows, and the types
 def _check_rules: ["type", "required", "nullable", "min", "max", "in", "pattern"];
 ```
 
-`check_columns/1`, lines 1729 to 1759:
+`check_columns/1`, lines 1792 to 1822:
 
 ```jq
 # check_columns: $spec maps a field name to rules, any of: type ("number", "string", "boolean",
@@ -238,7 +240,7 @@ The table, unchanged, when no check finds anything; otherwise an error with the 
 
 ### _sorted_text and the others: the definition
 
-`_sorted_text/0`, lines 1761 to 1763:
+`_sorted_text/0`, lines 1824 to 1826:
 
 ```jq
 # an object as JSON text with its keys sorted, so that a message reads the same on every engine
@@ -248,7 +250,7 @@ def _sorted_text: if type == "object" then "{" + (to_entries | sort_by(.key) | m
 
 Built into jq: `join`, `map`, `sort_by`, `to_entries`, `tojson`, `type`.
 
-`assert_table/1`, lines 1765 to 1772:
+`assert_table/1`, lines 1828 to 1835:
 
 ```jq
 # assert_table: the input table, unchanged, when every violation table that checks gives is empty

@@ -103,6 +103,95 @@ def round_to($d): if . == null then null else pow(10; $d) as $m | (. * $m | roun
 
 # ---------------------------------------------------------------- types
 
+# Quality checks, the steps before the cast: find the cells a predicate picks (check_where,
+# check_rows), read them as a report (quality_report), replace the ones the program chooses
+# (replace_where). A predicate is any jq filter, run on one cell's value (check_rows: on one row);
+# it picks the cell when any of its outputs is neither false nor null. A check never changes the
+# table, and nothing here guesses what a marker for "missing" is: the program names it.
+
+# true when the input equals one of $values, compared as JSON values: "9999" and 9999 differ.
+# For the predicates of the checks below; jq's IN does the same and is missing from jaq.
+def one_of($values):
+  if ($values | type) != "array" then error("one_of: the values are \($values | _what), not a list. Write one_of([\"N/A\", \"NA\"]).")
+  else . as $x | any($values[]; . == $x) end;
+
+# the $field argument of check_where and replace_where as a list of names: one name, or a list of names
+def _fields($who; $field):
+  if ($field | type) == "string" then [$field]
+  elif ($field | type) == "array" and all($field[]; type == "string") then $field
+  else error("\($who): the field is \($field | tojson), not a field name or a list of field names") end;
+
+# the $rule argument of the checks: a string
+def _rule($who; $rule):
+  if ($rule | type) == "string" then $rule else error("\($who): the rule name is \($rule | tojson), not a string") end;
+
+# whether pred picks the input. An error inside pred is raised again with the place it happened;
+# where is a filter so that the place is only written out when there is an error.
+def _picked($who; where; pred):
+  (try [pred] catch error("\($who): the predicate failed on \(where): \(if type == "string" then . else tojson end)"))
+  | any(.[]; . != null and . != false);
+
+# check_where: the cells of $field (one name, or a list of names) that pred picks, as violation rows
+# {row, field, rule, value}: row counts from 1, rule is the name the caller gives, value is the cell
+# as it is. The same row shape as check_columns, so both can be listed together. Rows come out in
+# row order, then in the order of $field. A row without the field is passed null. An error inside
+# pred stops the check, naming the field and the row.
+def check_where($field; pred; $rule): _table("check_where"; "the input") as $rows
+  | _fields("check_where"; $field) as $fs | _rule("check_where"; $rule) as $_
+  | [$rows | to_entries[] | .key as $i | .value as $r
+     | if ($r | type) != "object" then error("check_where: row \($i + 1) is \($r | _what), not an object") else . end
+     | $fs[] as $f | $r[$f] as $v
+     | select($v | _picked("check_where"; "field \($f | tojson), row \($i + 1)"; pred))
+     | {row: ($i + 1), field: $f, rule: $rule, value: $v}];
+
+# check_rows: the rows pred picks, for a rule across fields (a close time before the open time),
+# as violation rows {row, field: null, rule, value: the row}.
+def check_rows(pred; $rule): _table("check_rows"; "the input") as $rows
+  | _rule("check_rows"; $rule) as $_
+  | [$rows | to_entries[] | .key as $i | .value as $r
+     | if ($r | type) != "object" then error("check_rows: row \($i + 1) is \($r | _what), not an object") else . end
+     | select($r | _picked("check_rows"; "row \($i + 1)"; pred))
+     | {row: ($i + 1), field: null, rule: $rule, value: $r}];
+
+# a value as JSON text with the keys of every object sorted, so the text is the same on every engine
+# (gojq sorts keys, the others keep the written order)
+def _json_text:
+  if type == "object" then "{" + (to_entries | sort_by(.key) | map("\(.key | tojson):\(.value | _json_text)") | join(",")) + "}"
+  elif type == "array" then "[" + (map(_json_text) | join(",")) + "]"
+  else tojson end;
+
+# quality_report: violation rows (from check_where, check_rows and check_columns, joined with +)
+# as one row per field and rule, in field then rule order: {field, rule, count, distinct, values,
+# rows}. values holds the distinct values sorted by their JSON text, at most 10 of them; distinct
+# is how many there were; rows is every row number, in the order given. A row of check_unique
+# ({key, count, rows}) is read as one violation per row number, with field null, rule "unique" and
+# the key as the value. [] gives []. Anything else in the list is an error naming its position.
+def quality_report: _table("quality_report"; "the input")
+  | [to_entries[] | .key as $i | .value
+     | if type == "object" and has("row") and has("field") and has("rule") then {row, field, rule, value}
+       elif type == "object" and has("key") and ((.rows? // null) | type) == "array" then .key as $k | .rows[] | {row: ., field: null, rule: "unique", value: $k}
+       else error("quality_report: item \($i + 1) is \(_json_text), not a violation row {row, field, rule, value}") end]
+  | group_by([.field, .rule])
+  | map((map(.value) | unique | sort_by(_json_text)) as $u
+      | {field: .[0].field, rule: .[0].rule, count: length, distinct: ($u | length), values: $u[0:10], rows: map(.row)});
+
+# replace_where: the table with each cell of $field (one name, or a list) that pred picks set to
+# the cell piped through new: null, a constant, or a computation from the old value (R's na_if and
+# replace_na, Power Query's Table.ReplaceValue with a replacer). Other cells, other fields and the
+# row order are unchanged; a row without the field is left without it. To see what a replace
+# changes, run check_where with the same $field and pred first. An error inside pred names the
+# field and the row; a new that gives no value is an error too.
+def replace_where($field; pred; new): _table("replace_where"; "the input") as $rows
+  | _fields("replace_where"; $field) as $fs
+  | [$rows | to_entries[] | .key as $i | .value
+     | if type != "object" then error("replace_where: row \($i + 1) is \(_what), not an object") else . end
+     | reduce $fs[] as $f (.;
+         if has($f) and (.[$f] | _picked("replace_where"; "field \($f | tojson), row \($i + 1)"; pred))
+         then (.[$f] | [new]) as $n
+           | if ($n | length) == 0 then error("replace_where: the replacement gave no value on field \($f | tojson), row \($i + 1)")
+             else .[$f] = $n[0] end
+         else . end)];
+
 # "YYYY-MM-DDTHH:MM:SSZ" to epoch seconds, refusing a date or time that does not exist. Some engines
 # accept 2026-02-30 and carry it over to 2 March; printing the result back and comparing catches
 # that on every engine. $s is the caller's original text, for the message.

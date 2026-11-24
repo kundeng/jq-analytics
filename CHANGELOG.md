@@ -2,9 +2,13 @@
 
 Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
-## Unreleased
+## 0.23.0
 
-Sprint 123. `time_between` (elapsed time between two moments as a fraction of a week, day, hour, minute or second) and `split_duration` (seconds as numbers per unit, for all five units or a chosen list). `hours_between` and `format_duration` are unchanged. The version number is set when the branch is merged.
+Sprint 123. `time_between` (elapsed time between two moments as a fraction of a week, day, hour, minute or second) and `split_duration` (seconds as numbers per unit, for all five units or a chosen list). `hours_between` and `format_duration` are unchanged.
+
+## 0.22.0
+
+Sprint 122. Quality checks before the cast: `check_where` and `check_rows` (the cells or rows a predicate picks, as violation rows), `quality_report` (one row per field and rule), `replace_where` (set the cells a predicate picks), and `one_of` (membership, for the predicates).
 
 ## 0.21.0
 

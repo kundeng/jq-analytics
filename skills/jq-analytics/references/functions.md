@@ -85,8 +85,59 @@ because 1.005 is stored as 1.00499999...). Null stays null.
 
 | Call | What it is for |
 |---|---|
+| `one_of($values)` | True when the input equals one of the listed values |
+| `check_where($field; pred; $rule)` | The cells that a predicate picks, as violation rows |
+| `check_rows(pred; $rule)` | The rows a predicate picks, for a rule that needs more than one field of the row |
+| `quality_report` | `quality_report` turns violation rows into the report a person reads: one line per field and rule, with how many cells, how many distinct values, the values, and the row numbers |
+| `replace_where($field; pred; new)` | The table with the cells a predicate picks set to a new value |
 | `parse_ts` | `parse_ts` turns a timestamp string into seconds since 1970-01-01 UTC, the number that every time function in the library takes |
 | `cast_columns($schema)` | Gives the named columns of a table their types: text to number, timestamp or boolean, and anything to string |
+
+`one_of($values)`
+
+```text
+true when the input equals one of $values, compared as JSON values: "9999" and 9999 differ.
+For the predicates of the checks below; jq's IN does the same and is missing from jaq.
+```
+
+`check_where($field; pred; $rule)`
+
+```text
+check_where: the cells of $field (one name, or a list of names) that pred picks, as violation rows
+{row, field, rule, value}: row counts from 1, rule is the name the caller gives, value is the cell
+as it is. The same row shape as check_columns, so both can be listed together. Rows come out in
+row order, then in the order of $field. A row without the field is passed null. An error inside
+pred stops the check, naming the field and the row.
+```
+
+`check_rows(pred; $rule)`
+
+```text
+check_rows: the rows pred picks, for a rule across fields (a close time before the open time),
+as violation rows {row, field: null, rule, value: the row}.
+```
+
+`quality_report`
+
+```text
+quality_report: violation rows (from check_where, check_rows and check_columns, joined with +)
+as one row per field and rule, in field then rule order: {field, rule, count, distinct, values,
+rows}. values holds the distinct values sorted by their JSON text, at most 10 of them; distinct
+is how many there were; rows is every row number, in the order given. A row of check_unique
+({key, count, rows}) is read as one violation per row number, with field null, rule "unique" and
+the key as the value. [] gives []. Anything else in the list is an error naming its position.
+```
+
+`replace_where($field; pred; new)`
+
+```text
+replace_where: the table with each cell of $field (one name, or a list) that pred picks set to
+the cell piped through new: null, a constant, or a computation from the old value (R's na_if and
+replace_na, Power Query's Table.ReplaceValue with a replacer). Other cells, other fields and the
+row order are unchanged; a row without the field is left without it. To see what a replace
+changes, run check_where with the same $field and pred first. An error inside pred names the
+field and the row; a new that gives no value is an error too.
+```
 
 `parse_ts`
 

@@ -1,7 +1,7 @@
 ---
 spec_id: 122-quality-check-and-replace
-status: DRAFT
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-23
 until: null
 epic: quality
@@ -146,19 +146,26 @@ replace_where($field; pred; new):
 
 ## Tasks
 
-- [ ] 1. Foundation
-  - [ ] 1.1 `one_of` with cases (R5).
-- [ ] 2. Core
-  - [ ] 2.1 `check_where` and `check_rows` with cases, including a missing field, a list of fields, and an error in the predicate (R1, R2).
-  - [ ] 2.2 `quality_report` with cases, including `check_columns` rows mixed in and the cap of 10 values (R3).
-  - [ ] 2.3 `replace_where` with cases, including a computed replacement and a row without the field (R4, R6).
+- [x] 1. Foundation
+  - [x] 1.1 `one_of` with cases (R5).
+- [x] 2. Core
+  - [x] 2.1 `check_where` and `check_rows` with cases, including a missing field, a list of fields, and an error in the predicate (R1, R2).
+  - [x] 2.2 `quality_report` with cases, including `check_columns` rows mixed in and the cap of 10 values (R3).
+  - [x] 2.3 `replace_where` with cases, including a computed replacement and a row without the field (R4, R6).
   - [ ]* 2.4 `cast_columns_report` with cases against DuckDB's `TRY_CAST` (R7).
-- [ ] 3. Tests
-  - [ ] 3.1 The worked example as one case on the five engines.
-- [ ] 4. Docs
-  - [ ] 4.1 Types page: design section rewritten for the stage; notes for each function; read-out rebuilt (R8).
-  - [ ] 4.2 Table checks page link; README; skill; CHANGELOG; feature matrix.
+- [x] 3. Tests
+  - [x] 3.1 The worked example as one case on the five engines.
+- [x] 4. Docs
+  - [x] 4.1 Types page: design section rewritten for the stage; notes for each function; read-out rebuilt (R8).
+  - [x] 4.2 Table checks page link; README; skill; CHANGELOG; feature matrix.
 
 ## Log
 
 - 2026-11-23: drafted from decision 2026-11-23-03 and the owner's direction in chat; placed before the alpha (125), which now depends on it.
+- 2026-11-23: ACTIVE. Runs on its own branch (`claude/spec-122-quality-check-8cc2bb`, its own worktree) beside spec 123 by the owner's word on 2026-11-23: owner exception. The branches are merged into `main` after specs 115 and 120, and spec 125 verifies them together.
+- 2026-11-23: tasks 1.1, 2.1, 2.2, 2.3 and 3.1. `one_of`, `check_where`, `check_rows`, `quality_report`, `replace_where` in section `types` before `parse_ts`, with internal helpers `_fields`, `_rule`, `_picked`, `_json_text`. 43 new cases (11 answered by DuckDB from `tests/sql/quality_*.sql`, the worked example among them as `quality_report_worked_example`); 347 of 347 pass on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0.
+- 2026-11-23: decided by the agent while building; the owner may reverse. (1) A predicate picks a cell when any of its outputs is neither false nor null, so a predicate with no output picks nothing. (2) `quality_report` reads a `check_unique` row `{key, count, rows}` as one violation per row number with field null, rule `"unique"` and the key as the value: R3 lists `check_unique` as a source, and its rows have no `row`, `field` or `rule`. (3) Distinct values are told apart as JSON values and sorted by JSON text with object keys sorted, because gojq writes keys sorted and the other engines in written order. (4) A `new` in `replace_where` that gives no value is an error naming the field and row; the engines disagree on what an update to nothing does. (5) Error cases that quote a field name compare the whole message inside `try ... catch`, because jaq escapes quotes in the text it prints.
+- 2026-11-23: tasks 4.1 and 4.2. Types notes: the design section rewritten for the stage (check, report, replace, cast) with the worked example as a `jq run` block, and a note for each new definition; `python tools/readout.py --family=types --family=table-checks` on jq 1.7.1, jq 1.8.2, gojq and jaq built pages 10 and 95 with every run equal on the four. Table checks notes link to the predicate checks. README (Types section, two generated examples, `tools/reference_examples.py`: 79 examples the same on four engines), `docs/core-jq.md` (a section; `tools/check_core_jq.py`: 132 public functions, 0 not named), the skill in `skills/jq-analytics/` (`tools/skill_build.py`: 139 functions, 8 runs, 92 names), CHANGELOG and the feature matrix. `_json_text` sits beside `quality_report` so that the page reads check, report, replace.
+- 2026-11-23: task 2.4 (`cast_columns_report`, R7) is optional and not built. It has to call `parse_ts` and the cell rules of `cast_columns`, so its definition goes after them, a second place in `analytics.jq` away from this sprint's one block before `parse_ts`; the branch is merged later over another sprint's uncommitted changes to the same file, and the owner has not settled whether the function is wanted now (decision 2026-11-23-03). If it is wanted, it is a small sprint of its own after the merge.
+- 2026-11-23: left for the merge, on purpose: the case counts in the README (304) and the version number. Both change in sprints 115, 120 and 123 as well, so they are set once when the branches meet (347 cases on this branch); the CHANGELOG entry is headed "Not yet numbered: sprint 122".
+- 2026-11-23: closed as SHIPPED. R1 to R6 and R8 are built and verified: 347 of 347 cases on the five engines (43 new, 11 with a DuckDB answer), final run on the commit that moved `_json_text`. Commits on `claude/spec-122-quality-check-8cc2bb`, not pushed and not merged.

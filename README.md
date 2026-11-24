@@ -163,7 +163,8 @@ An event log is not a shape: its rows are a table, and the question decides whet
 
 ```mermaid
 flowchart LR
-  A["rows of strings<br/>(Splunk, ServiceNow)"] --> B["types<br/>cast_columns, parse_ts"]
+  A["rows of strings<br/>(Splunk, ServiceNow)"] --> Q["quality<br/>check_where, quality_report,<br/>replace_where"]
+  Q --> B["types<br/>cast_columns, parse_ts"]
   B --> C["time<br/>tz, local_time,<br/>hours_between"]
   C --> D["tables<br/>group_agg, join_*,<br/>join_asof, window,<br/>pivot, unpivot"]
   D --> E["math over a list<br/>mean, var_*, stddev_*,<br/>quantile_*, round_to"]
@@ -517,6 +518,54 @@ The two values of 64 fall in the last bin because it includes its upper edge.
 
 ```json
 [{"epoch": 1786539900, "utc": "2026-08-12T13:05:00Z"}, {"epoch": 1786539900, "utc": "2026-08-12T13:05:00Z"}, {"epoch": 1786539900, "utc": "2026-08-12T13:05:00Z"}, {"epoch": 1786539900, "utc": "2026-08-12T13:05:00Z"}, {"epoch": 1786539900.25, "utc": "2026-08-12T13:05:00Z"}, null, null]
+```
+<!-- /example -->
+
+**`check_where($field; pred; $rule)`**, **`check_rows(pred; $rule)`**, **`quality_report`**, **`replace_where($field; pred; new)`**, **`one_of($values)`**. The steps before the cast, for data that marks "missing" with a word or a number (`N/A`, `NA`, `9999`) or holds values that are broken. A predicate is any jq filter; the library does not guess what a marker is.
+
+- `check_where` runs `pred` on the value of `$field` (one name, or a list of names) in every row and gives a violation row `{row, field, rule, value}` for each cell it picks: `row` counts from 1, `rule` is the name you give, `value` is the cell as it is. The table is not changed. A row without the field is passed null. Rows come in row order, then in the order of `$field`.
+- `check_rows` runs `pred` on the whole row, for a rule across fields; its violation rows have `field: null` and the row as the value.
+- `quality_report` takes violation rows (from these two, from `check_columns` and from `check_unique`, joined with `+`) and gives one row per field and rule, in that order: `{field, rule, count, distinct, values, rows}`. `values` lists the distinct values sorted by their JSON text, at most 10; `distinct` is how many there were; `rows` is every row number. A `check_unique` row counts as one violation per row number, with field null and rule `"unique"`.
+- `replace_where` gives the table with each cell that `pred` picks set to the cell piped through `new`: `null`, a constant, or a computation from the old value such as `ltrimstr(" ")`. Other cells and the row order are unchanged, and a row without the field is left without it. It is R's `na_if` and `replace_na` and Power Query's `Table.ReplaceValue`. What a replace changes is `check_where` with the same field and predicate, run first.
+- `one_of` is true when the input equals one of the listed values, compared as JSON values, so `"9999"` and `9999` differ. It is jq's `IN`, which jaq does not have.
+
+A predicate picks a cell when any of its outputs is neither false nor null. An error inside a predicate stops the function and names the field and the row: guard the type first (`type == "string" and test(...)`). Then the cast, which still stops on what no rule covered, here a 30 February.
+
+The first example joins two cell checks and a row check and reports them; to keep the output short it shows the row check's values as the row's `id` in place of the whole row. The second shows a replace beside the check that says what it changes.
+
+<!-- example: quality_report -->
+```jq
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}] | (check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "missing marker") + check_where("temp"; (tonumber? // null) as $n | $n != null and $n != 9999 and ($n < -60 or $n > 60); "out of range") + check_rows(.opened == "" and .temp != ""; "reading without a time")) | quality_report | map(.values |= map(if type == "object" then .id else . end))
+```
+
+```json
+[
+  {"field": null, "rule": "reading without a time", "count": 1, "distinct": 1, "values": [3], "rows": [3]},
+  {"field": "opened", "rule": "missing marker", "count": 1, "distinct": 1, "values": ["NA"], "rows": [4]},
+  {"field": "temp", "rule": "missing marker", "count": 2, "distinct": 2, "values": ["9999", "N/A"], "rows": [2, 3]},
+  {"field": "temp", "rule": "out of range", "count": 1, "distinct": 1, "values": ["-80"], "rows": [5]}
+]
+```
+<!-- /example -->
+
+<!-- example: replace_where -->
+```jq
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}] | check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "replaced"), replace_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); null)
+```
+
+```json
+[
+  {"row": 2, "field": "temp", "rule": "replaced", "value": "N/A"},
+  {"row": 3, "field": "temp", "rule": "replaced", "value": "9999"},
+  {"row": 4, "field": "opened", "rule": "replaced", "value": "NA"}
+]
+[
+  {"id": 1, "temp": "21.5", "opened": "2026-08-12 13:05:00"},
+  {"id": 2, "temp": null, "opened": "2026-02-30 00:00:00"},
+  {"id": 3, "temp": null, "opened": ""},
+  {"id": 4, "temp": " 12", "opened": null},
+  {"id": 5, "temp": "-80", "opened": "2026-08-13 09:00:00"}
+]
 ```
 <!-- /example -->
 
@@ -1601,7 +1650,7 @@ def revenue: map(.amount) | add; [{region: "east", product: "A", month: "2026-01
 
 ### Table checks
 
-**`check_unique(key)`**, **`check_columns($spec)`**, **`assert_table(checks)`**. State what a table must look like and get the violations as rows. `check_unique` gives, per repeated key, `{key, count, rows}` with 1-based row numbers; a null key is always reported, as one group, since it never matches in a join. `check_columns` takes an object from field name to rules (`type` as `"number"`, `"string"`, `"boolean"`, `"array"` or `"object"`; `required`; `nullable: false`; `min`; `max`; `in`, a list; `pattern`, a regular expression) and gives `{row, field, rule, value}` rows in row order then field-name order; a null is judged by `nullable` alone and a missing field by `required` alone, and the string `"5"` is not a number (`cast_columns` first). `assert_table` returns the table unchanged when the checks it is given find nothing and otherwise stops with the count and the first three violations. An unknown rule or type is an error naming the field. These check the shape of a table before its analysis; `profile` describes a table, they judge it.
+**`check_unique(key)`**, **`check_columns($spec)`**, **`assert_table(checks)`**. State what a table must look like and get the violations as rows. `check_unique` gives, per repeated key, `{key, count, rows}` with 1-based row numbers; a null key is always reported, as one group, since it never matches in a join. `check_columns` takes an object from field name to rules (`type` as `"number"`, `"string"`, `"boolean"`, `"array"` or `"object"`; `required`; `nullable: false`; `min`; `max`; `in`, a list; `pattern`, a regular expression) and gives `{row, field, rule, value}` rows in row order then field-name order; a null is judged by `nullable` alone and a missing field by `required` alone, and the string `"5"` is not a number (`cast_columns` first). `assert_table` returns the table unchanged when the checks it is given find nothing and otherwise stops with the count and the first three violations. An unknown rule or type is an error naming the field. These check the shape of a table before its analysis; `profile` describes a table, they judge it. For a rule these seven cannot state (a marker such as `N/A`, a rule across two fields), `check_where` and `check_rows` under [Types](#types) take any filter and give the same violation rows.
 
 <!-- example: table_checks -->
 ```jq
