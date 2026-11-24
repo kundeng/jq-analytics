@@ -1,0 +1,112 @@
+---
+spec_id: 124-tutorial-cases-from-api-replies
+status: DRAFT
+closed_as: null
+since: 2026-11-23
+until: null
+epic: teaching
+features: [tutorial-cases, case-paged-rest, case-graphql-connection, case-list-then-detail, case-side-loaded, case-buckets]
+supersedes: []
+superseded_by: null
+depends_on: [70-api-response-shapes, 122-quality-check-and-replace, 123-time-between]
+anchors: [05-shapes, 10-conventions]
+---
+
+# 124 Tutorial cases: from an API reply to an answer
+
+## Requirements
+
+### Scope
+
+The library's purpose includes answering questions over the JSON that real systems return: paged REST replies, GraphQL connections, side-loaded records, aggregation buckets, several related calls. Spec 70 built a function for each (0.16.0) and the shapes design shows one made-up reply per source with its unwrap. Nothing shows a reply carried through to an answer: the family read-outs explain one function at a time, the README opens on three questions that start from tables, and the tutorial outline (thirteen chapters, none written, last brought up to date at 0.15.0) has no chapter that starts from an API reply.
+
+The owner, 2026-11-23: the showcase is missing from the read-outs and from the teaching docs, and it belongs in the tutorial, not beside it (`docs/decisions/2026-11-23-05-use-cases-are-the-tutorial.md`).
+
+This sprint writes the tutorial's second part, five cases, each from a reply as the API returns it to a finished answer, and puts the first of them in the README's opening. The thirteen teaching chapters (part one) stay after the alpha; the outline is revised so both parts are one tutorial.
+
+### Mental model and invariants
+
+- One tutorial, two parts. **Part one** teaches the functions in order on one made-up service desk (the thirteen chapters of the outline). **Part two** is the cases: a reader with a real reply in hand starts there and follows links back to the chapter or the read-out page of each function used.
+- A case crosses families (unwrap, check, reshape, join, group, report), so it is a page of its own under `docs/reader-docs/teaching/cases/`, never a section of a family page. Each family page links to the cases that use its functions.
+- Every reply is made up from the API's documented shape (`docs/decisions/2026-11-21-02-api-samples-from-documented-shapes.md`); no real names, values or work data.
+- Every output on a case page is written by a run and compared on every engine, as the README's examples and the primer are. Nothing is typed in.
+- A case uses only functions that exist; a step that needs hand-written jq says so and shows it. A gap a case finds becomes an issue, not a function added inside this sprint.
+
+### Requirements
+
+- **R1. The case page form.** Each page: the question in one sentence; the reply as returned (short, shown in full, with the awkward parts real replies have); `type_outline` of it; the answer the page builds toward, shown before the program; the program one stage at a time with each stage's table; the mistake plain jq makes on this reply, run and shown; the whole program in one block; links to each function's read-out page and tutorial chapter.
+- **R2. Case 1, paged REST (the ServiceNow kind).** Three pages of incidents under `result`, a row repeated across a page boundary, `priority` a number in some rows and a string in others, `N/A` and an empty string for a missing close time, a reference field that is an object or `""`. Question: the median time to close per assignment group, in days, and how many rows were left out and why. Uses `rows_from_pages`, `check_where`, `quality_report`, `replace_where`, `cast_columns`, `time_between`, `group_agg`.
+- **R3. Case 2, GraphQL connection (the GitHub kind).** Pull requests as `edges[].node`, each with a nested `reviews` connection, two pages, and a reply with an `errors` array beside partial data. Question: the time from opening to first review, per author. Uses `rows_from_connection` at both levels, `unnest_outer`, `window` or `group_agg` for the first review. The mistake shown: flattening both connections at once, which multiplies rows.
+- **R4. Case 3, a list call then a call per item, and a second system.** A ticket list, a detail reply per ticket kept as `{request, response}`, and device records from an inventory API under another envelope, with one ticket whose device is unknown. Question: tickets per device model, and the tickets with no device. Uses `rows_from_calls`, `rows_from_pages`, `join_left`, `join_anti`, `group_agg`.
+- **R5. Case 4, side-loaded records (JSON:API).** Orders with `relationships` pointing to customers and products in `included`, an id that repeats across two types, one reference with no included record. Question: revenue per customer segment. Uses `resolve_refs`, `flatten_fields`, `unnest`, `group_agg`, `share_of` or `rollup`.
+- **R6. Case 5, aggregation buckets (the Elasticsearch kind).** Errors bucketed by service, then by hour, with an hour missing for one service. Question: a service-by-hour table with the empty hour shown as 0, and each service's share of the total. Uses `rows_from_buckets`, `fill_grid`, `pivot`, `share_of`.
+- **R7. The tutorial outline** (`docs/reader-docs/teaching/tutorial-outline.md`) is revised: two parts; part two lists the five cases with question, reply, functions and hand check; part one is brought up to the current version (the functions of specs 70 to 123 placed in a chapter or left to the reference); each chapter names the cases that use it.
+- **R8. Checked like the primer.** `tools/check_primer.py` (or a sibling) runs every block of every case page on each engine and fails on a difference; `tools/reference_examples.py` or the same tool writes the outputs in. The CI workflow runs the check.
+- **R9. Links in.** Each family read-out page whose functions a case uses gains a "Used in" line (through `tools/readout.py`, from one list of case-to-function pairs, not typed per page). The README's opening replaces one of its three before/after questions with case 1's shortest form and links to the cases. The shapes design's "Replies from APIs" links each source to its case.
+- **R10. Fixtures.** Each reply is a file under `tests/fixtures/cases/`, and each case's final answer is one case in `tests/cases.json`, with a DuckDB answer where DuckDB can express it.
+
+### Out of scope
+
+Writing part one's thirteen chapters (after the alpha, its own spec). Making the calls: fetching, auth, retries and paging loops are the caller's. The learn site and its build (`docs/decisions/2026-11-23-02-what-is-published-where.md`): the pages are written in the repo in the form that site takes, and move or are published on the owner's decision there. New library functions.
+
+## Design
+
+### Where a case sits
+
+```mermaid
+flowchart LR
+  subgraph tutorial["One tutorial (docs/reader-docs/teaching/)"]
+    P[primer] --> C1["Part one: 13 chapters<br/>functions in teaching order<br/>(after the alpha)"]
+    P --> C2["Part two: 5 cases<br/>reply to answer<br/>(this sprint)"]
+  end
+  C2 -- "each function links to" --> F["family read-out pages<br/>(how the function is written)"]
+  F -- "Used in" --> C2
+  C2 -- "shortest form of case 1" --> R[README opening]
+  D["design: Replies from APIs"] --> C2
+```
+
+### One case, stage by stage (case 1)
+
+| Stage | Input | Function | Output |
+|---|---|---|---|
+| 1. Look | three page replies | `type_outline` | the structure with types: `priority` is `number\|string`, `assigned_to` is a string or an object |
+| 2. Unwrap | three page replies | `rows_from_pages(.result; "sys_id")` | an error naming the `sys_id` on two pages; then, with the pages fetched in a stable order, one table |
+| 3. Check | the table, all text | `check_where` three times, `quality_report` | one row per field and rule: `closed_at` missing marker, `priority` not a number, close before open |
+| 4. Replace | the table | `replace_where(...; one_of(["N/A", ""]); null)` | markers as null; nothing else changed |
+| 5. Type | the table | `cast_columns` | timestamps as epoch seconds, `priority` a number |
+| 6. Measure | typed rows | `time_between(.opened_at; .closed_at; "d")` | days to close per row, null where still open |
+| 7. Answer | typed rows | `group_agg` with `median` and `count_nonnull` | a row per group: median days, closed, still open |
+
+The page shows the table after each stage, and beside stage 7 the plain-jq attempt (`[.[].result[]] | group_by(.group) | map(... | add / length)`) with what it gets wrong on this reply: the repeated row counted twice, `"N/A"` failing the date parse or read as text, the mean reported as "typical".
+
+The replies, each stage's output and the final table are produced when the spec opens; the other four cases get the same table in this section before their pages are written.
+
+### Change map
+
+- `docs/reader-docs/teaching/cases/`: `README.md` (the index: case, reply, question, functions) and one page per case.
+- `tests/fixtures/cases/`: the replies. `tests/cases.json`: one case each.
+- `tools/check_primer.py` and `tools/reference_examples.py`: take the case pages; `tools/readout.py`: the "Used in" line.
+- `docs/reader-docs/teaching/tutorial-outline.md`, `README.md`, `docs/design/05-shapes.md`, `.github/workflows/test.yml`, `docs/design/feature-matrix.md`, CHANGELOG, `skill/` (a pointer to the cases as worked programs).
+
+### Verification
+
+The page check on each engine with no difference; the five answers in the test run against DuckDB; every link from a case to a read-out page and back resolves; the README example regenerated.
+
+## Tasks
+
+- [ ] 1. Foundation
+  - [ ] 1.1 The page form (R1) and the tools taking case pages (R8); the index page.
+- [ ] 2. Cases
+  - [ ] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
+  - [ ] 2.2 Case 2, GraphQL connection (R3).
+  - [ ] 2.3 Case 3, list then detail and a second system (R4).
+  - [ ] 2.4 Case 4, side-loaded records (R5).
+  - [ ] 2.5 Case 5, aggregation buckets (R6).
+- [ ] 3. Links and the outline
+  - [ ] 3.1 The tutorial outline in two parts, up to the current version (R7).
+  - [ ] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
+  - [ ] 3.3 CI runs the page check; CHANGELOG, matrix, skill pointer.
+
+## Log
+
+- 2026-11-23: drafted at the owner's word ("yes, draft 124 before the alpha"; the cases are part of the tutorial). Placed before the alpha (125), which now depends on it.
