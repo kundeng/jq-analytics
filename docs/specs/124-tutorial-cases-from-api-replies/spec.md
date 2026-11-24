@@ -161,7 +161,7 @@ The page check on each engine with no difference; the five answers in the test r
   - [x] 2.4 Case 4, side-loaded records (R5).
   - [x] 2.5 Case 5, aggregation buckets (R6).
 - [ ] 3. Links and the outline
-  - [ ] 3.1 The tutorial outline in two parts, up to the current version (R7).
+  - [x] 3.1 The tutorial outline in two parts, up to the current version (R7).
   - [ ] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
   - [ ] 3.3 CI runs the page check; CHANGELOG, matrix, skill pointer.
 
@@ -176,3 +176,4 @@ The page check on each engine with no difference; the five answers in the test r
 - 2026-11-23: task 2.3. Case 3: `03-list-then-detail.md`, 12 blocks, 0 differences on three engines; test case `case_list_then_detail` equals `tests/sql/case_list_then_detail.sql` on five engines. No gap: setting the failed call aside is one plain `select`, which the page shows as the program's decision.
 - 2026-11-23: task 2.4. Case 4: `04-side-loaded.md`, 11 blocks, 0 differences on three engines; test case `case_side_loaded` equals `tests/sql/case_side_loaded.sql` on five engines. No gap.
 - 2026-11-23: task 2.5. Case 5: `05-buckets.md`, 13 blocks, 0 differences on three engines; test case `case_buckets` equals `tests/sql/case_buckets.sql` on five engines. No step needed awkward jq. One thing a reader has to know and the function does not say: `rows_from_buckets` reads the buckets only, so a terms aggregation's `sum_other_doc_count` (documents in buckets the reply did not list) is not in its output; the page reads it by its path beside `hits.total.value` before trusting a share.
+- 2026-11-23: task 3.1. The outline is in two parts and at 0.23.0: a script over the page finds every public function of `analytics.jq` either in a chapter row (116) or in "Left to the reference" (29), none in neither; each chapter row names the cases that use it; part two lists the five cases.
