@@ -639,7 +639,7 @@ A page with no array of rows at that path (an error reply, a changed field name)
 - The `reduce` records the page of each key and stops at the first key it has seen.
 
 ## _connection_rows/3, rows_from_connection/2, rows_from_connection/1
-<!-- code: 19d29868 -->
+<!-- code: 0bb707bf -->
 
 The rows of a GraphQL connection. A connection is the list a GraphQL API returns when it pages: `edges`, each with a `cursor` and a `node`, and a `pageInfo`. The nodes are the rows; the cursor is kept in each row so that the next call can start after it.
 
@@ -668,11 +668,23 @@ GraphQL answers HTTP 200 with an `errors` array and whatever data it could get. 
 
 The first form is an error quoting the first message. The second, with `true`, keeps whatever came back: here a null connection gives no rows. A node that already has a field named `cursor` is an error, since the cursor would replace it.
 
+### A connection inside a row
+
+A node can hold a connection of its own: each pull request its `reviews`, each issue its `labels`. When GraphQL could not load one of those, it returns `null` in its place and lists the reason in the `errors` of the whole reply. Called on the row, the function sees the null but not the errors:
+
+```jq run
+[{n: 1, reviews: {nodes: [{state: "APPROVED"}]}}, {n: 2, reviews: {nodes: []}}, {n: 3, reviews: null}]
+| (.[2] | try rows_from_connection(.reviews) catch .),
+  map({n, known: (.reviews != null), reviews: rows_from_connection(.reviews; true)})
+```
+
+Without `true`, the null connection of row 3 is an error. With `true`, it gives no rows, the same as row 2's empty connection; the `known` field, read from the row before the call, keeps the two apart. `true` also makes a path that names no field give no rows, so a mistyped path is not caught in that form. Tutorial case 2 runs this on a full reply.
+
 ### The definition
 
 <!-- definition -->
 
-- `_connection_rows` handles one reply: the type check, the `errors` check (unless `$partial`), then `[conn]`, which finds the connection at the given path and is empty when the path leads nowhere; a missing connection is an error unless the reply has errors, which already explain it.
+- `_connection_rows` handles one reply: the type check, the `errors` check (unless `$partial`), then `[conn]`, which finds the connection at the given path and is empty when the path leads nowhere; a missing or null connection is no rows when the reply has errors, which already explain it, or when `$partial` is true, which covers a connection inside a row whose errors are in the enclosing reply; otherwise it is an error.
 - `edges` become `node + {cursor}`; `nodes` are taken as they are.
 - `rows_from_connection(conn; $partial)` runs it for each reply and concatenates; the one-argument form is `$partial` false.
 

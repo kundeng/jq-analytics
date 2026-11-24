@@ -1234,7 +1234,8 @@ def rows_from_pages(rows; key): _list("rows_from_pages")
   | map(.row);
 
 # the rows of one GraphQL connection reply: each edge's node with its cursor; a connection that
-# lists nodes without edges has no cursors; errors beside the data are an error unless $partial
+# lists nodes without edges has no cursors; errors beside the data are an error unless $partial;
+# a null connection is no rows when this reply has errors or $partial is true, else an error
 def _connection_rows($i; conn; $partial):
   if type != "object" then error("rows_from_connection: reply \($i + 1) is \(_what), not an object") else . end
   | (.errors // []) as $errs
@@ -1243,7 +1244,8 @@ def _connection_rows($i; conn; $partial):
     else . end
   | ([conn]) as $c
   | if ($c | length) != 1 or $c[0] == null
-    then (if ($errs | length) > 0 then [] else error("rows_from_connection: reply \($i + 1) has no connection at that path") end)
+    then (if ($errs | length) > 0 or $partial then []
+          else error("rows_from_connection: reply \($i + 1) has no connection at that path. If the API returned null there (GraphQL does when the field failed, with the reason in the errors of the reply it sits in), pass true as the second argument to read it as no rows.") end)
     else $c[0] | if type == "array" then .
          elif (.edges | type) == "array"
          then [.edges[] | . as $e | $e.node | if type != "object" then error("rows_from_connection: an edge of reply \($i + 1) has no node")
@@ -1255,7 +1257,10 @@ def _connection_rows($i; conn; $partial):
 # rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
 # is one reply or an array of page replies; conn says where the connection is (.data.repository.issues).
 # A reply with an errors array is an error quoting the first message; the second form with true
-# keeps the data that came back beside the errors, and a connection that is null then gives no rows.
+# keeps the data that came back beside the errors, and a connection that is null then gives no rows,
+# whether or not this input holds the errors: a connection inside a row (.reviews of each node) came
+# back null because of an error listed in the enclosing reply, which the row does not carry. A path
+# that names no field also reads as null, so with true a mistyped path gives no rows, not an error.
 def rows_from_connection(conn; $partial):
   (if type == "array" then . else [.] end) | to_entries
   | map(.key as $i | .value | _connection_rows($i; conn; $partial)) | add // [];

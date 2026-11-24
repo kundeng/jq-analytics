@@ -36,6 +36,7 @@ What a first-time reader needs before the library is announced (sprint 130), fro
 - [ ] 2. CI matrix (R3). Written: `.github/workflows/test.yml` runs the cases on jq 1.7.1, gojq 0.12.20, jaq 3.1.2 and the Python package, then the read-out, primer, design, core-jq, engines and cookbook checks; the README shows the matrix and the badge. Never run: GitHub runs it on the first push, so the task closes when a run is green.
 - [ ] 3. Demo (R4). Asks the owner: `docs/decisions/2026-11-21-03-demo-and-alpha-tag.md` (recording, browser playground, or neither); nothing to build until he answers.
 - [x] 4. Authorship section (R5), Cookbook recipe draft (R6), CHANGELOG and release notes (R7). README "How it was made"; `docs/announce/cookbook-recipe.md` (its output checked on three engines; not posted); `CHANGELOG.md` from 0.1.0 to 0.16.1; `docs/announce/alpha-release-notes.md` (not published).
+- [x] 6. Fix the gap tutorial case 2 found (spec 124 Log, Gaps found): `rows_from_connection(conn; true)` gives no rows for a null connection even when the input holds no `errors`, as a connection inside a row does; the one-argument form still refuses a null and its message says to pass `true`. Two cases (a nested null with `true`, the error without it), case 2 and its test case changed to use it, the read-out note gains "A connection inside a row". 0.23.1.
 - [ ] 5. Tag the alpha. The owner's: the tag waits for the end of his review and a green CI run (decision 2026-11-21-03).
 
 ## Log
@@ -51,3 +52,4 @@ What a first-time reader needs before the library is announced (sprint 130), fro
 - 2026-11-23. Depends on 124 (tutorial cases from API replies), placed before the alpha by the owner.
 - 2026-11-23. No longer depends on ranks and interpolation: that spec moved from 120 to 135, after the alpha, by the owner's word.
 - 2026-11-23. Specs 115, 122, 123 and 124 closed; every spec this one depends on is closed. The README's first opening question is now case 1 of the tutorial cases (spec 124). Counts for the release notes: 143 public functions, 388 cases on five engines, version 0.23.0. Open: tasks 2 (CI on the first push), 3 (demo) and 5 (tag), the owner's.
+- 2026-11-24. Task 6 added and done at the owner's word ("fix it", before the alpha): the defect tutorial case 2 found in `rows_from_connection`. Adopted here, the ACTIVE spec, rather than a spec of its own. 0.23.1.

@@ -216,7 +216,7 @@ Six rows, the nodes of both pages in order, each with its `cursor`. The inner co
 # name: with_reviews
 map({number, author: .author.login, created_at: .createdAt,
      reviews_known: (.reviews != null),
-     reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)})
+     reviews: (rows_from_connection(.reviews; true))})
 ```
 
 ```json
@@ -249,8 +249,8 @@ map({number, author: .author.login, created_at: .createdAt,
 - `map({...})` builds a new row from each pull request: plain jq.
 - `author: .author.login`: the one field wanted from the nested author.
 - `reviews_known`: whether the API returned this pull request's reviews. It is recorded here because after this stage a pull request with no reviews and one with unknown reviews both hold an empty list.
-- `rows_from_connection(.reviews)`: the same function at the second level. Inside `map` its input is one row, and `.reviews` says where the connection is in that row. It reads `nodes` as it read `edges` above, so the program does not change if the query is rewritten to ask for edges.
-- `if .reviews == null then [] else ... end` is hand-written. The function has no form that takes a missing inner connection as "no rows": called on the row of pull request 104 it stops with `reply 1 has no connection at that path`, with or without `true`, because the error that explains the gap is in the reply, not in the row.
+- `rows_from_connection(.reviews; true)`: the same function at the second level. Inside `map` its input is one row, and `.reviews` says where the connection is in that row. It reads `nodes` as it read `edges` above, so the program does not change if the query is rewritten to ask for edges.
+- `true` is needed because pull request 104's `reviews` is null. The reason is in the `errors` of the reply the row came from, not in the row, so the function cannot see it; `true` says that a null connection here is expected and reads as no rows. Without it the call stops with `reply 1 has no connection at that path`, which is what you want when a null would be a mistake. Reading null as no rows is also why `reviews_known` is taken first, from the row as returned.
 
 ### Stage 4: one row per pull request and review
 
@@ -392,7 +392,7 @@ The `errors` array was never read.
 rows_from_connection(.data.repository.pullRequests; true)
 | map({number, author: .author.login, created_at: .createdAt,
        reviews_known: (.reviews != null),
-       reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)})
+       reviews: (rows_from_connection(.reviews; true))})
 | unnest_outer(.reviews; "review")
 | map(.reviewed_at = .review.submittedAt | del(.reviews, .review))
 | cast_columns({created_at: "timestamp", reviewed_at: "timestamp"})

@@ -150,7 +150,7 @@ Step 3, `min | .[1]`: arrays compare element by element, so the smallest pair is
 
 ### mode: the definition
 
-`mode/0`, lines 1688 to 1690:
+`mode/0`, lines 1693 to 1695:
 
 ```jq
 # mode: the most frequent non-null value of a list; among equally frequent values the smallest in
@@ -188,7 +188,7 @@ Four non-null values. `a` appears twice, a share of 2 / 4 = 0.5. `b` and `c` tie
 
 ### value_counts: the definition
 
-`value_counts/0`, lines 1692 to 1695:
+`value_counts/0`, lines 1697 to 1700:
 
 ```jq
 # value_counts: one row per distinct non-null value of a list: {value, count, share (of the non-null
@@ -269,7 +269,7 @@ Step 3: the counts per bin number are 1, 1, 1 and 2, and the last line lays them
 
 ### bin_edges and the others: the definition
 
-`bin_edges/3`, lines 1697 to 1700:
+`bin_edges/3`, lines 1702 to 1705:
 
 ```jq
 # bin_edges: $n + 1 equally spaced numbers from $lo to $hi, the edges of $n bins
@@ -280,7 +280,7 @@ def bin_edges($lo; $hi; $n):
 
 Built into jq: `error`, `not`, `range`.
 
-`histogram/1`, lines 1702 to 1719:
+`histogram/1`, lines 1707 to 1724:
 
 ```jq
 # histogram: counts of a list of numbers per bin, the bins given by their edges (bin_edges, or any
@@ -387,7 +387,7 @@ Step 4: the first sum divided by the square root of the product of the other two
 
 ### corr: the definition
 
-`corr/2`, lines 1721 to 1731:
+`corr/2`, lines 1726 to 1736:
 
 ```jq
 # corr: Pearson's correlation of x and y over the rows where both are non-null; null with fewer than
@@ -474,7 +474,7 @@ Step 3: the output row is counted from those lists. For `ram`: `present` 4 (the 
 
 ### profile: the definition
 
-`profile/0`, lines 1733 to 1750:
+`profile/0`, lines 1738 to 1755:
 
 ```jq
 # profile: one row per column of a table, columns in name order:
@@ -592,7 +592,7 @@ Step 3: each key is looked up in both. A hand trace:
 
 ### _diff_index and the others: the definition
 
-`_diff_index/2`, lines 1752 to 1756:
+`_diff_index/2`, lines 1757 to 1761:
 
 ```jq
 def _diff_index(key; $who):
@@ -604,7 +604,7 @@ def _diff_index(key; $who):
 
 Built into jq: `error`, `has`, `tojson`.
 
-`diff_tables/2`, lines 1758 to 1775:
+`diff_tables/2`, lines 1763 to 1780:
 
 ```jq
 # diff_tables: what changed between two versions of a table that share a key. The input is the new
@@ -668,7 +668,7 @@ The input is the new version and the argument the old. Four rows, sorted by path
 
 ### _diff and the others: the definition
 
-`_diff/3`, lines 1777 to 1790:
+`_diff/3`, lines 1782 to 1795:
 
 ```jq
 # one row per path where documents $a and $b differ, walking both: objects by key (sorted), arrays by position
@@ -689,7 +689,7 @@ def _diff($a; $b; $p):
 
 Built into jq: `add`, `empty`, `has`, `keys`, `length`, `map`, `max`, `range`, `type`, `unique`.
 
-`diff_docs/1`, lines 1792 to 1795:
+`diff_docs/1`, lines 1797 to 1800:
 
 ```jq
 # diff_docs: what changed from document $old to the input, any shape: one row per path,

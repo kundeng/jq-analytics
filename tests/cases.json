@@ -2539,6 +2539,41 @@
     "expect_error": "rows_from_connection: reply 1 has errors"
   },
   {
+    "name": "rows_from_connection_nested_null_partial",
+    "input": "tests/fixtures/api_graphql.json",
+    "jq": "[{n: 1, reviews: {nodes: [{s: \"a\"}, {s: \"b\"}]}}, {n: 2, reviews: {nodes: []}}, {n: 3, reviews: null}] | map({n, known: (.reviews != null), reviews: rows_from_connection(.reviews; true)})",
+    "expect_value": [
+      {
+        "n": 1,
+        "known": true,
+        "reviews": [
+          {
+            "s": "a"
+          },
+          {
+            "s": "b"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "known": true,
+        "reviews": []
+      },
+      {
+        "n": 3,
+        "known": false,
+        "reviews": []
+      }
+    ]
+  },
+  {
+    "name": "rows_from_connection_nested_null_error_without_flag",
+    "input": "tests/fixtures/api_graphql.json",
+    "jq": "{n: 3, reviews: null} | rows_from_connection(.reviews)",
+    "expect_error": "has no connection at that path. If the API returned null there"
+  },
+  {
     "name": "rows_from_connection_cursor_clash_error",
     "input": "tests/fixtures/api_graphql.json",
     "jq": ".data.repository.issues.edges[0].node.cursor = \"x\" | rows_from_connection(.data.repository.issues)",
@@ -4190,7 +4225,7 @@
   {
     "name": "case_graphql_connection",
     "input": "tests/fixtures/cases/graphql_connection.json",
-    "jq": "rows_from_connection(.data.repository.pullRequests; true)\n| map({number, author: .author.login, created_at: .createdAt,\n       reviews_known: (.reviews != null),\n       reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)})\n| unnest_outer(.reviews; \"review\")\n| map(.reviewed_at = .review.submittedAt | del(.reviews, .review))\n| cast_columns({created_at: \"timestamp\", reviewed_at: \"timestamp\"})\n| group_agg({number, author, created_at, reviews_known};\n    {first_review_at: (map(.reviewed_at) | min_nonnull)})\n| map(.hours = time_between(.created_at; .first_review_at; \"h\"))\n| group_agg({author};\n    (map(.hours)) as $hours\n    | {prs: length, reviewed: ($hours | count_nonnull), median_hours: ($hours | median),\n       waiting: (map(select(.reviews_known and .hours == null)) | length),\n       unknown: (map(select(.reviews_known | not)) | length)})",
+    "jq": "rows_from_connection(.data.repository.pullRequests; true)\n| map({number, author: .author.login, created_at: .createdAt,\n       reviews_known: (.reviews != null),\n       reviews: (rows_from_connection(.reviews; true))})\n| unnest_outer(.reviews; \"review\")\n| map(.reviewed_at = .review.submittedAt | del(.reviews, .review))\n| cast_columns({created_at: \"timestamp\", reviewed_at: \"timestamp\"})\n| group_agg({number, author, created_at, reviews_known};\n    {first_review_at: (map(.reviewed_at) | min_nonnull)})\n| map(.hours = time_between(.created_at; .first_review_at; \"h\"))\n| group_agg({author};\n    (map(.hours)) as $hours\n    | {prs: length, reviewed: ($hours | count_nonnull), median_hours: ($hours | median),\n       waiting: (map(select(.reviews_known and .hours == null)) | length),\n       unknown: (map(select(.reviews_known | not)) | length)})",
     "sql": "case_graphql_connection.sql"
   },
   {

@@ -897,7 +897,10 @@ or loses rows, and the repeat is the only trace of it. An empty page contributes
 rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
 is one reply or an array of page replies; conn says where the connection is (.data.repository.issues).
 A reply with an errors array is an error quoting the first message; the second form with true
-keeps the data that came back beside the errors, and a connection that is null then gives no rows.
+keeps the data that came back beside the errors, and a connection that is null then gives no rows,
+whether or not this input holds the errors: a connection inside a row (.reviews of each node) came
+back null because of an error listed in the enclosing reply, which the row does not carry. A path
+that names no field also reads as null, so with true a mistyped path gives no rows, not an error.
 ```
 
 `resolve_refs($included; $unresolved_as)`

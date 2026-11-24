@@ -1337,13 +1337,31 @@ GraphQL answers HTTP 200 with an `errors` array and whatever data it could get. 
 
 The first form is an error quoting the first message. The second, with `true`, keeps whatever came back: here a null connection gives no rows. A node that already has a field named `cursor` is an error, since the cursor would replace it.
 
+### _connection_rows and the others: a connection inside a row
+
+A node can hold a connection of its own: each pull request its `reviews`, each issue its `labels`. When GraphQL could not load one of those, it returns `null` in its place and lists the reason in the `errors` of the whole reply. Called on the row, the function sees the null but not the errors:
+
+```jq
+[{n: 1, reviews: {nodes: [{state: "APPROVED"}]}}, {n: 2, reviews: {nodes: []}}, {n: 3, reviews: null}]
+| (.[2] | try rows_from_connection(.reviews) catch .),
+  map({n, known: (.reviews != null), reviews: rows_from_connection(.reviews; true)})
+```
+
+```json
+"rows_from_connection: reply 1 has no connection at that path. If the API returned null there (GraphQL does when the field failed, with the reason in the errors of the reply it sits in), pass true as the second argument to read it as no rows."
+[{"n":1,"known":true,"reviews":[{"state":"APPROVED"}]},{"n":2,"known":true,"reviews":[]},{"n":3,"known":false,"reviews":[]}]
+```
+
+Without `true`, the null connection of row 3 is an error. With `true`, it gives no rows, the same as row 2's empty connection; the `known` field, read from the row before the call, keeps the two apart. `true` also makes a path that names no field give no rows, so a mistyped path is not caught in that form. Tutorial case 2 runs this on a full reply.
+
 ### _connection_rows and the others: the definition
 
-`_connection_rows/3`, lines 1236 to 1253:
+`_connection_rows/3`, lines 1236 to 1255:
 
 ```jq
 # the rows of one GraphQL connection reply: each edge's node with its cursor; a connection that
-# lists nodes without edges has no cursors; errors beside the data are an error unless $partial
+# lists nodes without edges has no cursors; errors beside the data are an error unless $partial;
+# a null connection is no rows when this reply has errors or $partial is true, else an error
 def _connection_rows($i; conn; $partial):
   if type != "object" then error("rows_from_connection: reply \($i + 1) is \(_what), not an object") else . end
   | (.errors // []) as $errs
@@ -1352,7 +1370,8 @@ def _connection_rows($i; conn; $partial):
     else . end
   | ([conn]) as $c
   | if ($c | length) != 1 or $c[0] == null
-    then (if ($errs | length) > 0 then [] else error("rows_from_connection: reply \($i + 1) has no connection at that path") end)
+    then (if ($errs | length) > 0 or $partial then []
+          else error("rows_from_connection: reply \($i + 1) has no connection at that path. If the API returned null there (GraphQL does when the field failed, with the reason in the errors of the reply it sits in), pass true as the second argument to read it as no rows.") end)
     else $c[0] | if type == "array" then .
          elif (.edges | type) == "array"
          then [.edges[] | . as $e | $e.node | if type != "object" then error("rows_from_connection: an edge of reply \($i + 1) has no node")
@@ -1364,13 +1383,16 @@ def _connection_rows($i; conn; $partial):
 
 Built into jq: `error`, `has`, `length`, `not`, `tojson`, `type`. From this library: `_what`.
 
-`rows_from_connection/2`, lines 1255 to 1261:
+`rows_from_connection/2`, lines 1257 to 1266:
 
 ```jq
 # rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
 # is one reply or an array of page replies; conn says where the connection is (.data.repository.issues).
 # A reply with an errors array is an error quoting the first message; the second form with true
-# keeps the data that came back beside the errors, and a connection that is null then gives no rows.
+# keeps the data that came back beside the errors, and a connection that is null then gives no rows,
+# whether or not this input holds the errors: a connection inside a row (.reviews of each node) came
+# back null because of an error listed in the enclosing reply, which the row does not carry. A path
+# that names no field also reads as null, so with true a mistyped path gives no rows, not an error.
 def rows_from_connection(conn; $partial):
   (if type == "array" then . else [.] end) | to_entries
   | map(.key as $i | .value | _connection_rows($i; conn; $partial)) | add // [];
@@ -1378,13 +1400,13 @@ def rows_from_connection(conn; $partial):
 
 Built into jq: `add`, `map`, `to_entries`, `type`. From this library: `_connection_rows`.
 
-`rows_from_connection/1`, line 1262:
+`rows_from_connection/1`, line 1267:
 
 ```jq
 def rows_from_connection(conn): rows_from_connection(conn; false);
 ```
 
-- `_connection_rows` handles one reply: the type check, the `errors` check (unless `$partial`), then `[conn]`, which finds the connection at the given path and is empty when the path leads nowhere; a missing connection is an error unless the reply has errors, which already explain it.
+- `_connection_rows` handles one reply: the type check, the `errors` check (unless `$partial`), then `[conn]`, which finds the connection at the given path and is empty when the path leads nowhere; a missing or null connection is no rows when the reply has errors, which already explain it, or when `$partial` is true, which covers a connection inside a row whose errors are in the enclosing reply; otherwise it is an error.
 - `edges` become `node + {cursor}`; `nodes` are taken as they are.
 - `rows_from_connection(conn; $partial)` runs it for each reply and concatenates; the one-argument form is `$partial` false.
 
@@ -1420,7 +1442,7 @@ Type and id together are the key: person 9 and comment 9 are different records. 
 
 ### _is_ref and the others: the definition
 
-`_is_ref/0`, lines 1264 to 1265:
+`_is_ref/0`, lines 1269 to 1270:
 
 ```jq
 # a resource identifier of JSON:API: an object that holds a type and an id and nothing else
@@ -1429,7 +1451,7 @@ def _is_ref: type == "object" and (keys | sort) == ["id", "type"];
 
 Built into jq: `keys`, `sort`, `type`.
 
-`resolve_refs/2`, lines 1267 to 1282:
+`resolve_refs/2`, lines 1272 to 1287:
 
 ```jq
 # resolve_refs: every {type, id} reference in a row, at any depth, is replaced by the record of the
@@ -1501,7 +1523,7 @@ A reply that goes deeper or less deep than `$levels`, or a bucket that holds two
 
 ### rows_from_buckets: the definition
 
-`rows_from_buckets/1`, lines 1284 to 1310:
+`rows_from_buckets/1`, lines 1289 to 1315:
 
 ```jq
 # rows_from_buckets: nested aggregation buckets (Elasticsearch, OpenSearch) as one row per leaf
@@ -1587,7 +1609,7 @@ A rows value that is one object (an RPC reply) is one row. Calls are not made he
 
 ### rows_from_calls: the definition
 
-`rows_from_calls/1`, lines 1312 to 1332:
+`rows_from_calls/1`, lines 1317 to 1337:
 
 ```jq
 # rows_from_calls: the input is an array of {request, response} records, the form an audited call is
@@ -1650,7 +1672,7 @@ Read it as: `result` is a list of rows; every row has `sys_id`; `priority` is a 
 
 ### _outline and the others: the definition
 
-`_outline/1`, lines 1334 to 1347:
+`_outline/1`, lines 1339 to 1352:
 
 ```jq
 # the outline of the values seen at one position: scalars by type name (joined with | when they
@@ -1671,7 +1693,7 @@ def _outline($vals):
 
 Built into jq: `add`, `empty`, `from_entries`, `has`, `join`, `keys`, `length`, `map`, `select`, `type`, `unique`.
 
-`type_outline/0`, lines 1349 to 1353:
+`type_outline/0`, lines 1354 to 1358:
 
 ```jq
 # type_outline: the structure of any document with types in place of values: an array becomes a
@@ -1718,7 +1740,7 @@ Any other mode is an error naming the accepted ones. Where the two sides are dif
 
 ### merge_docs: the definition
 
-`merge_docs/2`, lines 1355 to 1370:
+`merge_docs/2`, lines 1360 to 1375:
 
 ```jq
 # merge_docs: $other merged into the input, objects field by field and deeper; where both sides

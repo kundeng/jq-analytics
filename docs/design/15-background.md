@@ -61,6 +61,7 @@ flowchart LR
 | 0.21.0 | 115 | the rest of SQL's window functions: `dense_rank_by`, `percent_rank_by`, `cume_dist_by`, `ntile`, `running_min`, `running_max`, `running_count`, `first_of`, `last_of` |
 | 0.22.0 | 122 | quality checks before the cast: `check_where`, `check_rows`, `quality_report`, `replace_where`, `one_of` |
 | 0.23.0 | 123 | `time_between` (elapsed time in weeks, days, hours, minutes or seconds), `split_duration` |
+| 0.23.1 | 125 | `rows_from_connection(conn; true)` reads a null connection inside a row as no rows (found by tutorial case 2) |
 
 ## How it is checked
 

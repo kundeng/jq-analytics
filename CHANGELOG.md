@@ -2,6 +2,10 @@
 
 Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
+## 0.23.1
+
+A fix found by tutorial case 2. `rows_from_connection(conn; true)` now reads a null connection as no rows even when the input holds no `errors`: a connection inside a row (each pull request's `reviews`) comes back null when GraphQL could not load it, and the reason is in the errors of the enclosing reply, which the row does not carry. The one-argument form still stops on a null connection, and its message now says to pass `true` when the null is expected. Case 2's hand-written null test is gone.
+
 ## After 0.23.0, not a release
 
 Sprint 124. The tutorial's second part: five cases under `docs/reader-docs/teaching/cases/`, each from an API reply as returned (paged REST, a GraphQL connection with a connection inside it, a list call with a call per item and a second system, side-loaded JSON:API records, aggregation buckets) to a finished answer, with the table after every stage and the plain-jq attempt run beside it. Every output on the pages is written and compared by `tools/check_primer.py`, which now runs a block on a fixture, continues a named block, and writes outputs with `--write`; each case's answer is a test case with a DuckDB answer (388 cases). The tutorial outline is in two parts and at 0.23.0; the family read-out pages name the cases that use their functions; the README opens on the short form of case 1. No function changed, so no version.

@@ -1,6 +1,6 @@
 # Conventions: what holds in every family
 
-The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.23.0. Every number is from a run on an Apple Silicon Mac, with the engine named.
+The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.23.1. Every number is from a run on an Apple Silicon Mac, with the engine named.
 
 ## The rules
 
