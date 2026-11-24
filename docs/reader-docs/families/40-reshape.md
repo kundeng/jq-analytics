@@ -113,7 +113,49 @@ All three arguments are values (each has a `$` in the definition).
 
 The steps run once per input row. For the first row, `{host: "web01", cpu: 0.5, ram: 16}`:
 
-Step 1, `with_entries(select(.key as $k | $keep | any(. == $k)))`: the row cut down to its kept fields. This is `$base`.
+Both steps rest on three jq built-ins that turn an object into a list and back, so they come first.
+
+`to_entries` gives the object as a list, one `{key, value}` pair per field. A list can be filtered and sorted, which an object cannot:
+
+```jq
+{cpu: 0.5, host: "web01", ram: 16} | to_entries
+```
+
+```json
+[
+  {"key": "cpu", "value": 0.5},
+  {"key": "host", "value": "web01"},
+  {"key": "ram", "value": 16}
+]
+```
+
+The fields are written in name order in this one block because the engines differ here: jq and jaq list the pairs in the order the fields were written, and gojq always lists them by name. On the row as written, `{host: ..., cpu: ..., ram: ...}`, jq gives `host`, `cpu`, `ram` and gojq gives `cpu`, `host`, `ram`. Step 2 sorts for that reason.
+
+`from_entries` is the way back: a list of `{key, value}` pairs becomes an object.
+
+```jq
+[{key: "host", value: "web01"}, {key: "ram", value: 16}] | from_entries
+```
+
+```json
+{"host":"web01","ram":16}
+```
+
+`with_entries(f)` is short for `to_entries | map(f) | from_entries`: take the object apart, run `f` on each pair, put it together again. A pair that `f` drops (with `select`) is a field that disappears.
+
+Step 1, `with_entries(select(.key as $k | $keep | any(. == $k)))`: the row cut down to its kept fields. Written out, it is three parts: `to_entries` (three pairs, as above), then `map(select(...))`, which keeps a pair when its key is in `$keep`, then `from_entries`. The first two parts leave one pair:
+
+```jq
+{host: "web01", cpu: 0.5, ram: 16} | to_entries | map(select(.key as $k | ["host"] | any(. == $k)))
+```
+
+```json
+[
+  {"key": "host", "value": "web01"}
+]
+```
+
+`from_entries` turns that one pair into the object `{host: "web01"}`. And the whole of step 1 as the definition writes it. This is `$base`:
 
 ```jq
 {host: "web01", cpu: 0.5, ram: 16} | with_entries(select(.key as $k | ["host"] | any(. == $k)))
@@ -123,7 +165,21 @@ Step 1, `with_entries(select(.key as $k | $keep | any(. == $k)))`: the row cut d
 {"host":"web01"}
 ```
 
-Step 2, `to_entries | sort_by(.key)[]`, then the `select` that drops the kept fields: the other fields as `{key, value}` pairs, in name order. This emits two values, one per field:
+Step 2 takes the same row apart again and this time keeps the other fields, as pairs, not as an object. `to_entries | sort_by(.key)` is the pairs in name order, still one list:
+
+```jq
+{host: "web01", cpu: 0.5, ram: 16} | to_entries | sort_by(.key)
+```
+
+```json
+[
+  {"key": "cpu", "value": 0.5},
+  {"key": "host", "value": "web01"},
+  {"key": "ram", "value": 16}
+]
+```
+
+`[]` then emits the pairs one at a time, and the `select` drops the kept fields (`host`). Two values come out, one per remaining field:
 
 ```jq
 {host: "web01", cpu: 0.5, ram: 16}
