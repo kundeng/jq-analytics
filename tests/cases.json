@@ -4186,5 +4186,11 @@
     "input": "tests/fixtures/cases/paged_rest.json",
     "jq": "rows_from_pages(.result; .sys_id)\n| map({sys_id, opened_at, closed_at, priority, group: .assignment_group}) as $rows\n| ($rows\n   | check_where(\"closed_at\"; one_of([\"N/A\", \"\"]); \"no close time\")\n     + check_rows((.closed_at | one_of([\"N/A\", \"\"]) | not) and .closed_at < .opened_at; \"closed before opened\")\n   | quality_report) as $report\n| $rows\n| replace_where(\"closed_at\"; one_of([\"N/A\", \"\"]); null)\n| replace_where(\"priority\"; type == \"string\"; split(\" \")[0])\n| cast_columns({opened_at: \"timestamp\", closed_at: \"timestamp\", priority: \"number\"})\n| map(.days = time_between(.opened_at; .closed_at; \"d\"))\n| replace_where(\"days\"; . != null and . < 0; null)\n| {by_group: group_agg({group};\n     (map(.days)) as $days\n     | {incidents: length, measured: ($days | count_nonnull), median_days: ($days | median)}),\n   left_out: ($report | map({rule, count, rows}))}",
     "sql": "case_paged_rest.sql"
+  },
+  {
+    "name": "case_graphql_connection",
+    "input": "tests/fixtures/cases/graphql_connection.json",
+    "jq": "rows_from_connection(.data.repository.pullRequests; true)\n| map({number, author: .author.login, created_at: .createdAt,\n       reviews_known: (.reviews != null),\n       reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)})\n| unnest_outer(.reviews; \"review\")\n| map(.reviewed_at = .review.submittedAt | del(.reviews, .review))\n| cast_columns({created_at: \"timestamp\", reviewed_at: \"timestamp\"})\n| group_agg({number, author, created_at, reviews_known};\n    {first_review_at: (map(.reviewed_at) | min_nonnull)})\n| map(.hours = time_between(.created_at; .first_review_at; \"h\"))\n| group_agg({author};\n    (map(.hours)) as $hours\n    | {prs: length, reviewed: ($hours | count_nonnull), median_hours: ($hours | median),\n       waiting: (map(select(.reviews_known and .hours == null)) | length),\n       unknown: (map(select(.reviews_known | not)) | length)})",
+    "sql": "case_graphql_connection.sql"
   }
 ]

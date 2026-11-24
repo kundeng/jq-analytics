@@ -1,0 +1,74 @@
+[
+ {
+  "data": {
+   "repository": {
+    "pullRequests": {
+     "pageInfo": {"hasNextPage": true, "endCursor": "c103"},
+     "edges": [
+      {
+       "cursor": "c101",
+       "node": {
+        "number": 101,
+        "createdAt": "2026-04-01T09:00:00Z",
+        "author": {"login": "ana"},
+        "reviews": {
+         "nodes": [
+          {"submittedAt": "2026-04-02T10:00:00Z", "state": "APPROVED", "author": {"login": "cy"}},
+          {"submittedAt": "2026-04-01T15:00:00Z", "state": "COMMENTED", "author": {"login": "bo"}}
+         ]
+        }
+       }
+      },
+      {"cursor": "c102", "node": {"number": 102, "createdAt": "2026-04-02T08:00:00Z", "author": {"login": "bo"}, "reviews": {"nodes": []}}},
+      {
+       "cursor": "c103",
+       "node": {
+        "number": 103,
+        "createdAt": "2026-04-03T10:00:00Z",
+        "author": {"login": "ana"},
+        "reviews": {"nodes": [{"submittedAt": "2026-04-04T10:00:00Z", "state": "APPROVED", "author": {"login": "bo"}}]}
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "data": {
+   "repository": {
+    "pullRequests": {
+     "pageInfo": {"hasNextPage": false, "endCursor": "c106"},
+     "edges": [
+      {"cursor": "c104", "node": {"number": 104, "createdAt": "2026-04-06T12:00:00Z", "author": {"login": "cy"}, "reviews": null}},
+      {
+       "cursor": "c105",
+       "node": {
+        "number": 105,
+        "createdAt": "2026-04-07T09:00:00Z",
+        "author": {"login": "bo"},
+        "reviews": {
+         "nodes": [
+          {"submittedAt": "2026-04-07T11:00:00Z", "state": "COMMENTED", "author": {"login": "ana"}},
+          {"submittedAt": "2026-04-07T10:00:00Z", "state": "CHANGES_REQUESTED", "author": {"login": "cy"}},
+          {"submittedAt": "2026-04-08T09:00:00Z", "state": "APPROVED", "author": {"login": "cy"}}
+         ]
+        }
+       }
+      },
+      {
+       "cursor": "c106",
+       "node": {
+        "number": 106,
+        "createdAt": "2026-04-08T13:00:00Z",
+        "author": {"login": "ana"},
+        "reviews": {"nodes": [{"submittedAt": "2026-04-08T16:00:00Z", "state": "APPROVED", "author": {"login": "bo"}}]}
+       }
+      }
+     ]
+    }
+   }
+  },
+  "errors": [{"message": "Something went wrong while loading reviews.", "path": ["repository", "pullRequests", "edges", 0, "node", "reviews"]}]
+ }
+]

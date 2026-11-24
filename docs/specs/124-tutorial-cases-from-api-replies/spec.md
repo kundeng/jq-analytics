@@ -81,6 +81,20 @@ The page shows the table after each stage, and after stage 7 the plain-jq attemp
 
 The other four cases have the same table below, each written before its page.
 
+### Case 2, stage by stage
+
+| Stage | Input | Function | Output |
+|---|---|---|---|
+| 1. Look | two page replies (`graphql_connection.json`) | `type_outline` | `errors?` on some replies; `reviews` is null or an object with `nodes` |
+| 2. Unwrap the pull requests | the replies | `rows_from_connection(.data.repository.pullRequests)`, then with `true` | an error quoting the second reply's first message; with `true`, 6 rows with cursors, the reviews still nested, null for pull request 104 |
+| 3. Unwrap the reviews | 6 rows | plain `map`, `rows_from_connection(.reviews)` per row behind a hand-written null test | `author`, `created_at`, `reviews_known`, `reviews` as a list |
+| 4. One row per review | 6 rows | `unnest_outer(.reviews; "review")` | 9 rows; pull requests 102 and 104 kept once with a null review |
+| 5. Type | 9 rows | `cast_columns` | both times as epoch seconds |
+| 6. One row per pull request | 9 rows | `group_agg` with `min_nonnull`, `time_between(...; "h")` | 6 rows: hours to first review 6, null, 24, null, 1, 3 |
+| 7. Answer | 6 rows | `group_agg` with `median`, `count_nonnull` | per author: ana 3 pull requests, median 6; bo 2, median 1, 1 waiting; cy 1, reviews unknown |
+
+The plain-jq attempt walks both connections in one expression (`.reviews.nodes[]?` inside the object): ana 4 pull requests and 14.5 hours, bo 3 and 9, cy absent.
+
 ### How a case page is run
 
 `tools/check_primer.py` reads three directives, written as jq comments at the top of a block: `# input: <file>` (the program reads that fixture instead of running with `-n`), `# name: <name>`, and `# after: <name>` (the program is the named block's program, a pipe, then this block). A line `<!-- output: <name> -->` above a json block shows a named block's output at another place, which is how the answer stands before the program. `--write` fills every json block from a run after checking that the engines agree. `docs/reader-docs/teaching/cases/cases.json` is the one list of case, page, functions and test case: the check holds each page to it (the functions the page calls, the program of its test case, its links), and `tools/readout.py` writes the "Used in" lines from it.
@@ -102,7 +116,7 @@ The page check on each engine with no difference; the five answers in the test r
   - [x] 1.1 The page form (R1) and the tools taking case pages (R8); the index page.
 - [ ] 2. Cases
   - [x] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
-  - [ ] 2.2 Case 2, GraphQL connection (R3).
+  - [x] 2.2 Case 2, GraphQL connection (R3).
   - [ ] 2.3 Case 3, list then detail and a second system (R4).
   - [ ] 2.4 Case 4, side-loaded records (R5).
   - [ ] 2.5 Case 5, aggregation buckets (R6).
@@ -116,3 +130,6 @@ The page check on each engine with no difference; the five answers in the test r
 - 2026-11-23: drafted at the owner's word ("yes, draft 124 before the alpha"; the cases are part of the tutorial). Placed before the alpha (125), which now depends on it.
 - 2026-11-23: ACTIVE. Case 1's stage table revised to what the page runs: the close-before-open rule needs two fields, so it is `check_rows`, not a third `check_where`; the first fetch is refused by `rows_from_pages` and a second fetch in a stable order is the input of the later stages.
 - 2026-11-23: tasks 1.1 and 2.1. `tools/check_primer.py` takes `# input`, `# name`, `# after` and output slots, writes outputs with `--write`, and holds a listed page to `cases.json`; the four pages it already checked give the same counts as before (primer 14, shapes 7, core-jq 23, cookbook 1; 0 differences). Case 1: `01-paged-rest.md`, 16 blocks, 0 differences on jq 1.7.1, gojq 0.12.20 and jaq 3.1.2; test case `case_paged_rest` equals `tests/sql/case_paged_rest.sql` in DuckDB on jq 1.7.1, jq 1.8.2, gojq, jaq and the Python package.
+- 2026-11-23: task 2.2. Case 2: `02-graphql-connection.md`, 12 blocks, 0 differences on three engines; test case `case_graphql_connection` equals `tests/sql/case_graphql_connection.sql` on five engines.
+- Gaps found:
+  - Case 2, stage 3 (unwrap the inner connection of each row): a pull request whose `reviews` came back null, with the reason in the reply's `errors`, cannot be passed to `rows_from_connection(.reviews)` or `rows_from_connection(.reviews; true)` on the row; both stop with `rows_from_connection: reply 1 has no connection at that path`, because `true` only forgives a missing connection when the same input holds an `errors` array. The page uses hand-written jq: `reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)`, with `reviews_known: (.reviews != null)` beside it.

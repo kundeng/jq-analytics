@@ -17,6 +17,7 @@ The replies are made up, in the shape each API documents. No call is made: fetch
 | Case | The reply | The question | Functions |
 |---|---|---|---|
 | [1. A paged REST reply](01-paged-rest.md) | three pages of incidents under `result` (the ServiceNow kind), a row on two pages, `N/A` and `""` for a missing time, a field that is a number in some rows and text in others | the median days to close per assignment group, and which rows were left out and why | `type_outline`, `rows_from_pages`, `check_where`, `check_rows`, `one_of`, `quality_report`, `replace_where`, `cast_columns`, `time_between`, `group_agg`, `count_nonnull`, `median` |
+| [2. A GraphQL connection](02-graphql-connection.md) | two pages of pull requests as `edges[].node` (the GitHub kind), each with a `reviews` connection inside it, and an `errors` array beside partial data in the second reply | the median hours from opening a pull request to its first review, per author, and which pull requests have no such number | `type_outline`, `rows_from_connection`, `unnest_outer`, `cast_columns`, `group_agg`, `min_nonnull`, `time_between`, `count_nonnull`, `median` |
 
 ## How every case page is built
 
