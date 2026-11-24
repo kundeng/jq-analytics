@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@9a86cc5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/time-zones-and-calendar.md@e4e453c
 generated_by: tools/readout.py
 ---
@@ -131,7 +131,7 @@ try tz("Mars/Olympus") catch .
 
 ### tz: the definition
 
-`tz/1`, lines 159 to 163:
+`tz/1`, lines 248 to 252:
 
 ```jq
 # the transition rules of one IANA zone, from the generated tzdata block above (from the tzdata package; covers
@@ -237,7 +237,7 @@ tz("America/Detroit") | .t | bsearch(1772953200)
 
 ### tz_offset: the definition
 
-`tz_offset/1`, lines 165 to 170:
+`tz_offset/1`, lines 254 to 259:
 
 ```jq
 # UTC offset in seconds at the input epoch; $tz is a zone name or the object tz($name) returned
@@ -324,7 +324,7 @@ Step 4: the object is built from that array. The month gets 1 added (7 becomes 8
 
 ### local_time: the definition
 
-`local_time/1`, lines 172 to 179:
+`local_time/1`, lines 261 to 268:
 
 ```jq
 # the local wall clock of the input epoch in zone $tz (a name or tz($name)), as an object:
@@ -369,7 +369,7 @@ The local clock jumps from 01:00 to 03:00 between the second and third instants,
 
 ### format_local: the definition
 
-`format_local/2`, lines 181 to 189:
+`format_local/2`, lines 270 to 278:
 
 ```jq
 # format_local: the input epoch as text in zone $tz with strftime directives ("%Y-%m-%d %H:%M"),
@@ -421,7 +421,7 @@ Both arguments are filters, run on the current input, which here is one row. `;`
 
 ### hours_between: the definition
 
-`hours_between/2`, lines 191 to 193:
+`hours_between/2`, lines 280 to 282:
 
 ```jq
 # hours from epoch a to epoch b, exact (no rounding); null when either is null
@@ -484,7 +484,7 @@ An unknown unit, an unknown zone, an input that is not a number are errors namin
 
 ### _days_from_civil and the others: the definition
 
-`_days_from_civil/3`, lines 195 to 203:
+`_days_from_civil/3`, lines 284 to 292:
 
 ```jq
 # days since 1970-01-01 of a civil date (proleptic Gregorian; Hinnant's days_from_civil), so that a
@@ -500,7 +500,7 @@ def _days_from_civil($y; $m; $d):
 
 Built into jq: `floor`.
 
-`time_bucket/2`, lines 205 to 229:
+`time_bucket/2`, lines 294 to 318:
 
 ```jq
 # time_bucket: the epoch second at which the input's hour, day, week (Monday), month, quarter or
@@ -578,14 +578,14 @@ A bare number is not read: its unit would be a guess. Years and months have no f
 
 ### _unit_seconds and the others: the definition
 
-`_unit_seconds/0`, lines 231 to 232:
+`_unit_seconds/0`, lines 320 to 321:
 
 ```jq
 # the seconds one unit of a duration is worth (a week is 7 days, a day 86,400 seconds: no calendar)
 def _unit_seconds: {w: 604800, d: 86400, h: 3600, m: 60, s: 1, ms: 0.001};
 ```
 
-`parse_duration/0`, lines 234 to 256:
+`parse_duration/0`, lines 323 to 345:
 
 ```jq
 # parse_duration: text to seconds. A count with a unit (w d h m s ms), together or apart, repeated
@@ -615,7 +615,7 @@ def parse_duration:
 
 Built into jq: `add`, `capture`, `error`, `gsub`, `length`, `map`, `match`, `select`, `sub`, `test`, `tojson`, `tonumber`, `type`. From this library: `_unit_seconds`, `_what`.
 
-`format_duration/1`, lines 258 to 270:
+`format_duration/1`, lines 347 to 359:
 
 ```jq
 # format_duration: seconds as text, the $units largest non-zero units of d h m s ms, cut (not
@@ -635,7 +635,7 @@ def format_duration($units):
 
 Built into jq: `error`, `fabs`, `floor`, `join`, `length`, `map`, `round`, `select`, `type`. From this library: `_what`.
 
-`format_duration/0`, line 271:
+`format_duration/0`, line 360:
 
 ```jq
 def format_duration: format_duration(2);
@@ -700,7 +700,7 @@ The unit is one of `"w"`, `"d"`, `"h"`, `"m"`, `"s"`, the letters `parse_duratio
 
 ### time_between: the definition
 
-`time_between/3`, lines 273 to 284:
+`time_between/3`, lines 362 to 373:
 
 ```jq
 # time_between: the elapsed time from epoch a to epoch b as a fraction of $unit, one of "w", "d",
@@ -788,7 +788,7 @@ Text is not read: `parse_duration` turns `"1h30m"` into seconds first. The units
 
 ### split_duration: the definition
 
-`split_duration/1`, lines 286 to 309:
+`split_duration/1`, lines 375 to 398:
 
 ```jq
 # split_duration: seconds as numbers, one field per unit of $units (any of "w", "d", "h", "m",
@@ -819,7 +819,7 @@ def split_duration($units):
 
 Built into jq: `error`, `fabs`, `floor`, `index`, `length`, `map`, `not`, `select`, `tojson`, `type`. From this library: `_unit_seconds`, `_what`.
 
-`split_duration/0`, line 310:
+`split_duration/0`, line 399:
 
 ```jq
 def split_duration: split_duration(["w", "d", "h", "m", "s"]);

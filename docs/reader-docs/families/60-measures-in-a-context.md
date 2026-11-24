@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/measures-in-a-context.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -186,7 +186,7 @@ Three values, one per call. The first keeps the one E row with rev 15 or more. T
 
 ### _where: the definition
 
-`_where/1`, lines 796 to 802:
+`_where/1`, lines 924 to 930:
 
 ```jq
 # rows matching $at by scan. {field: value} is equality; {field: {from, to}} is a closed range that
@@ -286,7 +286,7 @@ Three values, and each takes a different path:
 
 ### _ctx_rows: the definition
 
-`_ctx_rows/0`, lines 804 to 818:
+`_ctx_rows/0`, lines 932 to 946:
 
 ```jq
 # the rows of the context given as input. A context whose fields are one of the report's levels is
@@ -416,7 +416,7 @@ Step 4: `cell` runs with each context as its input, and the output row is `.at`,
 
 ### rollup_levels: the definition
 
-`rollup_levels/2`, lines 820 to 840:
+`rollup_levels/2`, lines 948 to 968:
 
 ```jq
 # rollup_levels: one output row per group at each listed level. $levels is a list of field lists,
@@ -498,7 +498,7 @@ The one step before `rollup_levels` is the list of levels:
 
 ### rollup: the definition
 
-`rollup/2`, lines 842 to 844:
+`rollup/2`, lines 970 to 972:
 
 ```jq
 # rollup: the hierarchy of $dims: every field, then one fewer from the right, down to the grand
@@ -598,14 +598,14 @@ A change can leave no context: `shift` past the first value marks the context `v
 
 ### measure and the others: the definition
 
-`measure/1`, lines 846 to 847:
+`measure/1`, lines 974 to 975:
 
 ```jq
 # inside a cell: measure f on the cell's own rows
 def measure(f): .rows | f;
 ```
 
-`measure_with/2`, lines 849 to 852:
+`measure_with/2`, lines 977 to 980:
 
 ```jq
 # inside a cell: measure f on the rows of a changed context (DAX's CALCULATE). change is one or
@@ -616,7 +616,7 @@ def measure_with(f; change): (change) as $c | if $c.void then null else ($c | _c
 
 From this library: `_ctx_rows`.
 
-`share_of/2`, lines 854 to 856:
+`share_of/2`, lines 982 to 984:
 
 ```jq
 # inside a cell: measure f here divided by f in the changed context; null when that is null or 0
@@ -658,7 +658,7 @@ Four contexts. `without_filter("month")` leaves the region. `only_filters(["mont
 
 ### without_filter and the others: the definition
 
-`without_filter/1`, lines 858 to 861:
+`without_filter/1`, lines 986 to 989:
 
 ```jq
 # context changes. Each takes a context and returns one.
@@ -669,7 +669,7 @@ def without_filter($dim): .at |= del(.[$dim]);
 
 Built into jq: `del`.
 
-`only_filters/1`, line 862:
+`only_filters/1`, line 990:
 
 ```jq
 def only_filters($dims): .at |= with_entries(select(.key as $k | $dims | any(. == $k)));   # ALLEXCEPT
@@ -677,7 +677,7 @@ def only_filters($dims): .at |= with_entries(select(.key as $k | $dims | any(. =
 
 Built into jq: `any`, `select`, `with_entries`.
 
-`with_filter/1`, line 863:
+`with_filter/1`, line 991:
 
 ```jq
 def with_filter($at): .at += $at;                     # add or replace filters; a value or {from, to}
@@ -742,7 +742,7 @@ A field with a filter but no member list is refused. Here the report's only leve
 
 ### shift: the definition
 
-`shift/2`, lines 870 to 882:
+`shift/2`, lines 998 to 1010:
 
 ```jq
 # move to the $k-th neighbouring value of $dim (-1 is the previous one). Neighbours are the field's
@@ -819,7 +819,7 @@ For E in March, the previous month that has rows is January (30). The previous c
 
 ### on_calendar: the definition
 
-`on_calendar/2`, lines 884 to 890:
+`on_calendar/2`, lines 1012 to 1018:
 
 ```jq
 # on_calendar: make shift and to_date on $dim step through $values, in the order given, instead of
@@ -883,7 +883,7 @@ Hand check: E's running total is 30 after January and 30 + 10 = 40 after March. 
 
 ### to_date: the definition
 
-`to_date/1`, lines 892 to 897:
+`to_date/1`, lines 1020 to 1025:
 
 ```jq
 # everything up to and including this value of $dim, other filters kept (a running total, DATESYTD

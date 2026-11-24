@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/reshape.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -151,7 +151,7 @@ The outer `[...]` collects the rows of all input rows into one array.
 
 ### unpivot: the definition
 
-`unpivot/3`, lines 550 to 556:
+`unpivot/3`, lines 678 to 684:
 
 ```jq
 # unpivot: every field not in $keep becomes its own row {keep fields..., $name: field, $value: value}.
@@ -255,7 +255,7 @@ For `db01`, `$cells` has `ram` and `disk`. `$cells["cpu"]` is null, so the `cpu`
 
 ### pivot: the definition
 
-`pivot/5`, lines 558 to 563:
+`pivot/5`, lines 686 to 691:
 
 ```jq
 # pivot: one output row per rowkey (an object) and one column per name in $cols (Power Query's
@@ -393,7 +393,7 @@ try ([{host: "db01"}] | rename_fields({host: 1})) catch .
 
 ### rename_fields: the definition
 
-`rename_fields/1`, lines 565 to 576:
+`rename_fields/1`, lines 693 to 704:
 
 ```jq
 # rename_fields: $names is an object {old name: new name}. Every row's field with an old name gets
@@ -479,7 +479,7 @@ Two fields cannot end up with the same name, because two different names stay di
 
 ### prefix_fields: the definition
 
-`prefix_fields/1`, lines 578 to 583:
+`prefix_fields/1`, lines 706 to 711:
 
 ```jq
 # prefix_fields: every field name of every row with $prefix in front ("cmdb_" turns site into

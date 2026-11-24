@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/windows.md@30ec5d5
 generated_by: tools/readout.py
 ---
@@ -266,7 +266,7 @@ Two rows with the same `ord` keep their input order, because the sort is stable.
 
 ### window: the definition
 
-`window/4`, lines 461 to 471:
+`window/4`, lines 589 to 599:
 
 ```jq
 # Window over partitions: split rows by part (first appearance), sort each partition by ord
@@ -317,7 +317,7 @@ Inside `window` the partition is already sorted, so this numbers the rows of eac
 
 ### row_number: the definition
 
-`row_number/0`, lines 473 to 474:
+`row_number/0`, lines 601 to 602:
 
 ```jq
 # window value functions: input is one sorted partition (array of rows)
@@ -415,7 +415,7 @@ Step 4, `sort_by(.i) | map(.r)`: the ranks back in row order, which is the resul
 
 ### rank_by: the definition
 
-`rank_by/1`, lines 475 to 480:
+`rank_by/1`, lines 603 to 608:
 
 ```jq
 # rank with gaps (SQL RANK) by f over the partition's order: tied f values share a rank
@@ -552,7 +552,7 @@ The 4s get 2: one row, the 7, comes after them. So `7 - 2 + 1 = 6` rows are at o
 
 ### dense_rank_by and the others: the definition
 
-`dense_rank_by/1`, lines 481 to 485:
+`dense_rank_by/1`, lines 609 to 613:
 
 ```jq
 # dense_rank_by: the rank among the distinct values of f, ties sharing a rank and no gaps (1, 1, 2).
@@ -562,7 +562,7 @@ def dense_rank_by(f):
   [foreach .[] as $r (null; ($r | f) as $v | if . == null then {v: $v, r: 1} elif .v == $v then . else {v: $v, r: (.r + 1)} end; .r)];
 ```
 
-`percent_rank_by/1`, lines 486 to 487:
+`percent_rank_by/1`, lines 614 to 615:
 
 ```jq
 # percent_rank_by: (rank - 1) / (rows - 1), rank as rank_by gives it; 0 for a partition of one row
@@ -571,7 +571,7 @@ def percent_rank_by(f): length as $n | rank_by(f) | map(if $n > 1 then (. - 1) /
 
 Built into jq: `length`, `map`. From this library: `rank_by`.
 
-`cume_dist_by/1`, lines 488 to 491:
+`cume_dist_by/1`, lines 616 to 619:
 
 ```jq
 # cume_dist_by: the share of the partition's rows at or before this row in the partition's order, rows
@@ -654,7 +654,7 @@ For seven rows and `$n` = 3: `$size` is `floor(7 / 3)` = 2 and `$extra` is `7 % 
 
 ### ntile: the definition
 
-`ntile/1`, lines 492 to 498:
+`ntile/1`, lines 620 to 626:
 
 ```jq
 # ntile: the rows in order split into $n buckets numbered from 1; when the rows do not divide evenly
@@ -742,7 +742,7 @@ The values are compared with jq's `<`, so strings and dates written as text work
 
 ### running_min and the others: the definition
 
-`running_min/1`, lines 499 to 501:
+`running_min/1`, lines 627 to 629:
 
 ```jq
 # running minimum, maximum and count of f from the partition's start to the row, nulls skipped; the
@@ -750,13 +750,13 @@ The values are compared with jq's `<`, so strings and dates written as text work
 def running_min(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null then . elif . == null or $v < . then $v else . end; .)];
 ```
 
-`running_max/1`, line 502:
+`running_max/1`, line 630:
 
 ```jq
 def running_max(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null then . elif . == null or $v > . then $v else . end; .)];
 ```
 
-`running_count/1`, line 503:
+`running_count/1`, line 631:
 
 ```jq
 def running_count(f): [foreach .[] as $r (0; if ($r | f) == null then . else . + 1 end; .)];
@@ -820,7 +820,7 @@ The first row is the first row: if its `f` is null, null is the answer, as `FIRS
 
 ### first_of and the others: the definition
 
-`first_of/1`, lines 504 to 505:
+`first_of/1`, lines 632 to 633:
 
 ```jq
 # first_of and last_of: f of the partition's first (last) row on every row, over the whole partition
@@ -829,7 +829,7 @@ def first_of(f): if length == 0 then [] else (.[0] | f) as $v | map($v) end;
 
 Built into jq: `length`, `map`.
 
-`last_of/1`, line 506:
+`last_of/1`, line 634:
 
 ```jq
 def last_of(f): if length == 0 then [] else (.[-1] | f) as $v | map($v) end;
@@ -869,7 +869,7 @@ The first argument, `.x`, is a filter run on the row that is `$k` places away. T
 
 ### lag and the others: the definition
 
-`lag/2`, line 507:
+`lag/2`, line 635:
 
 ```jq
 def lag(f; $k): . as $a | [range(length) as $i | if $i - $k >= 0 then ($a[$i - $k] | f) else null end];
@@ -877,7 +877,7 @@ def lag(f; $k): . as $a | [range(length) as $i | if $i - $k >= 0 then ($a[$i - $
 
 Built into jq: `length`, `range`.
 
-`lead/2`, line 508:
+`lead/2`, line 636:
 
 ```jq
 def lead(f; $k): . as $a | length as $n | [range($n) as $i | if $i + $k < $n then ($a[$i + $k] | f) else null end];
@@ -927,7 +927,7 @@ There is one stage. `foreach .[] as $r (null; update; .)` starts with a state of
 
 ### running_sum: the definition
 
-`running_sum/1`, lines 509 to 510:
+`running_sum/1`, lines 637 to 638:
 
 ```jq
 # running sum of f, ROWS frame from the partition start: nulls skipped; null until the first non-null
@@ -995,7 +995,7 @@ Step 3, `mean` of each list. It is the library's own `mean` from the math page, 
 
 ### moving_mean: the definition
 
-`moving_mean/2`, lines 511 to 512:
+`moving_mean/2`, lines 639 to 640:
 
 ```jq
 # moving mean of f over the current row and the $n - 1 rows before it (fewer at the start); nulls skipped
@@ -1079,7 +1079,7 @@ The left and right ends of the windows only move forward, so the windows are fou
 
 ### rolling and the others: the definition
 
-`rolling/4`, lines 514 to 533:
+`rolling/4`, lines 642 to 661:
 
 ```jq
 # rolling: window function over time. For each row of a sorted partition, f of the rows whose
@@ -1106,7 +1106,7 @@ def rolling(time; $span; f; agg):
 
 Built into jq: `error`, `length`, `range`, `until`.
 
-`fill_down/1`, lines 535 to 538:
+`fill_down/1`, lines 663 to 666:
 
 ```jq
 # fill_down: each row gets f of the nearest row at or before it where f is not null; null where
@@ -1115,7 +1115,7 @@ Built into jq: `error`, `length`, `range`, `until`.
 def fill_down(f): [foreach .[] as $r (null; ($r | f) as $x | if $x == null then . else $x end; .)];
 ```
 
-`fill_down/3`, lines 539 to 544:
+`fill_down/3`, lines 667 to 672:
 
 ```jq
 def fill_down(f; $max_age; time):
@@ -1126,7 +1126,7 @@ def fill_down(f; $max_age; time):
        else .out = null end; .out)];
 ```
 
-`fill_up/1`, lines 545 to 546:
+`fill_up/1`, lines 673 to 674:
 
 ```jq
 # fill_up: the same from the later rows

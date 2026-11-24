@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/hierarchies.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -201,7 +201,7 @@ Three kinds of input stop with an error: a cycle, a parent id that is not a node
 
 ### tree_paths: the definition
 
-`tree_paths/2`, lines 646 to 667:
+`tree_paths/2`, lines 774 to 795:
 
 ```jq
 # tree_paths: adds to every node `ancestry` (the ids from its root down to itself) and `depth`
@@ -306,7 +306,7 @@ Step 3, the last line: each row gets its own entry of `$sum` as `subtree`.
 
 ### tree_rollup: the definition
 
-`tree_rollup/3`, lines 669 to 675:
+`tree_rollup/3`, lines 797 to 803:
 
 ```jq
 # tree_rollup: tree_paths, plus `subtree`: the node's own value plus the values of all its

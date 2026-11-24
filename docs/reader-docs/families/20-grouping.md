@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/grouping.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -194,7 +194,7 @@ For `_groups` the first two forms give the same result. They differ only in `gro
 
 ### _groups: the definition
 
-`_groups/1`, lines 275 to 280:
+`_groups/1`, lines 403 to 408:
 
 ```jq
 # rows grouped by f: an array of groups in order of first appearance, each group in input order.
@@ -353,7 +353,7 @@ Not much, and that is deliberate. The same count with the builtin and with the l
 
 ### group_agg: the definition
 
-`group_agg/2`, lines 282 to 287:
+`group_agg/2`, lines 410 to 415:
 
 ```jq
 # group rows by keyf and aggregate each group with aggf (applied to the group's array of rows).

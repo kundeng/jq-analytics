@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/several-tables-at-once.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -175,7 +175,7 @@ Groups are formed by the tag's value and tables are named by its text. The numbe
 
 ### split_by: the definition
 
-`split_by/1`, lines 295 to 305:
+`split_by/1`, lines 423 to 433:
 
 ```jq
 # split a stream of rows into an object of tables by a tag: rows with the same tagf value form one table,
@@ -222,7 +222,7 @@ Three tables, of which two are wanted. The list also names a table that does not
 
 ### keep_tables: the definition
 
-`keep_tables/1`, lines 307 to 308:
+`keep_tables/1`, lines 435 to 436:
 
 ```jq
 # keep only the named tables (drop the rest before a heavy step or before output)
@@ -283,7 +283,7 @@ null
 
 ### shape: the definition
 
-`shape/0`, lines 310 to 311:
+`shape/0`, lines 438 to 439:
 
 ```jq
 # for checking a pipeline midway: each table's row count and field names (sorted)

@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@30ec5d5
+  - src/jq_analytics/analytics.jq@a6454d2
   - docs/reader-docs/families/notes/shapes-in-and-out.md@75d3207
 generated_by: tools/readout.py
 ---
@@ -147,7 +147,7 @@ Step 2, `[.s[]] | sort_by(.[0]) | map(.[1])`: the four pairs sorted by position,
 
 ### _distinct_in_order: the definition
 
-`_distinct_in_order/0`, lines 904 to 908:
+`_distinct_in_order/0`, lines 1032 to 1036:
 
 ```jq
 # the distinct values of an array in order of first appearance (jq's unique sorts them)
@@ -234,7 +234,7 @@ Step 2 in `unnest_outer`: an empty array is first replaced by `[null]`, so its r
 
 ### _unnest_arr and the others: the definition
 
-`_unnest_arr/2`, lines 910 to 914:
+`_unnest_arr/2`, lines 1038 to 1042:
 
 ```jq
 # the array at f for one row: [] for null, an error naming the row for anything else
@@ -246,7 +246,7 @@ def _unnest_arr(f; $i):
 
 Built into jq: `error`, `type`.
 
-`unnest/2`, lines 916 to 921:
+`unnest/2`, lines 1044 to 1049:
 
 ```jq
 # unnest: one row per element of the array at f, the element in field $as. A row whose array is
@@ -259,7 +259,7 @@ def unnest(f; $as): _table("unnest"; "the input") |
 
 Built into jq: `to_entries`. From this library: `_table`, `_unnest_arr`.
 
-`unnest_outer/2`, lines 922 to 924:
+`unnest_outer/2`, lines 1050 to 1052:
 
 ```jq
 def unnest_outer(f; $as): _table("unnest_outer"; "the input") |
@@ -329,7 +329,7 @@ Step 2, `from_entries`: the pairs become one object, the row of the result at th
 
 ### _flat and the others: the definition
 
-`_flat/2`, lines 926 to 930:
+`_flat/2`, lines 1054 to 1058:
 
 ```jq
 # one value flattened to {key: path, value} pairs; a non-empty object recurses, anything else is a leaf
@@ -341,7 +341,7 @@ def _flat($p; $sep):
 
 Built into jq: `length`, `to_entries`, `type`.
 
-`flatten_fields/1`, lines 932 to 942:
+`flatten_fields/1`, lines 1060 to 1070:
 
 ```jq
 # flatten_fields: nested objects become columns named by their path joined with $sep
@@ -417,7 +417,7 @@ Four rows, one per node, in depth-first order: a node, then everything under it,
 
 ### _nodes and the others: the definition
 
-`_nodes/3`, lines 944 to 946:
+`_nodes/3`, lines 1072 to 1074:
 
 ```jq
 # one nested node and its descendants as rows, depth first, each with its parent's id
@@ -427,7 +427,7 @@ def _nodes(id; children; $p): . as $n
 
 Built into jq: `del`.
 
-`nodes_from_nested/2`, lines 948 to 951:
+`nodes_from_nested/2`, lines 1076 to 1079:
 
 ```jq
 # nodes_from_nested: a nested tree (each node holding its children in an array at `children`)
@@ -498,7 +498,7 @@ Step 2: each pair becomes a row. For `db01`, `{host: "db01"} + {ram: 64}`. That 
 
 ### rows_from_map: the definition
 
-`rows_from_map/1`, lines 953 to 962:
+`rows_from_map/1`, lines 1081 to 1090:
 
 ```jq
 # rows_from_map: an object keyed by id becomes rows, the key in field $as, sorted by key. A value
@@ -622,7 +622,7 @@ For `["a"]` at time 60 there is no entry in `$ix`, so the row is `{"g":"a"} + {"
 
 ### fill_grid: the definition
 
-`fill_grid/4`, lines 964 to 981:
+`fill_grid/4`, lines 1092 to 1109:
 
 ```jq
 # fill_grid: every combination of the $keys fields' values (in first appearance) at every time from
@@ -687,7 +687,7 @@ The key is turned into a string, because an object key has to be one. So a repea
 
 ### to_map: the definition
 
-`to_map/1`, lines 983 to 987:
+`to_map/1`, lines 1111 to 1115:
 
 ```jq
 # to_map: rows become an object keyed by `key` (as a string). A duplicate key is an error; jq's
@@ -766,7 +766,7 @@ Step 3: each root is expanded by `_nest`, which adds field `reports` holding the
 
 ### _nest and the others: the definition
 
-`_nest/3`, lines 989 to 990:
+`_nest/3`, lines 1117 to 1118:
 
 ```jq
 # one node with its children, and theirs, nested under field $as
@@ -775,7 +775,7 @@ def _nest($by; id; $as): . as $n | $n + {($as): [($by[$n | id | tojson] // [])[]
 
 Built into jq: `tojson`.
 
-`nested_from_nodes/3`, lines 992 to 998:
+`nested_from_nodes/3`, lines 1120 to 1126:
 
 ```jq
 # nested_from_nodes: node rows (id, parent) become a nested tree, each node's children in an array
@@ -819,7 +819,7 @@ Edge rows become the `{nodes, links}` object that graph tools such as networkx, 
 
 ### node_link: the definition
 
-`node_link/2`, lines 1000 to 1004:
+`node_link/2`, lines 1128 to 1132:
 
 ```jq
 # node_link: edge rows become the node-link form graph tools read (networkx, d3, Cytoscape):
@@ -903,7 +903,7 @@ The order in which fields first appear would be the natural choice, but gojq doe
 
 ### _cell and the others: the definition
 
-`_cell/0`, lines 1006 to 1007:
+`_cell/0`, lines 1134 to 1135:
 
 ```jq
 # a cell's value for text output: an array or object becomes its JSON text, anything else stays
@@ -912,7 +912,7 @@ def _cell: if type == "object" or type == "array" then tojson else . end;
 
 Built into jq: `tojson`, `type`.
 
-`_cols/1`, lines 1009 to 1011:
+`_cols/1`, lines 1137 to 1139:
 
 ```jq
 # the columns for text output: $cols as given, or with null every field name of the table, sorted
@@ -922,7 +922,7 @@ def _cols($cols): if $cols == null then [.[] | keys[]] | unique else $cols end;
 
 Built into jq: `keys`, `unique`.
 
-`to_csv/1`, lines 1013 to 1016:
+`to_csv/1`, lines 1141 to 1144:
 
 ```jq
 # to_csv: a header line, then one CSV line per row, columns in the order of $cols (null: every
@@ -933,7 +933,7 @@ def to_csv($cols): _table("to_csv"; "the input") | _cols($cols) as $c | ($c | @c
 
 From this library: `_cell`, `_cols`, `_table`.
 
-`to_tsv/1`, lines 1018 to 1019:
+`to_tsv/1`, lines 1146 to 1147:
 
 ```jq
 # to_tsv: as to_csv, with tabs; a tab, line break or backslash in a value is escaped as jq's @tsv does
@@ -942,7 +942,7 @@ def to_tsv($cols): _table("to_tsv"; "the input") | _cols($cols) as $c | ($c | @t
 
 From this library: `_cell`, `_cols`, `_table`.
 
-`to_table/1`, lines 1021 to 1026:
+`to_table/1`, lines 1149 to 1154:
 
 ```jq
 # to_table: the rows as plain-text columns for a terminal, a header line first, each column as wide
@@ -1031,7 +1031,7 @@ One step of `reduce` per character: about 5 seconds a megabyte in jq 1.7.1 and 2
 
 ### rows_from_arrays and the others: the definition
 
-`rows_from_arrays/0`, lines 1028 to 1035:
+`rows_from_arrays/0`, lines 1156 to 1163:
 
 ```jq
 # rows_from_arrays: [header, row, row, ...] as rows; a short row's missing cells are null, a row
@@ -1046,7 +1046,7 @@ def rows_from_arrays: _table("rows_from_arrays"; "the input") | .[0] as $h
 
 Built into jq: `error`, `from_entries`, `group_by`, `length`, `map`, `range`, `select`, `to_entries`, `tojson`, `unique`. From this library: `_table`.
 
-`from_csv/0`, lines 1037 to 1053:
+`from_csv/0`, lines 1165 to 1181:
 
 ```jq
 # from_csv: the text of a CSV file (jq -Rs) as rows, by RFC 4180: the first record names the
@@ -1130,7 +1130,7 @@ A key made only of digits, such as an object keyed by year, comes back as an arr
 
 ### flatten_paths and the others: the definition
 
-`flatten_paths/1`, lines 1055 to 1064:
+`flatten_paths/1`, lines 1183 to 1192:
 
 ```jq
 # flatten_paths: like flatten_fields, arrays included: every leaf becomes a column named by its
@@ -1147,7 +1147,7 @@ def flatten_paths($sep): _table("flatten_paths"; "the input")
 
 Built into jq: `error`, `from_entries`, `getpath`, `group_by`, `join`, `length`, `map`, `paths`, `select`, `tojson`, `tostring`, `type`. From this library: `_table`.
 
-`_setp/2`, lines 1066 to 1073:
+`_setp/2`, lines 1194 to 1201:
 
 ```jq
 # set the value at path $p, making an array for a number and an object for a string where nothing
@@ -1162,7 +1162,7 @@ def _setp($p; $v):
 
 Built into jq: `length`, `range`, `type`.
 
-`unflatten_fields/1`, lines 1075 to 1078:
+`unflatten_fields/1`, lines 1203 to 1206:
 
 ```jq
 # unflatten_fields: the reverse of flatten_paths and flatten_fields: a field "a.b.0" becomes
@@ -1199,7 +1199,7 @@ A document without empty values at any depth: null, `""`, `[]` and `{}` go, as f
 
 ### drop_empty: the definition
 
-`drop_empty/0`, lines 1080 to 1087:
+`drop_empty/0`, lines 1208 to 1215:
 
 ```jq
 # drop_empty: a document without null, "", [] or {} at any depth, fields and array items alike;
@@ -1263,7 +1263,7 @@ A page with no array of rows at that path (an error reply, a changed field name)
 
 ### rows_from_pages: the definition
 
-`rows_from_pages/2`, lines 1091 to 1106:
+`rows_from_pages/2`, lines 1219 to 1234:
 
 ```jq
 # rows_from_pages: the input is an array of page replies; rows says where one page keeps its rows
@@ -1337,7 +1337,7 @@ The first form is an error quoting the first message. The second, with `true`, k
 
 ### _connection_rows and the others: the definition
 
-`_connection_rows/3`, lines 1108 to 1125:
+`_connection_rows/3`, lines 1236 to 1253:
 
 ```jq
 # the rows of one GraphQL connection reply: each edge's node with its cursor; a connection that
@@ -1362,7 +1362,7 @@ def _connection_rows($i; conn; $partial):
 
 Built into jq: `error`, `has`, `length`, `not`, `tojson`, `type`. From this library: `_what`.
 
-`rows_from_connection/2`, lines 1127 to 1133:
+`rows_from_connection/2`, lines 1255 to 1261:
 
 ```jq
 # rows_from_connection: the nodes of a GraphQL connection as rows, each with its cursor. The input
@@ -1376,7 +1376,7 @@ def rows_from_connection(conn; $partial):
 
 Built into jq: `add`, `map`, `to_entries`, `type`. From this library: `_connection_rows`.
 
-`rows_from_connection/1`, line 1134:
+`rows_from_connection/1`, line 1262:
 
 ```jq
 def rows_from_connection(conn): rows_from_connection(conn; false);
@@ -1418,7 +1418,7 @@ Type and id together are the key: person 9 and comment 9 are different records. 
 
 ### _is_ref and the others: the definition
 
-`_is_ref/0`, lines 1136 to 1137:
+`_is_ref/0`, lines 1264 to 1265:
 
 ```jq
 # a resource identifier of JSON:API: an object that holds a type and an id and nothing else
@@ -1427,7 +1427,7 @@ def _is_ref: type == "object" and (keys | sort) == ["id", "type"];
 
 Built into jq: `keys`, `sort`, `type`.
 
-`resolve_refs/2`, lines 1139 to 1154:
+`resolve_refs/2`, lines 1267 to 1282:
 
 ```jq
 # resolve_refs: every {type, id} reference in a row, at any depth, is replaced by the record of the
@@ -1499,7 +1499,7 @@ A reply that goes deeper or less deep than `$levels`, or a bucket that holds two
 
 ### rows_from_buckets: the definition
 
-`rows_from_buckets/1`, lines 1156 to 1182:
+`rows_from_buckets/1`, lines 1284 to 1310:
 
 ```jq
 # rows_from_buckets: nested aggregation buckets (Elasticsearch, OpenSearch) as one row per leaf
@@ -1585,7 +1585,7 @@ A rows value that is one object (an RPC reply) is one row. Calls are not made he
 
 ### rows_from_calls: the definition
 
-`rows_from_calls/1`, lines 1184 to 1204:
+`rows_from_calls/1`, lines 1312 to 1332:
 
 ```jq
 # rows_from_calls: the input is an array of {request, response} records, the form an audited call is
@@ -1648,7 +1648,7 @@ Read it as: `result` is a list of rows; every row has `sys_id`; `priority` is a 
 
 ### _outline and the others: the definition
 
-`_outline/1`, lines 1206 to 1219:
+`_outline/1`, lines 1334 to 1347:
 
 ```jq
 # the outline of the values seen at one position: scalars by type name (joined with | when they
@@ -1669,7 +1669,7 @@ def _outline($vals):
 
 Built into jq: `add`, `empty`, `from_entries`, `has`, `join`, `keys`, `length`, `map`, `select`, `type`, `unique`.
 
-`type_outline/0`, lines 1221 to 1225:
+`type_outline/0`, lines 1349 to 1353:
 
 ```jq
 # type_outline: the structure of any document with types in place of values: an array becomes a
@@ -1716,7 +1716,7 @@ Any other mode is an error naming the accepted ones. Where the two sides are dif
 
 ### merge_docs: the definition
 
-`merge_docs/2`, lines 1227 to 1242:
+`merge_docs/2`, lines 1355 to 1370:
 
 ```jq
 # merge_docs: $other merged into the input, objects field by field and deeper; where both sides
