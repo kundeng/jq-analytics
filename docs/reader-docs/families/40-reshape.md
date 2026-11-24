@@ -3,13 +3,15 @@ audience: readers of the library's code, and contributors
 status: published
 written_from:
   - src/jq_analytics/analytics.jq@a6454d2
-  - docs/reader-docs/families/notes/reshape.md@0099bec
+  - docs/reader-docs/families/notes/reshape.md@22d1c30
 generated_by: tools/readout.py
 ---
 
 # Reshape
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/reshape.md`. Do not edit.
+
+**Used in** the tutorial's cases: [case 4, side-loaded records to revenue per customer segment](../teaching/cases/04-side-loaded.md) (`rename_fields`); [case 5, aggregation buckets to a service-by-hour table](../teaching/cases/05-buckets.md) (`pivot`).
 
 ## Design
 

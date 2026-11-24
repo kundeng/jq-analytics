@@ -11,6 +11,8 @@ generated_by: tools/readout.py
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/grouping.md`. Do not edit.
 
+**Used in** the tutorial's cases: [case 1, a paged REST reply to a median per group](../teaching/cases/01-paged-rest.md) (`group_agg`); [case 2, a GraphQL connection, with a connection inside it, to a time to first review](../teaching/cases/02-graphql-connection.md) (`group_agg`); [case 3, a list call, a call per item, and a second system, to a count per device model](../teaching/cases/03-list-then-detail.md) (`group_agg`).
+
 ## Design
 
 ### What it is for

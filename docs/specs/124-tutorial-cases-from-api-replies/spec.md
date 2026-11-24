@@ -162,8 +162,8 @@ The page check on each engine with no difference; the five answers in the test r
   - [x] 2.5 Case 5, aggregation buckets (R6).
 - [ ] 3. Links and the outline
   - [x] 3.1 The tutorial outline in two parts, up to the current version (R7).
-  - [ ] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
-  - [ ] 3.3 CI runs the page check; CHANGELOG, matrix, skill pointer.
+  - [x] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
+  - [x] 3.3 CI runs the page check; CHANGELOG, matrix, skill pointer.
 
 ## Log
 
@@ -177,3 +177,5 @@ The page check on each engine with no difference; the five answers in the test r
 - 2026-11-23: task 2.4. Case 4: `04-side-loaded.md`, 11 blocks, 0 differences on three engines; test case `case_side_loaded` equals `tests/sql/case_side_loaded.sql` on five engines. No gap.
 - 2026-11-23: task 2.5. Case 5: `05-buckets.md`, 13 blocks, 0 differences on three engines; test case `case_buckets` equals `tests/sql/case_buckets.sql` on five engines. No step needed awkward jq. One thing a reader has to know and the function does not say: `rows_from_buckets` reads the buckets only, so a terms aggregation's `sum_other_doc_count` (documents in buckets the reply did not list) is not in its output; the page reads it by its path beside `hits.total.value` before trusting a share.
 - 2026-11-23: task 3.1. The outline is in two parts and at 0.23.0: a script over the page finds every public function of `analytics.jq` either in a chapter row (116) or in "Left to the reference" (29), none in neither; each chapter row names the cases that use it; part two lists the five cases.
+- 2026-11-23: tasks 3.2 and 3.3. `tools/readout.py` writes a "Used in" line on the eight family pages whose functions a case calls (math, types, time zones and calendar, grouping, joins, reshape, measures in a context, shapes in and out), from `cases/cases.json`, and stops on a listed name that is not a function; the README's first before/after question is case 1's short form (`open_case_plain`, `open_case_lib`, written by `tools/reference_examples.py`; the median-per-group question it replaces stays as `docs/announce/cookbook-recipe.md`); the shapes design links each source to its case. The workflow runs the page check over `cases/0*.md`. CHANGELOG entry without a version (no function changed), a feature-matrix row, a pointer in the skill.
+- 2026-11-23: verification on this machine. `tests/run_tests.py`: 388 of 388 on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0 (383 before, plus one per case). `tools/check_primer.py --library` on the five case pages: 16, 12, 12, 11 and 13 blocks, 0 differences on jq 1.7.1, gojq and jaq; primer 14, shapes 7, core-jq 23, cookbook 1, 0 differences. `tools/readout.py --all --check`, `tools/reference_examples.py` (82 examples, the same on 3 engines), `tools/skill_build.py`, `tools/check_core_jq.py` (143 public functions): all pass. Every relative link of the case pages, their index, the outline, the README and the shapes design resolves to a file and a heading (`dead_links` of the page tool). Not run: the GitHub workflow itself (nothing was pushed).

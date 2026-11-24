@@ -11,6 +11,8 @@ generated_by: tools/readout.py
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/measures-in-a-context.md`. Do not edit.
 
+**Used in** the tutorial's cases: [case 4, side-loaded records to revenue per customer segment](../teaching/cases/04-side-loaded.md) (`rollup`, `measure`, `share_of`, `without_filter`); [case 5, aggregation buckets to a service-by-hour table](../teaching/cases/05-buckets.md) (`rollup`, `measure`, `share_of`, `without_filter`).
+
 ## Design
 
 ### What it is for

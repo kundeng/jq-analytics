@@ -11,6 +11,8 @@ generated_by: tools/readout.py
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/joins.md`. Do not edit.
 
+**Used in** the tutorial's cases: [case 3, a list call, a call per item, and a second system, to a count per device model](../teaching/cases/03-list-then-detail.md) (`join_left`, `join_anti`).
+
 ## Design
 
 ### What it is for

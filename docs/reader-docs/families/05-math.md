@@ -11,6 +11,8 @@ generated_by: tools/readout.py
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/math.md`. Do not edit.
 
+**Used in** the tutorial's cases: [case 1, a paged REST reply to a median per group](../teaching/cases/01-paged-rest.md) (`count_nonnull`, `median`); [case 2, a GraphQL connection, with a connection inside it, to a time to first review](../teaching/cases/02-graphql-connection.md) (`count_nonnull`, `min_nonnull`, `median`).
+
 ## Design
 
 ### What it is for

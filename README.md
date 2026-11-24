@@ -10,6 +10,39 @@ It exists because plain jq leaves those rules to whoever writes the program. In 
 
 Each answer is a plain-jq program, then the library's, with the output. The data is made up.
 
+**The typical days to close per group, from the pages an API returned.** The reply came as two pages with the rows under `result`. Plain jq flattens the pages, drops the value that does not parse, and averages.
+
+<!-- example: open_case_plain -->
+```jq
+[{result: [{id: "a1", group: "net", days: "2"}, {id: "a2", group: "net", days: "4"}, {id: "a3", group: "net", days: "10"}]}, {result: [{id: "a3", group: "net", days: "10"}, {id: "a4", group: "desk", days: "N/A"}, {id: "a5", group: "desk", days: "3"}]}] | [.[].result[]] | map(select(.days != "N/A")) | group_by(.group) | map({group: .[0].group, typical_days: (map(.days | tonumber) | add / length)})
+```
+
+```json
+[
+  {"group": "desk", "typical_days": 3},
+  {"group": "net", "typical_days": 6.5}
+]
+```
+<!-- /example -->
+
+It prints 6.5 for `net`, whose three incidents took 2, 4 and 10 days. Row `a3` is on both pages, because a row was added between the two calls and moved the page boundary, so its 10 days count twice; and a mean follows the slow incident where a median does not. The library's unwrap stops on pages that overlap, naming the row. On the pages fetched again in a stable order (which also brings `a6`, the row the first fetch never saw), the marker for a missing value is replaced by a written step, and `median` and `count_nonnull` skip it:
+
+<!-- example: open_case_lib -->
+```jq
+[{result: [{id: "a1", group: "net", days: "2"}, {id: "a2", group: "net", days: "4"}, {id: "a3", group: "net", days: "10"}]}, {result: [{id: "a3", group: "net", days: "10"}, {id: "a4", group: "desk", days: "N/A"}, {id: "a5", group: "desk", days: "3"}]}] as $first | [{result: [{id: "a1", group: "net", days: "2"}, {id: "a2", group: "net", days: "4"}, {id: "a3", group: "net", days: "10"}]}, {result: [{id: "a4", group: "desk", days: "N/A"}, {id: "a5", group: "desk", days: "3"}, {id: "a6", group: "desk", days: "1"}]}] as $again | ($first | try rows_from_pages(.result; .id) catch .), ($again | rows_from_pages(.result; .id) | replace_where("days"; . == "N/A"; null) | cast_columns({days: "number"}) | group_agg({group}; {closed: (map(.days) | count_nonnull), median_days: (map(.days) | median)}))
+```
+
+```json
+"rows_from_pages: the key \"a3\" is on page 1 and again on page 2; the pages overlap, or a row moved between the calls"
+[
+  {"group": "net", "closed": 3, "median_days": 4},
+  {"group": "desk", "closed": 2, "median_days": 2}
+]
+```
+<!-- /example -->
+
+This is the short form of [case 1 of the tutorial](docs/reader-docs/teaching/cases/01-paged-rest.md), which goes from the reply to the answer one stage at a time with the table after each. [Four more cases](docs/reader-docs/teaching/cases/README.md) start from a GraphQL connection, a list call with a call per item, side-loaded records and aggregation buckets.
+
 **Add the site of each host to a list of requests.** Plain jq builds an index and looks each row up; a request whose host is unknown keeps its own fields only.
 
 <!-- example: open_join_plain -->
@@ -41,36 +74,6 @@ With the library, one call, and the same output:
 <!-- /example -->
 
 `join_left` also covers the cases the index does not: a host that appears twice in the right table (the row repeats, or `lookup` refuses it), a null key (never matches), several keys, a condition beside the key.
-
-**The median of each group.** Plain jq sorts and takes the middle index, which on an even count gives the upper of the two middle values: 6 for group a.
-
-<!-- example: open_median_plain -->
-```jq
-[{g: "a", h: 2}, {g: "a", h: 4}, {g: "a", h: 6}, {g: "a", h: 8}, {g: "b", h: 5}] | group_by(.g) | map({g: .[0].g, median: (map(.h) | sort | .[length / 2 | floor])})
-```
-
-```json
-[
-  {"g": "a", "median": 6},
-  {"g": "b", "median": 5}
-]
-```
-<!-- /example -->
-
-`median` interpolates, as SQL's `median` and pandas' do, and skips nulls:
-
-<!-- example: open_median_lib -->
-```jq
-[{g: "a", h: 2}, {g: "a", h: 4}, {g: "a", h: 6}, {g: "a", h: 8}, {g: "b", h: 5}] | group_agg({g}; {median: (map(.h) | median)})
-```
-
-```json
-[
-  {"g": "a", "median": 5},
-  {"g": "b", "median": 5}
-]
-```
-<!-- /example -->
 
 **Which device held an address when each event happened.** Plain jq scans all the leases for each event, and writes the half-open interval test by hand (an interval includes its start and not its end).
 
@@ -110,7 +113,7 @@ Event 120 falls between the two leases and has no holder. A join on the address 
 
 The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
 
-- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 383 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
+- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 388 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
 - Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
 - Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
 - Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
@@ -202,7 +205,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 383 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 388 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 
@@ -1726,7 +1729,7 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 | `src/jq_analytics/analytics.jq` | the library, one file; its time-zone tables are a generated block between the `tzdata` markers |
 | `tools/gen_tzdata.py` | rewrites the zone block: `uv run --no-project --with tzdata==2026.6 python -I tools/gen_tzdata.py src/jq_analytics/analytics.jq` |
 | `src/jq_analytics/__init__.py` | the directory of `analytics.jq`, for Python callers |
-| `tests/cases.json`, `tests/fixtures/*.json` | the test cases: edge-case fixtures, questions over 600 made-up service requests, and ports of three worked examples |
+| `tests/cases.json`, `tests/fixtures/*.json`, `tests/fixtures/cases/` | the test cases: edge-case fixtures, questions over 600 made-up service requests, ports of three worked examples, and the made-up API replies of the tutorial's five cases |
 | `tests/sql/*.sql` | the answer key: one DuckDB query per case that has one; `on_calendar_dax.sql` was compiled from the DAX beside it by dax-sql |
 | `tests/expected/ported_examples.json` | the answers the three ported examples must give, recorded from their original Python versions |
 | `tests/make_fuzzy.py` | writes the approximate-matching fixtures and their expected answers from its own Python implementation |
@@ -1740,7 +1743,8 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 | `skills/jq-analytics/` | a skill for AI agents that use the library: `SKILL.md` (when to use it, the rules a program must keep, which functions answer which question, a working method, worked cases, what the error messages mean), `references/functions.md` (generated: every public function with its comment), `evals/questions.json` (fifteen questions with known answers for trying the skill on an agent). `tools/skill_build.py` writes the reference and fails when the skill names a function that does not exist or shows an output the engines do not give |
 | `docs/reader-docs/teaching/primer.md` | jq's model and the shell, built from the questions people ask; its examples are checked by `tools/check_primer.py` |
 | `docs/research/questions-2026-11-19.md` | two surveys of what people ask about jq (all time, the last twelve months) and what the library does for each |
-| `docs/reader-docs/teaching/tutorial-outline.md` | the chapters of a tutorial, each with its question, data, functions and hand check |
+| `docs/reader-docs/teaching/tutorial-outline.md` | the tutorial in two parts: thirteen chapters (outlined), each with its question, data, functions and hand check, and five cases (written) |
+| `docs/reader-docs/teaching/cases/` | part two of the tutorial: five cases, each from an API reply as returned to a finished answer, stage by stage; every output written and compared by `tools/check_primer.py`, every answer a case of the test run with its DuckDB answer |
 | `docs/core-jq.md`, `tools/check_core_jq.py` | the nearest core-jq idiom beside the functions that have one, run on three engines; the check that every public function is named on the page |
 | `docs/engines.md`, `tools/engine_differences.py` | where jq 1.7.1, jq 1.8.2, gojq and jaq print different things, each with its program and output; the tool reruns the table and compares |
 | `docs/design/`, `docs/specs/` | the shapes design, the feature matrix, and one spec per sprint |

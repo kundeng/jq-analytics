@@ -96,14 +96,16 @@ A source is a form data arrives in. It has to become a shape before a function c
 
 The commonest source of JSON for analysis is the reply to an API call, and a reply is not a table: the rows sit inside an envelope, behind a link to the next page, beside the records they point to, or in the replies of several calls. Six kinds cover most of what an analyst meets; each is shown here with a made-up reply of the shape the API returns, the unwrap that turns it into a table, and the mistake people make with it. Where plain jq does the unwrap in a line and has no trap, the section shows the line and the library adds nothing; where the line has a trap, a function carries it. The calls themselves (authentication, paging loops, retries) belong to the caller: an audited fetch, a flow's replay step, a script.
 
-| Source | Looks like | Example APIs | Becomes a table through |
-|---|---|---|---|
-| envelope and pages | rows under a key, with a link, cursor or offset to the next page | ServiceNow `{"result": [...]}`, Microsoft Graph `{"value": [...], "@odata.nextLink": ...}`, many `{"data": [...]}` | `rows_from_pages` |
-| GraphQL connection | `data.<path>.edges[].node` with `pageInfo`; connections inside nodes; an `errors` array beside partial `data` | GitHub, Shopify, most GraphQL APIs | `rows_from_connection` |
-| side-loaded records | rows pointing to related records by type and id, the related records given once in `included` | JSON:API, normalised REST, front-end stores | `resolve_refs` |
-| aggregation buckets | nested `buckets` arrays, one level per grouping | Elasticsearch, OpenSearch, some metrics APIs | `rows_from_buckets` |
-| RPC replies | a batch of replies matched to requests by `id`, a result or an error each | JSON-RPC, internal "action" endpoints | plain jq: `join_left` on the id |
-| several related calls | a list call, then a call per item, or calls to several systems, each reply kept with its request | list-then-detail, a ticket and its CMDB record and its logs | `rows_from_calls` |
+| Source | Looks like | Example APIs | Becomes a table through | Carried to an answer in |
+|---|---|---|---|---|
+| envelope and pages | rows under a key, with a link, cursor or offset to the next page | ServiceNow `{"result": [...]}`, Microsoft Graph `{"value": [...], "@odata.nextLink": ...}`, many `{"data": [...]}` | `rows_from_pages` | [case 1](../reader-docs/teaching/cases/01-paged-rest.md), [case 3](../reader-docs/teaching/cases/03-list-then-detail.md) |
+| GraphQL connection | `data.<path>.edges[].node` with `pageInfo`; connections inside nodes; an `errors` array beside partial `data` | GitHub, Shopify, most GraphQL APIs | `rows_from_connection` | [case 2](../reader-docs/teaching/cases/02-graphql-connection.md) |
+| side-loaded records | rows pointing to related records by type and id, the related records given once in `included` | JSON:API, normalised REST, front-end stores | `resolve_refs` | [case 4](../reader-docs/teaching/cases/04-side-loaded.md) |
+| aggregation buckets | nested `buckets` arrays, one level per grouping | Elasticsearch, OpenSearch, some metrics APIs | `rows_from_buckets` | [case 5](../reader-docs/teaching/cases/05-buckets.md) |
+| RPC replies | a batch of replies matched to requests by `id`, a result or an error each | JSON-RPC, internal "action" endpoints | plain jq: `join_left` on the id | |
+| several related calls | a list call, then a call per item, or calls to several systems, each reply kept with its request | list-then-detail, a ticket and its CMDB record and its logs | `rows_from_calls` | [case 3](../reader-docs/teaching/cases/03-list-then-detail.md) |
+
+This section shows each unwrap on a few rows. The tutorial's second part ([the cases](../reader-docs/teaching/cases/README.md)) carries one reply of each kind through to the answer to a question, with the table after every stage; the last column links each source to its case.
 
 Two functions serve any of them: `type_outline` shows an unfamiliar reply's structure with types, to choose the unwrap by, and `merge_docs` merges two documents when a reply and a default or a second page of settings must be combined.
 

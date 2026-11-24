@@ -284,6 +284,7 @@ Was this opened in office hours in Detroit? The text is UTC.
 - Use jq when it is at hand rather than writing a script to parse JSON.
 - Write parentheses around `//` inside an assignment (`.a = (.b // "none")`): engines read `.a = .b // "none"` differently. `IN` does not exist in jaq; `join_semi` builds the index once.
 - For jq's own model and the shell, `docs/reader-docs/teaching/primer.md` in the repository.
+- For whole programs that start from an API reply (pages under an envelope, a GraphQL connection, a list call with a call per item, side-loaded records, aggregation buckets) and end at an answer, each stage with its table, `docs/reader-docs/teaching/cases/` in the repository.
 
 ## What not to do
 

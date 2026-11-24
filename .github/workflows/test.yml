@@ -32,5 +32,6 @@ jobs:
           python3 tools/check_primer.py --library docs/design/05-shapes.md jq gojq jaq
           python3 tools/check_primer.py --library docs/core-jq.md jq gojq jaq
           python3 tools/check_primer.py --library docs/announce/cookbook-recipe.md jq gojq jaq
+          for page in docs/reader-docs/teaching/cases/0*.md; do python3 tools/check_primer.py --library "$page" jq gojq jaq; done
           python3 tools/check_core_jq.py
           uv run --no-project --python 3.13 --with jq==1.13.0 python -I tools/engine_differences.py --check docs/engines.md jq gojq jaq

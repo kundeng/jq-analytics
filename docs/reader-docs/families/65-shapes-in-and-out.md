@@ -11,6 +11,8 @@ generated_by: tools/readout.py
 
 Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/shapes-in-and-out.md`. Do not edit.
 
+**Used in** the tutorial's cases: [case 1, a paged REST reply to a median per group](../teaching/cases/01-paged-rest.md) (`rows_from_pages`, `type_outline`); [case 2, a GraphQL connection, with a connection inside it, to a time to first review](../teaching/cases/02-graphql-connection.md) (`unnest_outer`, `rows_from_connection`, `type_outline`); [case 3, a list call, a call per item, and a second system, to a count per device model](../teaching/cases/03-list-then-detail.md) (`rows_from_pages`, `rows_from_calls`, `type_outline`); [case 4, side-loaded records to revenue per customer segment](../teaching/cases/04-side-loaded.md) (`unnest`, `flatten_fields`, `resolve_refs`, `type_outline`); [case 5, aggregation buckets to a service-by-hour table](../teaching/cases/05-buckets.md) (`fill_grid`, `rows_from_buckets`, `type_outline`).
+
 ## Design
 
 ### What it is for
