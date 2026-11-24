@@ -1,0 +1,27 @@
+{
+ "took": 14,
+ "timed_out": false,
+ "hits": {"total": {"value": 40, "relation": "eq"}, "hits": []},
+ "aggregations": {
+  "by_service": {
+   "doc_count_error_upper_bound": 0,
+   "sum_other_doc_count": 0,
+   "buckets": [
+    {"key": "checkout", "doc_count": 20, "by_hour": {"buckets": [
+      {"key_as_string": "2026-06-01T09:00:00.000Z", "key": 1780304400000, "doc_count": 8},
+      {"key_as_string": "2026-06-01T10:00:00.000Z", "key": 1780308000000, "doc_count": 9},
+      {"key_as_string": "2026-06-01T11:00:00.000Z", "key": 1780311600000, "doc_count": 3}
+    ]}},
+    {"key": "search", "doc_count": 12, "by_hour": {"buckets": [
+      {"key_as_string": "2026-06-01T09:00:00.000Z", "key": 1780304400000, "doc_count": 4},
+      {"key_as_string": "2026-06-01T10:00:00.000Z", "key": 1780308000000, "doc_count": 2},
+      {"key_as_string": "2026-06-01T11:00:00.000Z", "key": 1780311600000, "doc_count": 6}
+    ]}},
+    {"key": "auth", "doc_count": 8, "by_hour": {"buckets": [
+      {"key_as_string": "2026-06-01T10:00:00.000Z", "key": 1780308000000, "doc_count": 5},
+      {"key_as_string": "2026-06-01T11:00:00.000Z", "key": 1780311600000, "doc_count": 3}
+    ]}}
+   ]
+  }
+ }
+}

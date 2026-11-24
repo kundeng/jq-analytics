@@ -4204,5 +4204,11 @@
     "input": "tests/fixtures/cases/side_loaded.json",
     "jq": ".included as $included\n| .data\n| resolve_refs($included; \"unresolved\") as $orders\n| {by_segment: ($orders\n     | flatten_fields(\".\")\n     | rename_fields({id: \"order\",\n                      \"relationships.customer.data.attributes.segment\": \"segment\",\n                      \"relationships.products.data\": \"products\"})\n     | map({order, segment, products})\n     | unnest(.products; \"product\")\n     | map({order, segment, product: .product.attributes.name, price: .product.attributes.price})\n     | rollup([\"segment\"];\n         {orders: measure(map(.order) | unique | length),\n          revenue: measure(map(.price) | add),\n          share: share_of(map(.price) | add; without_filter(\"segment\"))})),\n   unresolved: ($orders | map(select(.unresolved != []) | {order: .id, unresolved}))}",
     "sql": "case_side_loaded.sql"
+  },
+  {
+    "name": "case_buckets",
+    "input": "tests/fixtures/cases/buckets.json",
+    "jq": ".aggregations\n| rows_from_buckets([\"service\", \"hour\"])\n| map({service, hour: (.hour / 1000), errors: .doc_count})\n| fill_grid([\"service\"]; \"hour\"; 3600; {errors: 0})\n| map(.label = (.hour | format_local(\"UTC\"; \"%H:%M\")))\n| (map(.label) | unique) as $hours\n| {by_hour: pivot($hours; {service}; .label; .errors; add),\n   share: rollup([\"service\"];\n     {errors: measure(map(.errors) | add),\n      share: share_of(map(.errors) | add; without_filter(\"service\"))})}",
+    "sql": "case_buckets.sql"
   }
 ]

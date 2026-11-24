@@ -121,6 +121,20 @@ The plain-jq attempt (an index of devices, a lookup per ticket with `// ""`, `gr
 
 The plain-jq attempt indexes `included` by id alone: product 7 replaces customer 7, the enterprise segment disappears and 700 is reported under null.
 
+### Case 5, stage by stage
+
+| Stage | Input | Function | Output |
+|---|---|---|---|
+| 1. Look | one search reply with nested aggregations (`buckets.json`) | `type_outline` | two levels of `buckets`, `by_service` then `by_hour` |
+| 2. Unwrap | `.aggregations` | `rows_from_buckets(["service", "hour"])` | 8 rows of service, hour (epoch milliseconds), `doc_count`; with one level name it stops; the rows add up to `hits.total.value`, 40, and `sum_other_doc_count` is 0 |
+| 3. Seconds and names | 8 rows | plain `map` | `hour` in seconds, `errors` |
+| 4. Fill | 8 rows | `fill_grid(["service"]; "hour"; 3600; {errors: 0})` | 9 rows; `auth` at 09:00 with 0 |
+| 5. Label | 9 rows | `format_local("UTC"; "%H:%M")` | `label` 09:00, 10:00, 11:00 |
+| 6. Wide | 9 rows | `pivot` | a row per service, a column per hour |
+| 7. Share | 9 rows | `rollup(["service"]; ...)` with `measure`, `share_of`, `without_filter` | auth 8 (0.2), checkout 20 (0.5), search 12 (0.3), all 40 |
+
+The plain-jq attempt (`map([.key] + [.by_hour.buckets[].doc_count])`) gives `auth` a row of two counts, which read as 09:00 and 10:00 when they are 10:00 and 11:00.
+
 ### How a case page is run
 
 `tools/check_primer.py` reads three directives, written as jq comments at the top of a block: `# input: <file>` (the program reads that fixture instead of running with `-n`), `# name: <name>`, and `# after: <name>` (the program is the named block's program, a pipe, then this block). A line `<!-- output: <name> -->` above a json block shows a named block's output at another place, which is how the answer stands before the program. `--write` fills every json block from a run after checking that the engines agree. `docs/reader-docs/teaching/cases/cases.json` is the one list of case, page, functions and test case: the check holds each page to it (the functions the page calls, the program of its test case, its links), and `tools/readout.py` writes the "Used in" lines from it.
@@ -145,7 +159,7 @@ The page check on each engine with no difference; the five answers in the test r
   - [x] 2.2 Case 2, GraphQL connection (R3).
   - [x] 2.3 Case 3, list then detail and a second system (R4).
   - [x] 2.4 Case 4, side-loaded records (R5).
-  - [ ] 2.5 Case 5, aggregation buckets (R6).
+  - [x] 2.5 Case 5, aggregation buckets (R6).
 - [ ] 3. Links and the outline
   - [ ] 3.1 The tutorial outline in two parts, up to the current version (R7).
   - [ ] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
@@ -161,3 +175,4 @@ The page check on each engine with no difference; the five answers in the test r
   - Case 2, stage 3 (unwrap the inner connection of each row): a pull request whose `reviews` came back null, with the reason in the reply's `errors`, cannot be passed to `rows_from_connection(.reviews)` or `rows_from_connection(.reviews; true)` on the row; both stop with `rows_from_connection: reply 1 has no connection at that path`, because `true` only forgives a missing connection when the same input holds an `errors` array. The page uses hand-written jq: `reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)`, with `reviews_known: (.reviews != null)` beside it.
 - 2026-11-23: task 2.3. Case 3: `03-list-then-detail.md`, 12 blocks, 0 differences on three engines; test case `case_list_then_detail` equals `tests/sql/case_list_then_detail.sql` on five engines. No gap: setting the failed call aside is one plain `select`, which the page shows as the program's decision.
 - 2026-11-23: task 2.4. Case 4: `04-side-loaded.md`, 11 blocks, 0 differences on three engines; test case `case_side_loaded` equals `tests/sql/case_side_loaded.sql` on five engines. No gap.
+- 2026-11-23: task 2.5. Case 5: `05-buckets.md`, 13 blocks, 0 differences on three engines; test case `case_buckets` equals `tests/sql/case_buckets.sql` on five engines. No step needed awkward jq. One thing a reader has to know and the function does not say: `rows_from_buckets` reads the buckets only, so a terms aggregation's `sum_other_doc_count` (documents in buckets the reply did not list) is not in its output; the page reads it by its path beside `hits.total.value` before trusting a share.
