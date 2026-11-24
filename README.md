@@ -1,6 +1,6 @@
 # analytics.jq: tables and statistics for jq
 
-`analytics.jq` is a jq module of 136 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
+`analytics.jq` is a jq module of 143 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
 
 It exists because plain jq leaves those rules to whoever writes the program. In one analysis of service requests, four shared jq helpers each decided a number without saying how: one dropped unresolved tickets, one used a different percentile rule, one hardcoded a single year's daylight-saving switch, one rounded before comparing with a threshold and miscounted by one. This library is one place where those rules are written down, tested against DuckDB, and the same for every analysis that loads it.
 
@@ -110,7 +110,7 @@ Event 120 falls between the two leases and has no holder. A join on the address 
 
 The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
 
-- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 319 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
+- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 383 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
 - Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
 - Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
 - Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
@@ -202,7 +202,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 319 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 383 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 

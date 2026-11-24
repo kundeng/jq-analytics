@@ -59,6 +59,8 @@ flowchart LR
 | 0.19.0 | 105 | `check_unique`, `check_columns`, `assert_table` |
 | 0.20.0 | 110 | `business_calendar` (fiscal year, business days), `business_days_between`, `add_business_days` |
 | 0.21.0 | 115 | the rest of SQL's window functions: `dense_rank_by`, `percent_rank_by`, `cume_dist_by`, `ntile`, `running_min`, `running_max`, `running_count`, `first_of`, `last_of` |
+| 0.22.0 | 122 | quality checks before the cast: `check_where`, `check_rows`, `quality_report`, `replace_where`, `one_of` |
+| 0.23.0 | 123 | `time_between` (elapsed time in weeks, days, hours, minutes or seconds), `split_duration` |
 
 ## How it is checked
 
