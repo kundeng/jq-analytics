@@ -32,7 +32,7 @@ What a first-time reader needs before the library is announced (sprint 130), fro
 
 ## Tasks
 
-- [x] 1. README opener (R1) and install (R2). Three before/after questions (a left join, the median of each group, which device held an address) with plain jq and the library, every output generated on three engines; an Install section with a `curl` line and `pip install git+…@<tag>`, where `<tag>` is a release tag to be chosen at the alpha.
+- [x] 1. README opener (R1) and install (R2). Three before/after questions (a left join, the median of each group, since spec 124 replaced by case 1's short form: a paged API reply to a median per group, which device held an address) with plain jq and the library, every output generated on three engines; an Install section with a `curl` line and `pip install git+…@<tag>`, where `<tag>` is a release tag to be chosen at the alpha.
 - [ ] 2. CI matrix (R3). Written: `.github/workflows/test.yml` runs the cases on jq 1.7.1, gojq 0.12.20, jaq 3.1.2 and the Python package, then the read-out, primer, design, core-jq, engines and cookbook checks; the README shows the matrix and the badge. Never run: GitHub runs it on the first push, so the task closes when a run is green.
 - [ ] 3. Demo (R4). Asks the owner: `docs/decisions/2026-11-21-03-demo-and-alpha-tag.md` (recording, browser playground, or neither); nothing to build until he answers.
 - [x] 4. Authorship section (R5), Cookbook recipe draft (R6), CHANGELOG and release notes (R7). README "How it was made"; `docs/announce/cookbook-recipe.md` (its output checked on three engines; not posted); `CHANGELOG.md` from 0.1.0 to 0.16.1; `docs/announce/alpha-release-notes.md` (not published).
@@ -50,3 +50,4 @@ What a first-time reader needs before the library is announced (sprint 130), fro
 - 2026-11-23. Depends on 123 (time between in any unit), placed before the alpha.
 - 2026-11-23. Depends on 124 (tutorial cases from API replies), placed before the alpha by the owner.
 - 2026-11-23. No longer depends on ranks and interpolation: that spec moved from 120 to 135, after the alpha, by the owner's word.
+- 2026-11-23. Specs 115, 122, 123 and 124 closed; every spec this one depends on is closed. The README's first opening question is now case 1 of the tutorial cases (spec 124). Counts for the release notes: 143 public functions, 388 cases on five engines, version 0.23.0. Open: tasks 2 (CI on the first push), 3 (demo) and 5 (tag), the owner's.
