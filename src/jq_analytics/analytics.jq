@@ -131,13 +131,6 @@ def _picked($who; where; pred):
   (try [pred] catch error("\($who): the predicate failed on \(where): \(if type == "string" then . else tojson end)"))
   | any(.[]; . != null and . != false);
 
-# a value as JSON text with the keys of every object sorted, so the text is the same on every engine
-# (gojq sorts keys, the others keep the written order)
-def _json_text:
-  if type == "object" then "{" + (to_entries | sort_by(.key) | map("\(.key | tojson):\(.value | _json_text)") | join(",")) + "}"
-  elif type == "array" then "[" + (map(_json_text) | join(",")) + "]"
-  else tojson end;
-
 # check_where: the cells of $field (one name, or a list of names) that pred picks, as violation rows
 # {row, field, rule, value}: row counts from 1, rule is the name the caller gives, value is the cell
 # as it is. The same row shape as check_columns, so both can be listed together. Rows come out in
@@ -159,6 +152,13 @@ def check_rows(pred; $rule): _table("check_rows"; "the input") as $rows
      | if ($r | type) != "object" then error("check_rows: row \($i + 1) is \($r | _what), not an object") else . end
      | select($r | _picked("check_rows"; "row \($i + 1)"; pred))
      | {row: ($i + 1), field: null, rule: $rule, value: $r}];
+
+# a value as JSON text with the keys of every object sorted, so the text is the same on every engine
+# (gojq sorts keys, the others keep the written order)
+def _json_text:
+  if type == "object" then "{" + (to_entries | sort_by(.key) | map("\(.key | tojson):\(.value | _json_text)") | join(",")) + "}"
+  elif type == "array" then "[" + (map(_json_text) | join(",")) + "]"
+  else tojson end;
 
 # quality_report: violation rows (from check_where, check_rows and check_columns, joined with +)
 # as one row per field and rule, in field then rule order: {field, rule, count, distinct, values,
