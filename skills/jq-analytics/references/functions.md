@@ -123,6 +123,8 @@ A schema column that a row lacks is added to it as null, so every row comes out 
 | `hours_between(a; b)` | The hours from one moment to another, with no rounding; null when either is missing |
 | `time_bucket($unit; $tz)` | The start of the hour, day, week, month, quarter or year that an instant falls in, in a zone, as an instant |
 | `parse_duration`, `format_duration($units)`, `format_duration` | Durations as text, in and out |
+| `time_between(a; b; $unit)` | The elapsed time from one moment to another as a fraction of a week, a day, an hour, a minute or a second |
+| `split_duration($units)`, `split_duration` | A number of seconds as numbers per unit: weeks, days, hours, minutes and seconds, or only the units named |
 
 `tz($name)`
 
@@ -188,6 +190,27 @@ give null.
 format_duration: seconds as text, the $units largest non-zero units of d h m s ms, cut (not
 rounded) after the last one shown: 5,400 s is "1h 30m", 7,199 s with two units "1h 59m". Zero is
 "0s", a negative value has a leading "-", null gives null.
+```
+
+`time_between(a; b; $unit)`
+
+```text
+time_between: the elapsed time from epoch a to epoch b as a fraction of $unit, one of "w", "d",
+"h", "m", "s" (a week is 604,800 seconds and a day 86,400: elapsed time, not calendar days, so
+23:00 to 01:00 the next day is 0.083 days). Exact, no rounding; negative when b is before a; null
+when either end is null. An unknown unit, or an end that is not a number, is an error naming it.
+hours_between(a; b) is time_between(a; b; "h").
+```
+
+`split_duration($units)`
+
+```text
+split_duration: seconds as numbers, one field per unit of $units (any of "w", "d", "h", "m",
+"s"), largest first whatever the order they are listed in: each unit a whole number, except the
+smallest listed, which keeps the remainder as a fraction. 694,861.5 s is {w: 1, d: 1, h: 1, m: 1,
+s: 1.5}; with ["d", "h", "m"] it is {d: 8, h: 1, m: 1.025}. The fields times their seconds add up
+to the input. A negative input gives every field negative or zero; null gives null. An input that
+is not a number, or $units that is not a list of those units with at least one, is an error.
 ```
 
 ## Grouping

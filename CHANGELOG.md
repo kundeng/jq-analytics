@@ -2,6 +2,10 @@
 
 Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
+## Unreleased
+
+Sprint 123. `time_between` (elapsed time between two moments as a fraction of a week, day, hour, minute or second) and `split_duration` (seconds as numbers per unit, for all five units or a chosen list). `hours_between` and `format_duration` are unchanged. The version number is set when the branch is merged.
+
 ## 0.20.0
 
 Sprint 110. `business_calendar` (fiscal year and business days from options), `business_days_between` and `add_business_days`.

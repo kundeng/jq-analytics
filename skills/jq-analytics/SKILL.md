@@ -89,6 +89,8 @@ Find the question; the shape tells you what one row must be; then read those fun
 | Count per hour, day, week, month, quarter or year in a zone | a record with an instant | `time_bucket("day"; zone)` for the key, then `group_agg`; `format_local` for its label |
 | Fiscal year and quarter; business days between dates; the date n business days away | a date range, a holiday list the caller owns | `business_calendar(from; to; {fiscal_start, holidays, weekend, zone})`, then `business_days_between`, `add_business_days` |
 | "1h 30m" to seconds and back | text or seconds | `parse_duration`, `format_duration` |
+| How many minutes, hours, days or weeks between two moments | two instants | `time_between(a; b; "d")`, a fraction of elapsed time (a day is 86,400 s; not calendar days); `hours_between(a; b)` for hours |
+| A duration as numbers: days, hours and minutes to compute with | seconds | `split_duration` for weeks to seconds; `split_duration(["d", "h", "m"])` for chosen units |
 | Is the key unique; is every value a number in range, present, on a list | a table | `check_unique(.id)`, `check_columns({n: {type: "number", max: 100}})`; `assert_table(checks)` stops a flow on any violation |
 | Wide to long, long to wide | a record | `unpivot`, `pivot` |
 | New names for fields: after a join, before stacking two tables, for a report | a table | `rename_fields({old: "new"})`; `prefix_fields("reg_")` on one table before a join |

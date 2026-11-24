@@ -276,6 +276,23 @@ Core jq: `strftime("%Hh %Mm")` on a number of seconds reads it as a time of day,
 
 What the library adds: 90,061 seconds is 1 day 1 hour 1 minute; the idiom prints `01h 01m`. `parse_duration` is the inverse and refuses a bare number, a month or a year.
 
+## Time between two moments in a unit, and a duration as numbers
+
+Functions: `time_between`, `split_duration`.
+
+Core jq: `($b - $a) / 86400` is the elapsed time in days, and it stops with an error on a row whose end is null, as an open request's is. Splitting seconds into days, hours and minutes is a chain of `floor` and `%`, and `%` cuts both sides to whole numbers on jq and gojq, so the half second of 90,061.5 is lost there and kept on jaq.
+
+```jq
+[null, 7200] | map([(try ((. - 0) / 86400) catch "error"), time_between(0; .; "d")]), (90061.5 | split_duration(["d", "h", "m", "s"]))
+```
+
+```json
+[["error",null],[0.08333333333333333,0.08333333333333333]]
+{"d":1,"h":1,"m":1,"s":1.5}
+```
+
+What the library adds: null for a missing end, the unit by its letter (`"w"`, `"d"`, `"h"`, `"m"`, `"s"`) with an error for any other, and a breakdown that keeps the fraction and is the same on every engine. Both measure elapsed time: a day is 86,400 seconds, so 23:00 to 01:00 is 0.083 days, not one calendar day.
+
 ## A trailing window over time, and carrying a value over a gap
 
 Functions: `rolling`, `fill_down`, `fill_up`.
