@@ -3421,5 +3421,196 @@
     "input": "tests/fixtures/readings_gaps.json",
     "jq": "calendar(\"2026-01-01\"; \"2026-01-10\") as $c | add_business_days(\"2026-01-02\"; 1; $c)",
     "expect_error": "add_business_days: the calendar has no is_business_day"
+  },
+  {
+    "name": "window_dense_percent_cume_against_sql",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "window(.k; .w; \"dr\"; dense_rank_by(.w)) | window(.k; .w; \"pr\"; percent_rank_by(.w)) | window(.k; .w; \"cd\"; cume_dist_by(.w)) | {dense: map(.dr), pct: map(.pr), cume: map(.cd)}",
+    "sql": "window_ranks.sql"
+  },
+  {
+    "name": "window_ranks_null_order_value_first_against_sql",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "window(.k; .v; \"r\"; rank_by(.v)) | window(.k; .v; \"dr\"; dense_rank_by(.v)) | window(.k; .v; \"pr\"; percent_rank_by(.v)) | window(.k; .v; \"cd\"; cume_dist_by(.v)) | {rank: map(.r), dense: map(.dr), pct: map(.pr), cume: map(.cd)}",
+    "sql": "window_ranks_nulls.sql"
+  },
+  {
+    "name": "window_ranks_descending_order_against_sql",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "window(.k; -.w; \"r\"; rank_by(.w)) | window(.k; -.w; \"dr\"; dense_rank_by(.w)) | window(.k; -.w; \"pr\"; percent_rank_by(.w)) | window(.k; -.w; \"cd\"; cume_dist_by(.w)) | {rank: map(.r), dense: map(.dr), pct: map(.pr), cume: map(.cd)}",
+    "sql": "window_ranks_desc.sql"
+  },
+  {
+    "name": "window_rank_family_empty_partition",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[] | [dense_rank_by(.v), percent_rank_by(.v), cume_dist_by(.v), running_min(.v), running_max(.v), running_count(.v)]",
+    "expect_value": [[], [], [], [], [], []]
+  },
+  {
+    "name": "window_ntile_three_and_four_against_sql",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "window(.k; .w; \"a\"; ntile(3)) | window(.k; .w; \"b\"; ntile(4)) | {n3: map(.a), n4: map(.b)}",
+    "sql": "window_ntile.sql"
+  },
+  {
+    "name": "window_running_and_first_last_against_sql",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "window(.k; .t; \"a\"; running_min(.v)) | window(.k; .t; \"b\"; running_max(.v)) | window(.k; .t; \"c\"; running_count(.v)) | window(.k; .t; \"d\"; first_of(.w)) | window(.k; .t; \"e\"; last_of(.w)) | {mn: map(.a), mx: map(.b), cnt: map(.c), first_w: map(.d), last_w: map(.e)}",
+    "sql": "window_running.sql"
+  },
+  {
+    "name": "window_dense_rank_has_no_gaps",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: 1}, {v: 2}, {v: 2}, {v: 4}, {v: 4}, {v: 4}, {v: 7}] | [rank_by(.v), dense_rank_by(.v)]",
+    "expect_value": [
+      [
+        1,
+        2,
+        2,
+        4,
+        4,
+        4,
+        7
+      ],
+      [
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "name": "window_percent_rank_of_one_row_is_zero",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: 5}] | percent_rank_by(.v)",
+    "expect_value": [
+      0
+    ]
+  },
+  {
+    "name": "window_cume_dist_includes_peers",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: 1}, {v: 2}, {v: 2}, {v: 4}, {v: 4}, {v: 4}, {v: 7}] | cume_dist_by(.v) | map(. * 7 | round)",
+    "expect_value": [
+      1,
+      3,
+      3,
+      6,
+      6,
+      6,
+      7
+    ]
+  },
+  {
+    "name": "window_ntile_extra_rows_go_first",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[range(10)] | map({v: .}) | [ntile(4), ntile(3), ntile(20)]",
+    "expect_value": [
+      [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    ]
+  },
+  {
+    "name": "window_ntile_empty_partition",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[] | ntile(3)",
+    "expect_value": []
+  },
+  {
+    "name": "window_ntile_bad_n_error",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: 1}] | ntile(0)",
+    "expect_error": "ntile: $n is 0"
+  },
+  {
+    "name": "window_ntile_fraction_error",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: 1}] | ntile(1.5)",
+    "expect_error": "ntile: $n is 1.5"
+  },
+  {
+    "name": "window_running_extremes_skip_nulls_and_start_null",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[{v: null}, {v: 5}, {v: null}, {v: 3}, {v: 9}] | [running_min(.v), running_max(.v), running_count(.v)]",
+    "expect_value": [
+      [
+        null,
+        5,
+        5,
+        3,
+        3
+      ],
+      [
+        null,
+        5,
+        5,
+        5,
+        9
+      ],
+      [
+        0,
+        1,
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "name": "window_first_last_of_empty_and_single",
+    "input": "tests/fixtures/window_rows.json",
+    "jq": "[([] | [first_of(.v), last_of(.v)]), ([{v: 3}] | [first_of(.v), last_of(.v)])]",
+    "expect_value": [
+      [
+        [],
+        []
+      ],
+      [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    ]
   }
 ]

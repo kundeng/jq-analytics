@@ -478,6 +478,32 @@ def row_number: [range(1; length + 1)];
 def rank_by(f):
   [to_entries | group_by(.value | f)[] | to_entries[] | {i: .value.key, r: (.value.key + 1 - .key)}]
   | sort_by(.i) | map(.r);
+# dense_rank_by: the rank among the distinct values of f, ties sharing a rank and no gaps (1, 1, 2).
+# The rows are read in the partition's order and the rank goes up by one each time f changes, so,
+# as for rank_by, the window must be ordered by f (ascending or descending); a null f is a value.
+def dense_rank_by(f):
+  [foreach .[] as $r (null; ($r | f) as $v | if . == null then {v: $v, r: 1} elif .v == $v then . else {v: $v, r: (.r + 1)} end; .r)];
+# percent_rank_by: (rank - 1) / (rows - 1), rank as rank_by gives it; 0 for a partition of one row
+def percent_rank_by(f): length as $n | rank_by(f) | map(if $n > 1 then (. - 1) / ($n - 1) else 0 end);
+# cume_dist_by: the share of the partition's rows at or before this row in the partition's order, rows
+# with the same f included. Read from the end, a row's rank counts the rows at or after it, so the
+# rows at or before it are the rest plus the rows that share its f.
+def cume_dist_by(f): length as $n | reverse | rank_by(f) | reverse | map(($n - . + 1) / $n);
+# ntile: the rows in order split into $n buckets numbered from 1; when the rows do not divide evenly
+# the first buckets get the extra row (SQL's NTILE). $n must be a positive whole number.
+def ntile($n):
+  if ($n | type) != "number" or $n < 1 or $n != ($n | floor) then error("ntile: $n is \($n | tojson), not a positive whole number")
+  else length as $len | ($len / $n | floor) as $size | ($len % $n) as $extra
+    | [range($len) as $i | if $i < $extra * ($size + 1) then ($i / ($size + 1) | floor) + 1
+                           else $extra + ((($i - $extra * ($size + 1)) / (if $size == 0 then 1 else $size end)) | floor) + 1 end] end;
+# running minimum, maximum and count of f from the partition's start to the row, nulls skipped; the
+# minimum and maximum are null until the first non-null value, the count 0
+def running_min(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null then . elif . == null or $v < . then $v else . end; .)];
+def running_max(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null then . elif . == null or $v > . then $v else . end; .)];
+def running_count(f): [foreach .[] as $r (0; if ($r | f) == null then . else . + 1 end; .)];
+# first_of and last_of: f of the partition's first (last) row on every row, over the whole partition
+def first_of(f): if length == 0 then [] else (.[0] | f) as $v | map($v) end;
+def last_of(f): if length == 0 then [] else (.[-1] | f) as $v | map($v) end;
 def lag(f; $k): . as $a | [range(length) as $i | if $i - $k >= 0 then ($a[$i - $k] | f) else null end];
 def lead(f; $k): . as $a | length as $n | [range($n) as $i | if $i + $k < $n then ($a[$i + $k] | f) else null end];
 # running sum of f, ROWS frame from the partition start: nulls skipped; null until the first non-null
