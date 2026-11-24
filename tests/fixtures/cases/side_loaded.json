@@ -1,0 +1,18 @@
+{
+ "data": [
+  {"type": "orders", "id": "1", "attributes": {"placed_at": "2026-05-04"}, "relationships": {"customer": {"data": {"type": "customers", "id": "3"}}, "products": {"data": [{"type": "products", "id": "7"}, {"type": "products", "id": "8"}]}}},
+  {"type": "orders", "id": "2", "attributes": {"placed_at": "2026-05-05"}, "relationships": {"customer": {"data": {"type": "customers", "id": "7"}}, "products": {"data": [{"type": "products", "id": "12"}]}}},
+  {"type": "orders", "id": "3", "attributes": {"placed_at": "2026-05-11"}, "relationships": {"customer": {"data": {"type": "customers", "id": "7"}}, "products": {"data": [{"type": "products", "id": "12"}]}}},
+  {"type": "orders", "id": "4", "attributes": {"placed_at": "2026-05-12"}, "relationships": {"customer": {"data": {"type": "customers", "id": "9"}}, "products": {"data": [{"type": "products", "id": "15"}]}}},
+  {"type": "orders", "id": "5", "attributes": {"placed_at": "2026-05-18"}, "relationships": {"customer": {"data": {"type": "customers", "id": "3"}}, "products": {"data": [{"type": "products", "id": "15"}]}}}
+ ],
+ "included": [
+  {"type": "customers", "id": "3", "attributes": {"name": "Harbor Cafe", "segment": "small business"}},
+  {"type": "customers", "id": "7", "attributes": {"name": "Lakeside Clinic", "segment": "enterprise"}},
+  {"type": "products", "id": "7", "attributes": {"name": "Label printer", "price": 150}},
+  {"type": "products", "id": "8", "attributes": {"name": "Paper, case", "price": 50}},
+  {"type": "products", "id": "12", "attributes": {"name": "Scanner", "price": 300}},
+  {"type": "products", "id": "15", "attributes": {"name": "Toner", "price": 100}}
+ ],
+ "meta": {"total": 5}
+}

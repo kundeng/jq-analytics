@@ -109,6 +109,18 @@ The plain-jq attempt walks both connections in one expression (`.reviews.nodes[]
 
 The plain-jq attempt (an index of devices, a lookup per ticket with `// ""`, `group_by`) prints a `null` model with 3 tickets: the failed call counted as a ticket, and two different reasons merged.
 
+### Case 4, stage by stage
+
+| Stage | Input | Function | Output |
+|---|---|---|---|
+| 1. Look | one JSON:API reply (`side_loaded.json`) | `type_outline` | the pointers under `relationships`; `included` mixing records with `price?` and `segment?` |
+| 2. Resolve | 5 orders, 6 included records | `resolve_refs($included; "unresolved")` | each `{type, id}` replaced by its record, customer 7 and product 7 kept apart; order 4 lists the customer pointer that has no record |
+| 3. Flatten, rename, keep | resolved rows | `flatten_fields(".")`, `rename_fields`, plain `map` | `order`, `segment`, `products` (a list); order 4's segment null |
+| 4. One row per order and product | 5 rows | `unnest(.products; "product")`, plain `map` | 6 rows of order, segment, product, price |
+| 5. Answer | 6 rows | `rollup(["segment"]; ...)` with `measure`, `share_of`, `without_filter` | null 100 (0.1), enterprise 600 (0.6), small business 300 (0.3), all 1,000; with the unresolved pointers of stage 2 |
+
+The plain-jq attempt indexes `included` by id alone: product 7 replaces customer 7, the enterprise segment disappears and 700 is reported under null.
+
 ### How a case page is run
 
 `tools/check_primer.py` reads three directives, written as jq comments at the top of a block: `# input: <file>` (the program reads that fixture instead of running with `-n`), `# name: <name>`, and `# after: <name>` (the program is the named block's program, a pipe, then this block). A line `<!-- output: <name> -->` above a json block shows a named block's output at another place, which is how the answer stands before the program. `--write` fills every json block from a run after checking that the engines agree. `docs/reader-docs/teaching/cases/cases.json` is the one list of case, page, functions and test case: the check holds each page to it (the functions the page calls, the program of its test case, its links), and `tools/readout.py` writes the "Used in" lines from it.
@@ -132,7 +144,7 @@ The page check on each engine with no difference; the five answers in the test r
   - [x] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
   - [x] 2.2 Case 2, GraphQL connection (R3).
   - [x] 2.3 Case 3, list then detail and a second system (R4).
-  - [ ] 2.4 Case 4, side-loaded records (R5).
+  - [x] 2.4 Case 4, side-loaded records (R5).
   - [ ] 2.5 Case 5, aggregation buckets (R6).
 - [ ] 3. Links and the outline
   - [ ] 3.1 The tutorial outline in two parts, up to the current version (R7).
@@ -148,3 +160,4 @@ The page check on each engine with no difference; the five answers in the test r
 - Gaps found:
   - Case 2, stage 3 (unwrap the inner connection of each row): a pull request whose `reviews` came back null, with the reason in the reply's `errors`, cannot be passed to `rows_from_connection(.reviews)` or `rows_from_connection(.reviews; true)` on the row; both stop with `rows_from_connection: reply 1 has no connection at that path`, because `true` only forgives a missing connection when the same input holds an `errors` array. The page uses hand-written jq: `reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)`, with `reviews_known: (.reviews != null)` beside it.
 - 2026-11-23: task 2.3. Case 3: `03-list-then-detail.md`, 12 blocks, 0 differences on three engines; test case `case_list_then_detail` equals `tests/sql/case_list_then_detail.sql` on five engines. No gap: setting the failed call aside is one plain `select`, which the page shows as the program's decision.
+- 2026-11-23: task 2.4. Case 4: `04-side-loaded.md`, 11 blocks, 0 differences on three engines; test case `case_side_loaded` equals `tests/sql/case_side_loaded.sql` on five engines. No gap.
