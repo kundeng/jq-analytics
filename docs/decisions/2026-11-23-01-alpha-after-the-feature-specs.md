@@ -14,6 +14,14 @@ Specs run in number order. Alpha readiness was 85 and the announcement 90, but s
 
 Which version the alpha tags stays open: `docs/decisions/2026-11-21-04-zones-and-what-the-alpha-contains.md`, Q2. Running 125 after 120 means the CHANGELOG and release notes, which stop at 0.16.1, are rewritten for whatever the tag holds.
 
+## Later the same day
+
+The owner asked why 122 and 123 (drafted today, started in their own worktrees) ran ahead of the lower-numbered 115 and 120, and said the earlier ones may move to after the release if they can wait.
+
+- **115 stays before the alpha.** Its nine functions and their cases are written and pass; the design section, read-out notes, README and skill rows are left. It is the next to finish, and 122 and 123 merge after it because all three change `analytics.jq` and `tests/cases.json`.
+- **Ranks and interpolation moves from 120 to 135**, after the alpha and the announcement. Nothing is built, no survey question asks for it (it rests on completeness against SQL), and 125 no longer depends on it.
+- Order now: 115, 122, 123, 125 alpha readiness, 130 announce, 135 ranks and interpolation.
+
 ## Reversal
 
 Rename the two numbers back; no code depends on them.

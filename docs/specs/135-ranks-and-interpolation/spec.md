@@ -1,5 +1,5 @@
 ---
-spec_id: 120-ranks-and-interpolation
+spec_id: 135-ranks-and-interpolation
 status: DRAFT
 closed_as: null
 since: 2026-11-21
@@ -12,7 +12,7 @@ depends_on: [115-more-window-functions]
 anchors: [05-shapes, 10-conventions]
 ---
 
-# 120 Average ranks, rank correlation and linear interpolation
+# 135 Average ranks, rank correlation and linear interpolation
 
 ## Requirements
 
@@ -44,3 +44,4 @@ To be written when the spec opens: why average ranks (any other tie rule makes S
 ## Log
 
 - 2026-11-21. Drafted from the conventions' "not included" list and spec 100's out of scope.
+- 2026-11-23. Renumbered from 120 to 135, after the alpha (125) and the announcement (130), by the owner's word: the alpha does not wait for it (`docs/decisions/2026-11-23-01-alpha-after-the-feature-specs.md`, "Later the same day").
