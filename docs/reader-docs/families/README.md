@@ -11,7 +11,7 @@ How each definition in `src/jq_analytics/analytics.jq` is written: the code as i
 | [20](20-grouping.md) | grouping | 2 |
 | [25](25-several-tables-at-once.md) | several tables at once | 3 |
 | [30](30-joins.md) | joins | 18 |
-| [35](35-windows.md) | windows | 11 |
+| [35](35-windows.md) | windows | 20 |
 | [40](40-reshape.md) | reshape | 4 |
 | [45](45-state-machines-over-time.md) | state machines over time | 6 |
 | [50](50-hierarchies.md) | hierarchies | 2 |

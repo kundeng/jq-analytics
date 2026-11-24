@@ -1,6 +1,6 @@
 # Conventions: what holds in every family
 
-The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.20.0. Every number is from a run on an Apple Silicon Mac, with the engine named.
+The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.21.0. Every number is from a run on an Apple Silicon Mac, with the engine named.
 
 ## The rules
 
@@ -15,7 +15,7 @@ The rules every function keeps, how to load the library, what costs time, how fa
 
 ## Engines
 
-jq 1.7.1, jq 1.8.2 (inside the Python `jq` 1.13.0 package, a Cython wrapper around upstream's libjq built from the jq 1.8.2 source; it measured about 3 times slower than the command line on the same program), gojq 0.12.20 and jaq 3.1.2 pass the same 304 cases. The library works around these differences, so its functions answer the same everywhere; a hand-written program meets them directly:
+jq 1.7.1, jq 1.8.2 (inside the Python `jq` 1.13.0 package, a Cython wrapper around upstream's libjq built from the jq 1.8.2 source; it measured about 3 times slower than the command line on the same program), gojq 0.12.20 and jaq 3.1.2 pass the same 319 cases. The library works around these differences, so its functions answer the same everywhere; a hand-written program meets them directly:
 
 | Difference | Engines |
 |---|---|
@@ -100,7 +100,7 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 
 - **Streaming.** Every table function needs its whole table. Counts and sums can stream over one record per line with plain `reduce inputs`; quantiles cannot.
 - **Time zones.** Seven zones, 1970 to 2100.
-- **Windows.** ROWS frames, and trailing time ranges through `rolling`; no GROUPS frames, no centred or forward-looking ranges.
+- **Windows.** ROWS frames (from the partition's start, the last n rows, the whole partition), and trailing time ranges through `rolling`; no GROUPS frames, no centred or forward-looking ranges, no `NTH_VALUE`.
 - **As-of join with identical timestamps.** Many right rows with the same key and time slow it sharply.
 - **Measures.** Not measured with thousands of cells.
 - **Not included.** Relationships between tables in the DAX sense, edit distance and phonetic matching, approximate quantiles, rank correlation, holiday lists (`business_calendar` takes the caller's), time zones other than the six in the tables.

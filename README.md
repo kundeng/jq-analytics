@@ -1,6 +1,6 @@
 # analytics.jq: tables and statistics for jq
 
-`analytics.jq` is a jq module of 127 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
+`analytics.jq` is a jq module of 136 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, condition and time, group and aggregate, percentiles, running and lagged values over ordered partitions, time series read as state machines, roll-ups over trees, reachability, shortest paths and dependency order in graphs, validity intervals built from events, a calendar table, funnels and retention, column profiles and table diffs, measures evaluated at several levels of a report, and local time in a named time zone. Each function states its rule in a comment beside it (how it treats nulls, ties, order and rounding), and each rule is pinned by a test whose expected answer DuckDB computes. Its time-zone tables, generated from the IANA time-zone database, are a block inside the same file.
 
 It exists because plain jq leaves those rules to whoever writes the program. In one analysis of service requests, four shared jq helpers each decided a number without saying how: one dropped unresolved tickets, one used a different percentile rule, one hardcoded a single year's daylight-saving switch, one rounded before comparing with a threshold and miscounted by one. This library is one place where those rules are written down, tested against DuckDB, and the same for every analysis that loads it.
 
@@ -110,7 +110,7 @@ Event 120 falls between the two leases and has no holder. A join on the address 
 
 The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
 
-- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 304 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
+- Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 319 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
 - Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
 - Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
 - Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
@@ -201,7 +201,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 304 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 319 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
 
 ## Names
 
@@ -246,7 +246,7 @@ The functions whose input is not a table:
 |---|---|
 | a table: an array of rows | every function not listed below |
 | a list of values: an array of numbers, strings or nulls | `mean`, `median`, `quantile_disc`, `quantile_cont`, `quantiles_disc`, `quantiles_cont`, `var_samp`, `var_pop`, `stddev_samp`, `stddev_pop`, `sum_nonnull`, `count_nonnull`, `min_nonnull`, `max_nonnull`, `nonnull`, `mode`, `value_counts`, `histogram` |
-| one sorted partition, inside `window` | `row_number`, `rank_by`, `lag`, `lead`, `running_sum`, `moving_mean` |
+| one sorted partition, inside `window` | `row_number`, `rank_by`, `dense_rank_by`, `percent_rank_by`, `cume_dist_by`, `ntile`, `lag`, `lead`, `running_sum`, `running_min`, `running_max`, `running_count`, `first_of`, `last_of`, `moving_mean`, `rolling`, `fill_down`, `fill_up` |
 | a single value | `parse_ts` (a string), `round_to` (a number), `tz_offset` and `local_time` (epoch seconds) |
 | anything: the function reads only its arguments | `hours_between`, `similarity`, `tz`, `calendar`, `bin_edges`, `tzdata_version` |
 | an object whose fields are tables | `keep_tables`, `shape` (`split_by` makes that object) |
@@ -1011,6 +1011,24 @@ Checking by hand. Hit 1 at 3000: device aa has held the address since 1000 and r
 ```
 <!-- /example -->
 
+**`dense_rank_by(f)`**, **`percent_rank_by(f)`**, **`cume_dist_by(f)`**, **`ntile($n)`**, **`running_min(f)`**, **`running_max(f)`**, **`running_count(f)`**, **`first_of(f)`**, **`last_of(f)`**. The rest of SQL's window functions, for `window`. `dense_rank_by` is the rank among distinct values, ties sharing a rank and no gaps (1, 1, 2 where `rank_by` gives 1, 1, 3). `percent_rank_by` is `(rank - 1) / (rows - 1)`, 0 for a partition of one row. `cume_dist_by` is the share of the partition's rows at or before the row, its peers included. For these three, as for `rank_by`, `f` says which rows are peers and the order is the window's: order the window by the same value, negated for the largest first (`window(.g; -.v; "r"; dense_rank_by(.v))`); a null is a value and sorts first (SQL's `NULLS FIRST`). `ntile($n)` splits the rows in order into `$n` buckets numbered from 1, the first buckets taking the rows left over; it reads positions only, so tied rows can fall in different buckets; fewer rows than buckets leaves the last buckets unused; `$n` that is not a positive whole number is an error. `running_min`, `running_max` and `running_count` run from the partition's start to the row, skip nulls, and are null (the count 0) until the first value. `first_of` and `last_of` give `f` of the partition's first and last row on every row, over the whole partition, nulls not skipped. Equal to DuckDB's `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST`, `NTILE`, `MIN`/`MAX`/`COUNT` over `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, and `FIRST_VALUE`/`LAST_VALUE` over `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
+
+<!-- example: window_more -->
+```jq
+[{g: "a", t: 1, v: 4}, {g: "a", t: 2, v: 2}, {g: "a", t: 3, v: 4}, {g: "b", t: 1, v: 7}, {g: "a", t: 4, v: 9}] | window(.g; -.v; "dense"; dense_rank_by(.v)) | window(.g; .v; "share"; cume_dist_by(.v)) | window(.g; .v; "half"; ntile(2)) | window(.g; .t; "peak"; running_max(.v)) | window(.g; .t; "first"; first_of(.v)) | window(.g; .t; "last"; last_of(.v)) | map([.g, .t, .v, .dense, .share, .half, .peak, .first, .last])
+```
+
+```json
+[
+  ["a", 1, 4, 2, 0.75, 1, 4, 4, 9],
+  ["a", 2, 2, 3, 0.25, 1, 4, 4, 9],
+  ["a", 3, 4, 2, 0.75, 2, 4, 4, 9],
+  ["b", 1, 7, 1, 1, 1, 7, 7, 7],
+  ["a", 4, 9, 1, 1, 2, 9, 4, 9]
+]
+```
+<!-- /example -->
+
 ### Reshape
 
 **`unpivot($keep; $name; $value)`**. Every field not listed in `$keep` becomes its own row `{kept fields…, $name: field, $value: value}`; nulls are kept. Matches DuckDB `UNPIVOT INCLUDE NULLS` and Power Query `Table.UnpivotOtherColumns` (whose example drops nulls).
@@ -1613,7 +1631,7 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 - **As-of join with identical timestamps.** Many right rows with the same key and time slow `join_asof`: on copies where every timestamp repeated 100 times it took 24 to 47 s and grew 20 to 29 times for 10 times the rows.
 - **Streaming.** Every table function needs its whole table. Counts and sums can stream over NDJSON with plain `reduce inputs`; quantiles cannot.
 - **Time zones.** Only the seven zones in the generated zone block, 1970 to 2100.
-- **Windows.** ROWS frames, and trailing time ranges through `rolling`; no GROUPS frames, no centred or forward-looking ranges.
+- **Windows.** ROWS frames (from the partition's start, the last n rows, the whole partition), and trailing time ranges through `rolling`; no GROUPS frames, no centred or forward-looking ranges, no `NTH_VALUE`.
 - **Measures in a context.** At 379,600 rows a daily report with share of total, prior day or to date takes 3.1 to 5.0 s on jq 1.8.2 and 1.5 to 2.6 s on gojq, about 1.3 to 2 times plain `group_by`, in step with the rows. A filter outside the report's levels costs a scan per cell (75 s on jq 1.8.2 for 77 cells). Not measured with thousands of cells.
 - **Intervals.** At 200,000 lease events over about 4,000 addresses in the Python `jq` package, parsing included: `intervals_from_events` 8.4 s (180,000 intervals), `join_within` 4.0 s for 50,000 lookups, `merge_intervals` 5.1 s, `concurrency` 4.7 s.
 - **Funnels and retention.** At 200,000 events over about 25,000 entities in the Python `jq` package, parsing included: `funnel` 5.7 s, `retention` over 12 periods 3.0 s, `cohorts` 2.2 s.

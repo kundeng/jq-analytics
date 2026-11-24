@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@29bf95f
+  - src/jq_analytics/analytics.jq@7551f4d
   - docs/reader-docs/families/notes/event-paths.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -123,7 +123,7 @@ So `funnel_steps({user}; ...)` gives rows with a `user` column, and `funnel_step
 
 ### _entity_key: the definition
 
-`_entity_key/0`, line 1453:
+`_entity_key/0`, line 1479:
 
 ```jq
 def _entity_key: if type == "object" then . else {key: .} end;
@@ -161,7 +161,7 @@ One good call, then the three errors:
 
 ### _funnel_check: the definition
 
-`_funnel_check/3`, lines 1455 to 1461:
+`_funnel_check/3`, lines 1481 to 1487:
 
 ```jq
 def _funnel_check(time; step; $steps):
@@ -300,7 +300,7 @@ Step 4: an entity with a chain gets a row: its key, the chain's length as `depth
 
 ### funnel_steps: the definition
 
-`funnel_steps/5`, lines 1463 to 1491:
+`funnel_steps/5`, lines 1489 to 1517:
 
 ```jq
 # funnel_steps: how far each entity gets through the ordered steps in $steps. An entity reaches
@@ -410,7 +410,7 @@ Step 3: one row per step from `$c`, with the two ratios.
 
 ### funnel: the definition
 
-`funnel/5`, lines 1493 to 1502:
+`funnel/5`, lines 1519 to 1528:
 
 ```jq
 # funnel: one row per step, in order: {step, entities (how many reached it), from_previous,
@@ -457,7 +457,7 @@ The keys are the periods as JSON text. `"2026-03"` is at position 2. A period th
 
 ### _period_pos and the others: the definition
 
-`_period_pos/0`, line 1504:
+`_period_pos/0`, line 1530:
 
 ```jq
 def _period_pos: . as $p | reduce range(0; length) as $i ({}; .[$p[$i] | tojson] = $i);
@@ -465,7 +465,7 @@ def _period_pos: . as $p | reduce range(0; length) as $i ({}; .[$p[$i] | tojson]
 
 Built into jq: `length`, `range`, `tojson`.
 
-`_period_idx/3`, lines 1505 to 1507:
+`_period_idx/3`, lines 1531 to 1533:
 
 ```jq
 def _period_idx(period; $pos; $who):
@@ -535,7 +535,7 @@ Step 2: the smallest position of each entity, turned back into a period: 0 is `"
 
 ### cohorts: the definition
 
-`cohorts/3`, lines 1509 to 1514:
+`cohorts/3`, lines 1535 to 1540:
 
 ```jq
 # cohorts: one row per entity, in order of first appearance: {entity key..., cohort}, the earliest
@@ -630,7 +630,7 @@ Step 4: for each position from the cohort's own to the last, one row with that c
 
 ### retention: the definition
 
-`retention/3`, lines 1516 to 1530:
+`retention/3`, lines 1542 to 1556:
 
 ```jq
 # retention: of the entities first seen in a period (a cohort), how many have at least one event

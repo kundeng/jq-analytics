@@ -324,6 +324,22 @@ business_calendar("2026-10-01"; "2026-10-09"; {holidays: ["2026-10-05"]}) as $c 
 
 What the library adds: the holiday list is applied (the 5th is gone from the second list and still in the third, the idiom's), the fiscal year, quarter and month come with each day, and counting and moving by business days are functions that refuse a date outside the calendar.
 
+## A rank without gaps, a share so far, buckets, and running extremes
+
+Functions: `dense_rank_by`, `percent_rank_by`, `cume_dist_by`, `ntile`, `running_min`, `running_max`, `running_count`, `first_of`, `last_of`.
+
+Core jq: no window functions. A dense rank by hand is, per group, the number of distinct values at or below the row's; the rows come out grouped and sorted, not in the order they came in. A running maximum is a `foreach` that has to remember to skip nulls.
+
+```jq
+[{g: "a", v: 4}, {g: "a", v: 2}, {g: "a", v: 4}, {g: "a", v: 7}] | [(group_by(.g) | map((map(.v) | unique) as $u | sort_by(.v) | map(.v as $v | . + {dr: ([$u[] | select(. <= $v)] | length)})) | add | map([.v, .dr])), (window(.g; .v; "dr"; dense_rank_by(.v)) | map([.v, .dr]))]
+```
+
+```json
+[[[2,1],[4,2],[4,2],[7,3]],[[4,2],[2,1],[4,2],[7,3]]]
+```
+
+What the library adds: the same ranks with the rows left in input order; the largest first by ordering the window with `-.v`; and the other eight with SQL's rules for ties, nulls and buckets that do not divide evenly, each checked against DuckDB.
+
 ## Kept on purpose: `flatten_paths` and `unflatten_fields`
 
 Core jq has `[paths(scalars)]`, and for flattening to path names it is most of the answer. It was kept because it does not round-trip: the idiom drops an empty array or object (`d: []` above is missing from its names) and has no inverse, and an AI or a script that flattens to write a CSV and reads it back loses data without an error. The library's pair gives the same rows back (read-out page 65). This decision, asked for in the spec, is recorded in `docs/specs/75-core-jq-and-engines/spec.md`.

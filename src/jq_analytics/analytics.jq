@@ -495,7 +495,7 @@ def ntile($n):
   if ($n | type) != "number" or $n < 1 or $n != ($n | floor) then error("ntile: $n is \($n | tojson), not a positive whole number")
   else length as $len | ($len / $n | floor) as $size | ($len % $n) as $extra
     | [range($len) as $i | if $i < $extra * ($size + 1) then ($i / ($size + 1) | floor) + 1
-                           else $extra + ((($i - $extra * ($size + 1)) / (if $size == 0 then 1 else $size end)) | floor) + 1 end] end;
+                           else $extra + (($i - $extra * ($size + 1)) / $size | floor) + 1 end] end;
 # running minimum, maximum and count of f from the partition's start to the row, nulls skipped; the
 # minimum and maximum are null until the first non-null value, the count 0
 def running_min(f): [foreach .[] as $r (null; ($r | f) as $v | if $v == null then . elif . == null or $v < . then $v else . end; .)];

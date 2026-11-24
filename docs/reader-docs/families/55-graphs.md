@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@29bf95f
+  - src/jq_analytics/analytics.jq@7551f4d
   - docs/reader-docs/families/notes/graphs.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -172,7 +172,7 @@ Step 3, `from_entries`: the pairs become one object, the result at the top.
 
 ### _adj: the definition
 
-`_adj/2`, lines 655 to 656:
+`_adj/2`, lines 681 to 682:
 
 ```jq
 # node (as JSON text) -> the nodes its edges lead to, in input order
@@ -249,7 +249,7 @@ After the loop, `[.seen[]] | sort_by(.[0])` puts the five records in position or
 
 ### _search: the definition
 
-`_search/2`, lines 658 to 671:
+`_search/2`, lines 684 to 697:
 
 ```jq
 # breadth-first search from $start: the nodes reached, the start first, in the order met, as
@@ -312,7 +312,7 @@ Two values. From `compile` the build can go on to `test` and then `package`. Fro
 
 ### reachable and the others: the definition
 
-`reachable/3`, lines 673 to 676:
+`reachable/3`, lines 699 to 702:
 
 ```jq
 # reachable: every node that can be reached from $start along directed edges from -> to, at any
@@ -323,7 +323,7 @@ def reachable(from; to; $start): _table("reachable"; "the input") | _adj(from; t
 
 Built into jq: `map`. From this library: `_adj`, `_search`, `_table`.
 
-`hops/3`, lines 678 to 681:
+`hops/3`, lines 704 to 707:
 
 ```jq
 # hops: one row per node that can be reached from $start along directed edges, the start itself
@@ -402,7 +402,7 @@ Step 3: `reverse` turns goal to start into start to goal, and the goal's `hops` 
 
 ### shortest_path: the definition
 
-`shortest_path/4`, lines 683 to 692:
+`shortest_path/4`, lines 709 to 718:
 
 ```jq
 # shortest_path, four arguments: the route from $start to $goal with the fewest edges, as
@@ -513,7 +513,7 @@ Step 4: the path is read from `d` as in the four-argument form, following each n
 
 ### shortest_path: the definition
 
-`shortest_path/5`, lines 694 to 721:
+`shortest_path/5`, lines 720 to 747:
 
 ```jq
 # shortest_path, five arguments: the route with the lowest total weight (weights are numbers >= 0;
@@ -625,7 +625,7 @@ Step 3: all six nodes were given a level, so there is no cycle, and the rows are
 
 ### topo_order: the definition
 
-`topo_order/2`, lines 723 to 746:
+`topo_order/2`, lines 749 to 772:
 
 ```jq
 # topo_order: a dependency order of the nodes of a directed graph. One row per node: {node, level},
@@ -726,7 +726,7 @@ Step 3: each member is labelled with the node that started its search, and the r
 
 ### components: the definition
 
-`components/2`, lines 748 to 759:
+`components/2`, lines 774 to 785:
 
 ```jq
 # components: connected groups, edges read as undirected. One row per node: {node, component},

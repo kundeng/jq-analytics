@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@29bf95f
+  - src/jq_analytics/analytics.jq@7551f4d
   - docs/reader-docs/families/notes/approximate-matching.md@0099bec
 generated_by: tools/readout.py
 ---
@@ -147,7 +147,7 @@ Step 2: for each position but the last, the slice of two code points starting th
 
 ### _bigrams and the others: the definition
 
-`_bigrams/0`, lines 1652 to 1655:
+`_bigrams/0`, lines 1678 to 1681:
 
 ```jq
 # the distinct two-character slices of a string, sorted
@@ -158,7 +158,7 @@ def _bigrams:
 
 Built into jq: `error`, `explode`, `implode`, `length`, `range`, `tojson`, `type`, `unique`.
 
-`_dice/2`, lines 1656 to 1658:
+`_dice/2`, lines 1682 to 1684:
 
 ```jq
 def _dice($x; $y):
@@ -216,7 +216,7 @@ Both arguments are filters, run on the input of `similarity`. In `map(similarity
 
 ### similarity: the definition
 
-`similarity/2`, lines 1660 to 1669:
+`similarity/2`, lines 1686 to 1695:
 
 ```jq
 # similarity: how alike two strings are, from 0 to 1: the Dice coefficient over their distinct
@@ -332,7 +332,7 @@ Step 4: the left row gets the field: `{similarity: 0.75, row: the web02 row}`, o
 
 ### join_fuzzy: the definition
 
-`join_fuzzy/7`, lines 1671 to 1687:
+`join_fuzzy/7`, lines 1697 to 1713:
 
 ```jq
 # join_fuzzy (left outer): each left row with field $as holding {similarity, row} for the right row

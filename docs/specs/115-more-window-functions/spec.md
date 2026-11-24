@@ -1,7 +1,7 @@
 ---
 spec_id: 115-more-window-functions
-status: ACTIVE
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-23
 until: null
 epic: windows
@@ -107,9 +107,10 @@ The hand-worked cases pin what the fixture cannot: the seven rows above, one row
 
 - [x] 1. Design section with worked cases; R1 to R3 with DuckDB cases. Three DuckDB cases over 20 rows of three keys (ascending with ties, nulls first, descending) and four hand-worked ones (no gaps, one row, peers counted, an empty partition).
 - [x] 2. R4 to R6 with DuckDB cases. Two DuckDB cases (`ntile(3)` and `ntile(4)`; the running three with `first_value` and `last_value`) and six hand-worked ones (the extra rows first, more buckets than rows, an empty partition, the two errors, nulls before the first value, the ends of an empty and a one-row partition).
-- [ ] 3. Read-out notes (windows page), README, skill, matrix, version.
+- [x] 3. Read-out notes (windows page), README, skill, matrix, version. Four notes on page 35 (twenty definitions there now, each example run on jq 1.7.1, jq 1.8.2, gojq and jaq), a README entry with a generated example, a skill row and the rank rule extended to the three new rank functions, a matrix row, a section on `docs/core-jq.md`, the window limit in the conventions and the README, the release-notes draft's counts, CHANGELOG, version 0.21.0 (committed, not tagged or pushed).
 
 ## Log
 
 - 2026-11-21. Drafted for completeness against SQL's window family; nothing in the survey asks for it.
 - 2026-11-23. Started. The nine functions and their cases were written on 2026-11-21 and left uncommitted. Two were rewritten before the first commit: `dense_rank_by` and `cume_dist_by` grouped by the value and so ranked ascending whatever the window's order; a window ordered by `-.w` now ranks the largest first, as `rank_by` does, checked against DuckDB's `ORDER BY w DESC`. 319 cases pass on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0.
+- 2026-11-23. Shipped as 0.21.0: 319 cases (15 call these functions, 5 of them answered by DuckDB), equal on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0 (`tests/run_tests.py`); 136 public functions. R1 to R6 each have a DuckDB case: R1 to R3 in `window_ranks.sql`, `window_ranks_nulls.sql` and `window_ranks_desc.sql`, R4 in `window_ntile.sql`, R5 and R6 in `window_running.sql`. Also run and passing: `tools/readout.py`, `tools/reference_examples.py`, `tools/skill_build.py`, `tools/check_core_jq.py`, `tools/check_primer.py` on the primer, the shapes page, the core-jq page and the cookbook recipe, and `tools/engine_differences.py --check`. Not done here: the project board, which the coordinating session updates.

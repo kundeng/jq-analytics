@@ -290,6 +290,10 @@ on the left: the left row alone. Right rows with a null key or time are dropped.
 | `window(part; ord; $col; wf)` | Adds one column to a table, computed per partition in a chosen order, and returns the rows in the order they came in |
 | `row_number` | 1, 2, 3 and so on for the rows of a partition, in its order |
 | `rank_by(f)` | SQL's `RANK()`: rows with the same value share a rank, and the next rank skips |
+| `dense_rank_by(f)`, `percent_rank_by(f)`, `cume_dist_by(f)` | Three more ways to say where a row stands among the rows of its partition, beside `rank_by` |
+| `ntile($n)` | Splits the rows of a partition, in their order, into `$n` buckets of as equal a size as possible, numbered from 1 |
+| `running_min(f)`, `running_max(f)`, `running_count(f)` | The smallest value, the largest value and the number of values from the start of the partition up to each row |
+| `first_of(f)`, `last_of(f)` | The value of the partition's first row, or of its last row, on every row |
 | `lag(f; $k)`, `lead(f; $k)` | The value from the row `$k` places before the current one (`lag`) or after it (`lead`) |
 | `running_sum(f)` | The sum of a value from the start of the partition up to each row |
 | `moving_mean(f; $n)` | The mean of a value over the current row and the `$n - 1` rows before it |
@@ -317,6 +321,48 @@ window value functions: input is one sorted partition (array of rows)
 rank with gaps (SQL RANK) by f over the partition's order: tied f values share a rank
 (a row's rank is its position plus one, minus the earlier rows that share its value; grouping
 once gives that count for every row, where counting per row took the square of the partition)
+```
+
+`dense_rank_by(f)`
+
+```text
+dense_rank_by: the rank among the distinct values of f, ties sharing a rank and no gaps (1, 1, 2).
+The rows are read in the partition's order and the rank goes up by one each time f changes, so,
+as for rank_by, the window must be ordered by f (ascending or descending); a null f is a value.
+```
+
+`percent_rank_by(f)`
+
+```text
+percent_rank_by: (rank - 1) / (rows - 1), rank as rank_by gives it; 0 for a partition of one row
+```
+
+`cume_dist_by(f)`
+
+```text
+cume_dist_by: the share of the partition's rows at or before this row in the partition's order, rows
+with the same f included. Read from the end, a row's rank counts the rows at or after it, so the
+rows at or before it are the rest plus the rows that share its f.
+```
+
+`ntile($n)`
+
+```text
+ntile: the rows in order split into $n buckets numbered from 1; when the rows do not divide evenly
+the first buckets get the extra row (SQL's NTILE). $n must be a positive whole number.
+```
+
+`running_min(f)`
+
+```text
+running minimum, maximum and count of f from the partition's start to the row, nulls skipped; the
+minimum and maximum are null until the first non-null value, the count 0
+```
+
+`first_of(f)`
+
+```text
+first_of and last_of: f of the partition's first (last) row on every row, over the whole partition
 ```
 
 `running_sum(f)`

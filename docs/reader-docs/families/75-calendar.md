@@ -2,7 +2,7 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@29bf95f
+  - src/jq_analytics/analytics.jq@7551f4d
   - docs/reader-docs/families/notes/calendar.md@29bf95f
 generated_by: tools/readout.py
 ---
@@ -136,7 +136,7 @@ Step 3, the round trip: the number is printed back as a date and compared with t
 
 ### _cal_bad and the others: the definition
 
-`_cal_bad/1`, line 1344:
+`_cal_bad/1`, line 1370:
 
 ```jq
 def _cal_bad($who): error("\($who): \(tojson) is not a date (YYYY-MM-DD)");
@@ -144,7 +144,7 @@ def _cal_bad($who): error("\($who): \(tojson) is not a date (YYYY-MM-DD)");
 
 Built into jq: `error`, `tojson`.
 
-`_cal_date/1`, lines 1345 to 1351:
+`_cal_date/1`, lines 1371 to 1377:
 
 ```jq
 # "YYYY-MM-DD" as epoch seconds of that day's midnight UTC; an impossible date (2026-02-30) is an error
@@ -189,7 +189,7 @@ Input: a year. `_cal_iso_weeks` gives the number of ISO weeks in it, 52 or 53. `
 
 ### _cal_p and the others: the definition
 
-`_cal_p/0`, line 1352:
+`_cal_p/0`, line 1378:
 
 ```jq
 def _cal_p: (. + (. / 4 | floor) - (. / 100 | floor) + (. / 400 | floor)) % 7;
@@ -197,7 +197,7 @@ def _cal_p: (. + (. / 4 | floor) - (. / 100 | floor) + (. / 400 | floor)) % 7;
 
 Built into jq: `floor`.
 
-`_cal_iso_weeks/0`, line 1353:
+`_cal_iso_weeks/0`, line 1379:
 
 ```jq
 def _cal_iso_weeks: if _cal_p == 4 or ((. - 1) | _cal_p) == 3 then 53 else 52 end;   # ISO weeks in year .
@@ -228,7 +228,7 @@ A number as text of at least two digits, for `2026-03` and `2026-W09`.
 
 ### _cal_pad2: the definition
 
-`_cal_pad2/0`, line 1354:
+`_cal_pad2/0`, line 1380:
 
 ```jq
 def _cal_pad2: if . < 10 then "0\(.)" else tostring end;
@@ -292,7 +292,7 @@ Step 1: the offset in force at `$m` is -18000 seconds (five hours behind), so th
 
 ### _cal_midnight: the definition
 
-`_cal_midnight/1`, lines 1355 to 1357:
+`_cal_midnight/1`, lines 1381 to 1383:
 
 ```jq
 # the moment whose local clock in zone $z reads the UTC date of the input at 00:00; the second step
@@ -430,7 +430,7 @@ Step 5: `start` is `_cal_midnight` of `$m` and `end` is `_cal_midnight` of `$m +
 
 ### calendar: the definition
 
-`calendar/3`, lines 1359 to 1390:
+`calendar/3`, lines 1385 to 1416:
 
 ```jq
 # calendar: one row per day from $from to $to inclusive (both "YYYY-MM-DD"), ignoring its input:
@@ -469,7 +469,7 @@ def calendar($from; $to; $zone):
 
 Built into jq: `error`, `floor`, `gmtime`, `range`, `round`, `strftime`, `tojson`, `type`. From this library: `_cal_date`, `_cal_iso_weeks`, `_cal_midnight`, `_cal_pad2`, `tz`.
 
-`calendar/2`, line 1391:
+`calendar/2`, line 1417:
 
 ```jq
 def calendar($from; $to): calendar($from; $to; "UTC");
@@ -535,7 +535,7 @@ An unknown option, a start month outside 1 to 12, a weekend that is not weekday 
 
 ### business_calendar: the definition
 
-`business_calendar/3`, lines 1393 to 1420:
+`business_calendar/3`, lines 1419 to 1446:
 
 ```jq
 # business_calendar: calendar($from; $to; zone) with a fiscal year and business days. $opts is an
@@ -626,7 +626,7 @@ A table of days with the same rules (`dayofweek` not in the weekend, date not in
 
 ### _bc_check and the others: the definition
 
-`_bc_check/2`, lines 1422 to 1428:
+`_bc_check/2`, lines 1448 to 1454:
 
 ```jq
 # the part of a business calendar a date function reads: its days in order, and the date within it
@@ -640,7 +640,7 @@ def _bc_check($who; $d):
 
 Built into jq: `all`, `error`, `has`, `length`, `not`, `tojson`. From this library: `_table`.
 
-`business_days_between/3`, lines 1430 to 1437:
+`business_days_between/3`, lines 1456 to 1463:
 
 ```jq
 # business_days_between: the business days from $from up to, not including, $to, counted in the
@@ -655,7 +655,7 @@ def business_days_between($from; $to; $cal):
 
 Built into jq: `gmtime`, `length`, `select`, `strftime`. From this library: `_bc_check`, `_cal_date`.
 
-`add_business_days/3`, lines 1439 to 1449:
+`add_business_days/3`, lines 1465 to 1475:
 
 ```jq
 # add_business_days: the date $n business days after $date (before when $n is negative), from the
