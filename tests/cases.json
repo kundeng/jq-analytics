@@ -4192,5 +4192,11 @@
     "input": "tests/fixtures/cases/graphql_connection.json",
     "jq": "rows_from_connection(.data.repository.pullRequests; true)\n| map({number, author: .author.login, created_at: .createdAt,\n       reviews_known: (.reviews != null),\n       reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)})\n| unnest_outer(.reviews; \"review\")\n| map(.reviewed_at = .review.submittedAt | del(.reviews, .review))\n| cast_columns({created_at: \"timestamp\", reviewed_at: \"timestamp\"})\n| group_agg({number, author, created_at, reviews_known};\n    {first_review_at: (map(.reviewed_at) | min_nonnull)})\n| map(.hours = time_between(.created_at; .first_review_at; \"h\"))\n| group_agg({author};\n    (map(.hours)) as $hours\n    | {prs: length, reviewed: ($hours | count_nonnull), median_hours: ($hours | median),\n       waiting: (map(select(.reviews_known and .hours == null)) | length),\n       unknown: (map(select(.reviews_known | not)) | length)})",
     "sql": "case_graphql_connection.sql"
+  },
+  {
+    "name": "case_list_then_detail",
+    "input": "tests/fixtures/cases/list_then_detail.json",
+    "jq": ".ticket_list.tickets as $listed\n| (.ticket_details | map(select(.response.error == null)) | rows_from_calls(.response.ticket)) as $tickets\n| (.inventory_pages | rows_from_pages(.value; .serialNumber)) as $devices\n| {by_model: ($tickets | join_left($devices; .device_serial; .serialNumber)\n              | map(select(.model != null)) | group_agg({model}; {tickets: length})),\n   no_device: (($tickets | join_anti($devices; .device_serial; .serialNumber)\n                | map({id, why: (if .device_serial == null then \"no device on the ticket\"\n                                 else \"device \\(.device_serial) is not in the inventory\" end)}))\n               + ($listed | join_anti($tickets; .id; .id) | map({id, why: \"the detail call failed\"}))\n               | sort_by(.id))}",
+    "sql": "case_list_then_detail.sql"
   }
 ]

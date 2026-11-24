@@ -1,0 +1,29 @@
+{
+ "ticket_list": {"total": 7, "tickets": [
+  {"id": 501, "subject": "Screen flickers"},
+  {"id": 502, "subject": "Battery drains"},
+  {"id": 503, "subject": "Dock not detected"},
+  {"id": 504, "subject": "Password reset"},
+  {"id": 505, "subject": "Keyboard key stuck"},
+  {"id": 506, "subject": "Screen flickers again"},
+  {"id": 507, "subject": "Fan noise"}
+ ]},
+ "ticket_details": [
+  {"request": {"method": "GET", "path": "/tickets/501"}, "response": {"ticket": {"id": 501, "status": "open", "device_serial": "SN-1001"}}},
+  {"request": {"method": "GET", "path": "/tickets/502"}, "response": {"ticket": {"id": 502, "status": "closed", "device_serial": "SN-1002"}}},
+  {"request": {"method": "GET", "path": "/tickets/503"}, "response": {"ticket": {"id": 503, "status": "open", "device_serial": "SN-1003"}}},
+  {"request": {"method": "GET", "path": "/tickets/504"}, "response": {"ticket": {"id": 504, "status": "closed", "device_serial": null}}},
+  {"request": {"method": "GET", "path": "/tickets/505"}, "response": {"error": {"code": 404, "message": "Ticket 505 not found"}}},
+  {"request": {"method": "GET", "path": "/tickets/506"}, "response": {"ticket": {"id": 506, "status": "open", "device_serial": "SN-1001"}}},
+  {"request": {"method": "GET", "path": "/tickets/507"}, "response": {"ticket": {"id": 507, "status": "open", "device_serial": "SN-9999"}}}
+ ],
+ "inventory_pages": [
+  {"value": [
+    {"serialNumber": "SN-1001", "model": "Laptop 14", "site": "North"},
+    {"serialNumber": "SN-1002", "model": "Laptop 14", "site": "South"}],
+   "@odata.nextLink": "https://inventory.example/v1/devices?$skiptoken=p2"},
+  {"value": [
+    {"serialNumber": "SN-1003", "model": "Dock D2", "site": "North"},
+    {"serialNumber": "SN-1004", "model": "Monitor 27", "site": "South"}]}
+ ]
+}

@@ -95,6 +95,20 @@ The other four cases have the same table below, each written before its page.
 
 The plain-jq attempt walks both connections in one expression (`.reviews.nodes[]?` inside the object): ana 4 pull requests and 14.5 hours, bo 3 and 9, cy absent.
 
+### Case 3, stage by stage
+
+| Stage | Input | Function | Output |
+|---|---|---|---|
+| 1. Look | one document of three kinds of reply (`list_then_detail.json`) | `type_outline` | three envelopes; `response` has `error?` or `ticket?`; `device_serial` is `null\|string` |
+| 2. Listed tickets | `ticket_list` | plain jq, `.ticket_list.tickets` | 7 rows of id and subject |
+| 3. Ticket rows | `ticket_details`, 7 `{request, response}` records | `rows_from_calls(.response.ticket)`, after a plain `select` that sets the failed call aside | an error naming call 5 and quoting its message; then 6 rows with `request_method` and `request_path` |
+| 4. Device rows | `inventory_pages`, rows under `value` | `rows_from_pages(.value; .serialNumber)` | 4 devices |
+| 5. Tickets with their device | tickets, devices | `join_left` on the serial number | 6 rows, 4 with a model; a null serial and an unknown serial kept without one |
+| 6. Tickets per model | joined rows | `group_agg` | Laptop 14: 3, Dock D2: 1 |
+| 7. Tickets with no device | tickets, devices, listed tickets | `join_anti` twice, a plain `if` for the reason | 504 no device on the ticket, 505 the detail call failed, 507 device not in the inventory |
+
+The plain-jq attempt (an index of devices, a lookup per ticket with `// ""`, `group_by`) prints a `null` model with 3 tickets: the failed call counted as a ticket, and two different reasons merged.
+
 ### How a case page is run
 
 `tools/check_primer.py` reads three directives, written as jq comments at the top of a block: `# input: <file>` (the program reads that fixture instead of running with `-n`), `# name: <name>`, and `# after: <name>` (the program is the named block's program, a pipe, then this block). A line `<!-- output: <name> -->` above a json block shows a named block's output at another place, which is how the answer stands before the program. `--write` fills every json block from a run after checking that the engines agree. `docs/reader-docs/teaching/cases/cases.json` is the one list of case, page, functions and test case: the check holds each page to it (the functions the page calls, the program of its test case, its links), and `tools/readout.py` writes the "Used in" lines from it.
@@ -117,7 +131,7 @@ The page check on each engine with no difference; the five answers in the test r
 - [ ] 2. Cases
   - [x] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
   - [x] 2.2 Case 2, GraphQL connection (R3).
-  - [ ] 2.3 Case 3, list then detail and a second system (R4).
+  - [x] 2.3 Case 3, list then detail and a second system (R4).
   - [ ] 2.4 Case 4, side-loaded records (R5).
   - [ ] 2.5 Case 5, aggregation buckets (R6).
 - [ ] 3. Links and the outline
@@ -133,3 +147,4 @@ The page check on each engine with no difference; the five answers in the test r
 - 2026-11-23: task 2.2. Case 2: `02-graphql-connection.md`, 12 blocks, 0 differences on three engines; test case `case_graphql_connection` equals `tests/sql/case_graphql_connection.sql` on five engines.
 - Gaps found:
   - Case 2, stage 3 (unwrap the inner connection of each row): a pull request whose `reviews` came back null, with the reason in the reply's `errors`, cannot be passed to `rows_from_connection(.reviews)` or `rows_from_connection(.reviews; true)` on the row; both stop with `rows_from_connection: reply 1 has no connection at that path`, because `true` only forgives a missing connection when the same input holds an `errors` array. The page uses hand-written jq: `reviews: (if .reviews == null then [] else rows_from_connection(.reviews) end)`, with `reviews_known: (.reviews != null)` beside it.
+- 2026-11-23: task 2.3. Case 3: `03-list-then-detail.md`, 12 blocks, 0 differences on three engines; test case `case_list_then_detail` equals `tests/sql/case_list_then_detail.sql` on five engines. No gap: setting the failed call aside is one plain `select`, which the page shows as the program's decision.

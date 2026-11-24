@@ -1,4 +1,5 @@
 [
  {"case": 1, "page": "01-paged-rest.md", "title": "a paged REST reply to a median per group", "functions": ["type_outline", "rows_from_pages", "check_where", "check_rows", "one_of", "quality_report", "replace_where", "cast_columns", "time_between", "group_agg", "count_nonnull", "median"], "test": "case_paged_rest"},
- {"case": 2, "page": "02-graphql-connection.md", "title": "a GraphQL connection, with a connection inside it, to a time to first review", "functions": ["type_outline", "rows_from_connection", "unnest_outer", "cast_columns", "group_agg", "min_nonnull", "time_between", "count_nonnull", "median"], "test": "case_graphql_connection"}
+ {"case": 2, "page": "02-graphql-connection.md", "title": "a GraphQL connection, with a connection inside it, to a time to first review", "functions": ["type_outline", "rows_from_connection", "unnest_outer", "cast_columns", "group_agg", "min_nonnull", "time_between", "count_nonnull", "median"], "test": "case_graphql_connection"},
+ {"case": 3, "page": "03-list-then-detail.md", "title": "a list call, a call per item, and a second system, to a count per device model", "functions": ["type_outline", "rows_from_calls", "rows_from_pages", "join_left", "join_anti", "group_agg"], "test": "case_list_then_detail"}
 ]
