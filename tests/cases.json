@@ -3421,5 +3421,378 @@
     "input": "tests/fixtures/readings_gaps.json",
     "jq": "calendar(\"2026-01-01\"; \"2026-01-10\") as $c | add_business_days(\"2026-01-02\"; 1; $c)",
     "expect_error": "add_business_days: the calendar has no is_business_day"
+  },
+  {
+    "name": "one_of_markers",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_one_of.sql",
+    "jq": "map(.temp | one_of([\"N/A\", \"NA\", \"9999\"]))"
+  },
+  {
+    "name": "one_of_compares_json_values",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "[(\"9999\" | one_of([9999])), (9999 | one_of([9999, \"x\"])), (null | one_of([null])), (null | one_of([])), ([1, 2] | one_of([[1, 2]])), ({a: 1, b: 2} | one_of([{b: 2, a: 1}])), (false | one_of([0, null]))]",
+    "expect_value": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "name": "one_of_not_a_list_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "\"x\" | one_of(\"x\")",
+    "expect_error": "one_of: the values are a string, not a list"
+  },
+  {
+    "name": "check_where_list_of_fields",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_check_where.sql",
+    "jq": "check_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); \"missing marker\")"
+  },
+  {
+    "name": "check_where_one_field_out_of_range",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_check_where_range.sql",
+    "jq": "check_where(\"temp\"; (tonumber? // null) as $n | $n != null and $n != 9999 and ($n < -60 or $n > 60); \"out of range\")"
+  },
+  {
+    "name": "check_where_missing_field_is_passed_null",
+    "input": "tests/fixtures/quality_missing.json",
+    "sql": "quality_check_where_missing.sql",
+    "jq": "check_where(\"temp\"; . == null; \"no value\")"
+  },
+  {
+    "name": "check_where_order_follows_the_field_list",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ".[1:2] | check_where([\"opened\", \"temp\", \"nope\"]; true; \"all\") | map([.row, .field, .value])",
+    "expect_value": [
+      [
+        1,
+        "opened",
+        "2026-02-30 00:00:00"
+      ],
+      [
+        1,
+        "temp",
+        "N/A"
+      ],
+      [
+        1,
+        "nope",
+        null
+      ]
+    ]
+  },
+  {
+    "name": "check_where_nothing_picked_is_empty",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "[check_where(\"temp\"; . == \"none such\"; \"r\"), check_where([]; true; \"r\"), check_where(\"temp\"; empty; \"r\")]",
+    "expect_value": [
+      [],
+      [],
+      []
+    ]
+  },
+  {
+    "name": "check_where_predicate_with_several_outputs",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "check_where(\"id\"; (. == 1, . == 2), null; \"r\") | map(.row)",
+    "expect_value": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "check_where_does_not_change_the_table",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ". as $t | (check_where(\"temp\"; one_of([\"N/A\", \"NA\", \"9999\"]); \"m\") | length) as $n | [$n, (. == $t), (map(.temp) | map(select(one_of([\"N/A\", \"NA\", \"9999\"]))) | length)]",
+    "expect_value": [
+      2,
+      true,
+      2
+    ]
+  },
+  {
+    "name": "check_where_predicate_error_names_field_and_row",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try check_where([\"id\", \"temp\"]; test(\"N\"); \"r\") catch startswith(\"check_where: the predicate failed on field \\\"id\\\", row 1: \")",
+    "expect_value": true
+  },
+  {
+    "name": "check_where_predicate_error_on_a_later_row",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try check_where(\"temp\"; if . == \"9999\" then error(\"no markers here\") else false end; \"r\") catch .",
+    "expect_value": "check_where: the predicate failed on field \"temp\", row 3: no markers here"
+  },
+  {
+    "name": "check_where_not_a_table_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ".[0] | check_where(\"temp\"; true; \"r\")",
+    "expect_error": "check_where: the input is one object, not a table"
+  },
+  {
+    "name": "check_where_field_not_a_name_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "check_where(7; true; \"r\")",
+    "expect_error": "check_where: the field is 7, not a field name or a list of field names"
+  },
+  {
+    "name": "check_where_field_list_not_names_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try check_where([\"temp\", 2]; true; \"r\") catch .",
+    "expect_value": "check_where: the field is [\"temp\",2], not a field name or a list of field names"
+  },
+  {
+    "name": "check_where_rule_not_a_string_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "check_where(\"temp\"; true; 7)",
+    "expect_error": "check_where: the rule name is 7, not a string"
+  },
+  {
+    "name": "check_where_row_not_an_object_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "[{temp: 1}, \"x\"] | check_where(\"temp\"; true; \"r\")",
+    "expect_error": "check_where: row 2 is a string, not an object"
+  },
+  {
+    "name": "check_rows_closed_before_opened",
+    "input": "tests/fixtures/quality_tickets.json",
+    "sql": "quality_check_rows.sql",
+    "jq": "check_rows(.closed != null and .closed < .opened; \"closed before opened\")"
+  },
+  {
+    "name": "check_rows_nothing_picked_is_empty",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "check_rows(.id > 99; \"r\")",
+    "expect_value": []
+  },
+  {
+    "name": "check_rows_predicate_error_names_the_row",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "try check_rows(.closed | test(\"^2026\"); \"r\") catch startswith(\"check_rows: the predicate failed on row 3: \")",
+    "expect_value": true
+  },
+  {
+    "name": "check_rows_not_a_table_error",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": ".[0] | check_rows(true; \"r\")",
+    "expect_error": "check_rows: the input is one object, not a table"
+  },
+  {
+    "name": "check_rows_rule_not_a_string_error",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "check_rows(true; null)",
+    "expect_error": "check_rows: the rule name is null, not a string"
+  },
+  {
+    "name": "check_rows_row_not_an_object_error",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "[1] | check_rows(true; \"r\")",
+    "expect_error": "check_rows: row 1 is a number, not an object"
+  },
+  {
+    "name": "quality_report_worked_example",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_report.sql",
+    "jq": "(check_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); \"missing marker\") + check_where(\"temp\"; type == \"string\" and . != \"\" and (one_of([\"N/A\", \"9999\"]) | not) and (test(\"^-?[0-9]+(\\\\.[0-9]+)?$\") | not); \"not a number\") + check_where(\"temp\"; (tonumber? // null) as $n | $n != null and $n != 9999 and ($n < -60 or $n > 60); \"out of range\")) | quality_report"
+  },
+  {
+    "name": "quality_report_cap_of_10_values",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_report_cap.sql",
+    "jq": "[range(0; 30) | {v: \"m\\(. % 25)\"}] | check_where(\"v\"; true; \"all\") | quality_report"
+  },
+  {
+    "name": "quality_report_with_check_columns_and_check_unique",
+    "input": "tests/fixtures/quality_numbers.json",
+    "sql": "quality_report_mixed.sql",
+    "jq": "(check_columns({n: {max: 100, nullable: false}}) + check_where(\"n\"; . != null and . < 0; \"negative\") + check_unique(.id)) | quality_report"
+  },
+  {
+    "name": "quality_report_of_row_checks",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "check_rows(.closed != null and .closed < .opened; \"closed before opened\") | quality_report | map({field, rule, count, distinct, rows, ids: (.values | map(.id))})",
+    "expect_value": [
+      {
+        "field": null,
+        "rule": "closed before opened",
+        "count": 2,
+        "distinct": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "ids": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quality_report_object_values_same_order_on_every_engine",
+    "input": "tests/fixtures/quality_tickets.json",
+    "jq": "[{row: 1, field: \"f\", rule: \"r\", value: {id: 2, a: 1}}, {row: 2, field: \"f\", rule: \"r\", value: {id: 1, a: 5}}, {row: 3, field: \"f\", rule: \"r\", value: {a: 1, id: 2}}] | quality_report | map({count, distinct, ids: (.values | map(.id))})",
+    "expect_value": [
+      {
+        "count": 3,
+        "distinct": 2,
+        "ids": [
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quality_report_empty",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "[] | quality_report",
+    "expect_value": []
+  },
+  {
+    "name": "quality_report_not_a_violation_row_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try ((check_where(\"temp\"; . == \"N/A\"; \"m\") + [{rule: \"m\", field: \"temp\"}]) | quality_report) catch .",
+    "expect_value": "quality_report: item 2 is {\"field\":\"temp\",\"rule\":\"m\"}, not a violation row {row, field, rule, value}"
+  },
+  {
+    "name": "quality_report_given_the_table_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "quality_report",
+    "expect_error": "quality_report: item 1 is "
+  },
+  {
+    "name": "quality_report_not_a_table_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ".[0] | quality_report",
+    "expect_error": "quality_report: the input is one object, not a table"
+  },
+  {
+    "name": "replace_where_markers_to_null",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_replace.sql",
+    "jq": "replace_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); null)"
+  },
+  {
+    "name": "replace_where_computed_from_the_old_value",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_replace_computed.sql",
+    "jq": "replace_where(\"temp\"; type == \"string\" and startswith(\" \"); ltrimstr(\" \"))"
+  },
+  {
+    "name": "replace_where_row_without_the_field",
+    "input": "tests/fixtures/quality_missing.json",
+    "jq": "replace_where(\"temp\"; . == null or . == \"N/A\"; \"none\") | map([.id, has(\"temp\"), .temp])",
+    "expect_value": [
+      [
+        1,
+        true,
+        "20"
+      ],
+      [
+        2,
+        false,
+        null
+      ],
+      [
+        3,
+        true,
+        "none"
+      ],
+      [
+        4,
+        true,
+        ""
+      ],
+      [
+        5,
+        true,
+        "none"
+      ],
+      [
+        6,
+        false,
+        null
+      ]
+    ]
+  },
+  {
+    "name": "replace_where_what_changed_is_the_check",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ". as $t | check_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); \"replaced\") as $c | replace_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); null) as $r | {cells: ($c | map([.row, .field])), now: [$c[] | $r[.row - 1][.field]], rows_that_differ: [range(0; $t | length) | select($t[.] != $r[.]) | . + 1]}",
+    "expect_value": {
+      "cells": [
+        [
+          2,
+          "temp"
+        ],
+        [
+          3,
+          "temp"
+        ],
+        [
+          4,
+          "opened"
+        ]
+      ],
+      "now": [
+        null,
+        null,
+        null
+      ],
+      "rows_that_differ": [
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "name": "replace_where_then_cast_still_stops_on_a_defect",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "replace_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); null) | cast_columns({opened: \"timestamp\", temp: \"number\"})",
+    "expect_error": "parse_ts: not a timestamp: "
+  },
+  {
+    "name": "quality_stage_check_replace_cast",
+    "input": "tests/fixtures/quality_raw.json",
+    "sql": "quality_stage.sql",
+    "jq": "replace_where([\"temp\", \"opened\"]; one_of([\"N/A\", \"NA\", \"9999\"]); null) | replace_where(\"temp\"; type == \"string\" and startswith(\" \"); ltrimstr(\" \")) | replace_where(\"opened\"; . == \"2026-02-30 00:00:00\"; null) | cast_columns({opened: \"timestamp\", temp: \"number\"})"
+  },
+  {
+    "name": "replace_where_predicate_error_names_field_and_row",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try replace_where(\"id\"; test(\"N\"); null) catch startswith(\"replace_where: the predicate failed on field \\\"id\\\", row 1: \")",
+    "expect_value": true
+  },
+  {
+    "name": "replace_where_no_replacement_value_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "try replace_where(\"temp\"; . == \"N/A\"; empty) catch .",
+    "expect_value": "replace_where: the replacement gave no value on field \"temp\", row 2"
+  },
+  {
+    "name": "replace_where_not_a_table_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": ".[0] | replace_where(\"temp\"; true; null)",
+    "expect_error": "replace_where: the input is one object, not a table"
+  },
+  {
+    "name": "replace_where_field_not_a_name_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "replace_where({temp: 1}; true; null)",
+    "expect_error": "replace_where: the field is "
+  },
+  {
+    "name": "replace_where_row_not_an_object_error",
+    "input": "tests/fixtures/quality_raw.json",
+    "jq": "[[1]] | replace_where(\"temp\"; true; null)",
+    "expect_error": "replace_where: row 1 is an array, not an object"
   }
 ]
