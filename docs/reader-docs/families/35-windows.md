@@ -2,8 +2,8 @@
 audience: readers of the library's code, and contributors
 status: published
 written_from:
-  - src/jq_analytics/analytics.jq@7551f4d
-  - docs/reader-docs/families/notes/windows.md@cc90c6f
+  - src/jq_analytics/analytics.jq@30ec5d5
+  - docs/reader-docs/families/notes/windows.md@30ec5d5
 generated_by: tools/readout.py
 ---
 
