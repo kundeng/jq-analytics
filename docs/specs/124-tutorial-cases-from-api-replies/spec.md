@@ -1,6 +1,6 @@
 ---
 spec_id: 124-tutorial-cases-from-api-replies
-status: DRAFT
+status: ACTIVE
 closed_as: null
 since: 2026-11-23
 until: null
@@ -69,17 +69,21 @@ flowchart LR
 
 | Stage | Input | Function | Output |
 |---|---|---|---|
-| 1. Look | three page replies | `type_outline` | the structure with types: `priority` is `number\|string`, `assigned_to` is a string or an object |
-| 2. Unwrap | three page replies | `rows_from_pages(.result; "sys_id")` | an error naming the `sys_id` on two pages; then, with the pages fetched in a stable order, one table |
-| 3. Check | the table, all text | `check_where` three times, `quality_report` | one row per field and rule: `closed_at` missing marker, `priority` not a number, close before open |
-| 4. Replace | the table | `replace_where(...; one_of(["N/A", ""]); null)` | markers as null; nothing else changed |
-| 5. Type | the table | `cast_columns` | timestamps as epoch seconds, `priority` a number |
-| 6. Measure | typed rows | `time_between(.opened_at; .closed_at; "d")` | days to close per row, null where still open |
-| 7. Answer | typed rows | `group_agg` with `median` and `count_nonnull` | a row per group: median days, closed, still open |
+| 1. Look | three page replies (`paged_rest_first_fetch.json`) | `type_outline` | the structure with types: `priority` is `number\|string`, `assigned_to` is a string or an object |
+| 2. Unwrap | the first fetch, then the second (`paged_rest.json`) | `rows_from_pages(.result; .sys_id)`, then plain `map({...})` for the five fields needed | an error naming `a06` on pages 1 and 2 (a row created between two calls moved the page boundary, and is itself on no page); on the second fetch, ordered by `sys_id`, one table of 10 rows |
+| 3. Check | the table, times as text | `check_where` twice, `check_rows` once, `quality_report` | one row per field and rule: `closed_at` no close time (rows 4, 9, 10), `priority` is text (4 cells), closed before opened (row 8) |
+| 4. Replace | the table | `replace_where(...; one_of(["N/A", ""]); null)`, and `replace_where("priority"; type == "string"; split(" ")[0])` | markers as null, `"3 - Moderate"` as `"3"`; nothing else changed |
+| 5. Type | the table | `cast_columns` | timestamps as epoch seconds, `priority` a number; on the table before stage 4 it stops on `"N/A"` |
+| 6. Measure | typed rows | `time_between(.opened_at; .closed_at; "d")`, then `replace_where("days"; . != null and . < 0; null)` | days to close per row, null where open or where the close is before the open |
+| 7. Answer | measured rows | `group_agg` with `median` and `count_nonnull` | a row per group: incidents, measured, median days (network 4, desktop 2, database 0.5); with the report of stage 3 as `left_out` |
 
-The page shows the table after each stage, and beside stage 7 the plain-jq attempt (`[.[].result[]] | group_by(.group) | map(... | add / length)`) with what it gets wrong on this reply: the repeated row counted twice, `"N/A"` failing the date parse or read as text, the mean reported as "typical".
+The page shows the table after each stage, and after stage 7 the plain-jq attempt (flatten, drop the rows whose close time is not a date, `add / length`) run on the first fetch, with what it gets wrong: network 6.5 (the repeated row counted twice, and a mean), database -0.25 (the negative duration), nothing about the rows left out; and `select(.priority <= 2)` counting 4 on the untyped table and 6 on the typed one.
 
-The replies, each stage's output and the final table are produced when the spec opens; the other four cases get the same table in this section before their pages are written.
+The other four cases have the same table below, each written before its page.
+
+### How a case page is run
+
+`tools/check_primer.py` reads three directives, written as jq comments at the top of a block: `# input: <file>` (the program reads that fixture instead of running with `-n`), `# name: <name>`, and `# after: <name>` (the program is the named block's program, a pipe, then this block). A line `<!-- output: <name> -->` above a json block shows a named block's output at another place, which is how the answer stands before the program. `--write` fills every json block from a run after checking that the engines agree. `docs/reader-docs/teaching/cases/cases.json` is the one list of case, page, functions and test case: the check holds each page to it (the functions the page calls, the program of its test case, its links), and `tools/readout.py` writes the "Used in" lines from it.
 
 ### Change map
 
@@ -95,9 +99,9 @@ The page check on each engine with no difference; the five answers in the test r
 ## Tasks
 
 - [ ] 1. Foundation
-  - [ ] 1.1 The page form (R1) and the tools taking case pages (R8); the index page.
+  - [x] 1.1 The page form (R1) and the tools taking case pages (R8); the index page.
 - [ ] 2. Cases
-  - [ ] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
+  - [x] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
   - [ ] 2.2 Case 2, GraphQL connection (R3).
   - [ ] 2.3 Case 3, list then detail and a second system (R4).
   - [ ] 2.4 Case 4, side-loaded records (R5).
@@ -110,3 +114,5 @@ The page check on each engine with no difference; the five answers in the test r
 ## Log
 
 - 2026-11-23: drafted at the owner's word ("yes, draft 124 before the alpha"; the cases are part of the tutorial). Placed before the alpha (125), which now depends on it.
+- 2026-11-23: ACTIVE. Case 1's stage table revised to what the page runs: the close-before-open rule needs two fields, so it is `check_rows`, not a third `check_where`; the first fetch is refused by `rows_from_pages` and a second fetch in a stable order is the input of the later stages.
+- 2026-11-23: tasks 1.1 and 2.1. `tools/check_primer.py` takes `# input`, `# name`, `# after` and output slots, writes outputs with `--write`, and holds a listed page to `cases.json`; the four pages it already checked give the same counts as before (primer 14, shapes 7, core-jq 23, cookbook 1; 0 differences). Case 1: `01-paged-rest.md`, 16 blocks, 0 differences on jq 1.7.1, gojq 0.12.20 and jaq 3.1.2; test case `case_paged_rest` equals `tests/sql/case_paged_rest.sql` in DuckDB on jq 1.7.1, jq 1.8.2, gojq, jaq and the Python package.

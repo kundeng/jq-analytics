@@ -4180,5 +4180,11 @@
     "input": "tests/fixtures/quality_raw.json",
     "jq": "[[1]] | replace_where(\"temp\"; true; null)",
     "expect_error": "replace_where: row 1 is an array, not an object"
+  },
+  {
+    "name": "case_paged_rest",
+    "input": "tests/fixtures/cases/paged_rest.json",
+    "jq": "rows_from_pages(.result; .sys_id)\n| map({sys_id, opened_at, closed_at, priority, group: .assignment_group}) as $rows\n| ($rows\n   | check_where(\"closed_at\"; one_of([\"N/A\", \"\"]); \"no close time\")\n     + check_rows((.closed_at | one_of([\"N/A\", \"\"]) | not) and .closed_at < .opened_at; \"closed before opened\")\n   | quality_report) as $report\n| $rows\n| replace_where(\"closed_at\"; one_of([\"N/A\", \"\"]); null)\n| replace_where(\"priority\"; type == \"string\"; split(\" \")[0])\n| cast_columns({opened_at: \"timestamp\", closed_at: \"timestamp\", priority: \"number\"})\n| map(.days = time_between(.opened_at; .closed_at; \"d\"))\n| replace_where(\"days\"; . != null and . < 0; null)\n| {by_group: group_agg({group};\n     (map(.days)) as $days\n     | {incidents: length, measured: ($days | count_nonnull), median_days: ($days | median)}),\n   left_out: ($report | map({rule, count, rows}))}",
+    "sql": "case_paged_rest.sql"
   }
 ]

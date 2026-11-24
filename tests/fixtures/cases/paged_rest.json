@@ -1,0 +1,18 @@
+[
+ {"result": [
+  {"sys_id": "a01", "opened_at": "2026-03-02 09:00:00", "closed_at": "2026-03-04 09:00:00", "priority": 2, "assignment_group": "network", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u1", "value": "u1"}},
+  {"sys_id": "a02", "opened_at": "2026-03-02 10:30:00", "closed_at": "2026-03-03 10:30:00", "priority": "3", "assignment_group": "desktop", "assigned_to": ""},
+  {"sys_id": "a03", "opened_at": "2026-03-03 08:00:00", "closed_at": "2026-03-07 08:00:00", "priority": 1, "assignment_group": "network", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u2", "value": "u2"}},
+  {"sys_id": "a04", "opened_at": "2026-03-03 14:00:00", "closed_at": "N/A", "priority": "3 - Moderate", "assignment_group": "desktop", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u3", "value": "u3"}}
+ ]},
+ {"result": [
+  {"sys_id": "a05", "opened_at": "2026-03-04 09:00:00", "closed_at": "2026-03-04 21:00:00", "priority": 2, "assignment_group": "database", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u4", "value": "u4"}},
+  {"sys_id": "a06", "opened_at": "2026-03-05 11:00:00", "closed_at": "2026-03-15 11:00:00", "priority": "1", "assignment_group": "network", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u1", "value": "u1"}},
+  {"sys_id": "a07", "opened_at": "2026-03-06 09:00:00", "closed_at": "2026-03-09 09:00:00", "priority": 3, "assignment_group": "desktop", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u3", "value": "u3"}},
+  {"sys_id": "a08", "opened_at": "2026-03-06 16:00:00", "closed_at": "2026-03-05 16:00:00", "priority": 2, "assignment_group": "database", "assigned_to": {"link": "https://desk.example/api/now/table/sys_user/u4", "value": "u4"}}
+ ]},
+ {"result": [
+  {"sys_id": "a09", "opened_at": "2026-03-09 08:00:00", "closed_at": "", "priority": "2", "assignment_group": "network", "assigned_to": ""},
+  {"sys_id": "a10", "opened_at": "2026-03-16 10:02:11", "closed_at": "", "priority": 4, "assignment_group": "desktop", "assigned_to": ""}
+ ]}
+]
