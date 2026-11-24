@@ -3,7 +3,7 @@ audience: readers of the library's code, and contributors
 status: published
 written_from:
   - src/jq_analytics/analytics.jq@9a86cc5
-  - docs/reader-docs/families/notes/time-zones-and-calendar.md@6510943
+  - docs/reader-docs/families/notes/time-zones-and-calendar.md@e4e453c
 generated_by: tools/readout.py
 ---
 
