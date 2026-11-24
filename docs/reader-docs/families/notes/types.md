@@ -1,21 +1,87 @@
 ### What it is for
 
-Two public definitions that turn text into typed values: `parse_ts` for one timestamp, `cast_columns` for the named columns of a table. Data from a CSV file, a log export or a ticketing system arrives with every value a string and an empty string where a value is missing; nothing can be added, compared by size or put on a clock until it is typed. This is usually the first stage of a program:
+The stage that takes a table of raw text to a typed table. Data from a CSV file, a log export or a ticketing system arrives with every value a string. Some cells are empty, some hold a marker the source uses for "missing" (`N/A`, `NA`, `9999`), and some are broken (a date that does not exist, a number with a leading space, a value out of range). Nothing can be added, compared by size or put on a clock until it is typed, and a marker that reaches the arithmetic as a number (a temperature of 9999) spoils every later mean.
+
+The stage is four steps, each its own function, run in this order:
+
+| Step | Functions | What it gives | Does it change the table |
+|---|---|---|---|
+| Check | `check_where`, `check_rows`, with `one_of` for membership tests | violation rows `{row, field, rule, value}`: the cells (or rows) a predicate picks, under a rule name the program chooses | no |
+| Report | `quality_report` | one row per field and rule: how many cells, which values, which rows | no |
+| Replace | `replace_where` | the table with the cells a predicate picks set to a new value | only those cells |
+| Cast | `cast_columns`, `parse_ts` | the table with the named columns typed; a value that does not read stops the program | the named columns |
+
+```mermaid
+flowchart LR
+  R["raw rows<br/>(all text)"] --> C["check_where, check_rows<br/>(table unchanged)"]
+  C --> V["violation rows<br/>{row, field, rule, value}"]
+  CC["check_columns, check_unique<br/>(Table checks page)"] --> V
+  V --> Q["quality_report"]
+  R --> P["replace_where<br/>(the program's choice)"]
+  P --> K["cast_columns"]
+  K --> T["typed table"]
+```
+
+A predicate is any jq filter. For a cell check it runs on the cell's value; for a row check, on the row. The library does not guess what a marker is: the program names it.
+
+One table is used through this page, five rows as a CSV file gives them:
+
+| id | temp | opened | what is in the row |
+|---|---|---|---|
+| 1 | `"21.5"` | `"2026-08-12 13:05:00"` | nothing wrong |
+| 2 | `"N/A"` | `"2026-02-30 00:00:00"` | a marker; a date that does not exist |
+| 3 | `"9999"` | `""` | a marker that is a well-formed number; an empty cell |
+| 4 | `" 12"` | `"NA"` | a number with a leading space; a marker |
+| 5 | `"-80"` | `"2026-08-13 09:00:00"` | a temperature out of range |
+
+**Check and report.** Three checks, each with its own rule name, joined with `+` and read as a report:
 
 ```jq run
-[{opened: "2026-08-12 13:30:00", hours: "2.5"}, {opened: "", hours: ""}]
-| cast_columns({hours: "number", opened: "timestamp"})
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| (check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "missing marker")
+   + check_where("temp"; type == "string" and . != "" and (one_of(["N/A", "9999"]) | not)
+                         and (test("^-?[0-9]+(\\.[0-9]+)?$") | not); "not a number")
+   + check_where("temp"; (tonumber? // null) as $n | $n != null and $n != 9999 and ($n < -60 or $n > 60); "out of range"))
+| quality_report
 ```
+
+Hand check: the markers are `"N/A"` in row 2 and `"9999"` in row 3 of `temp`, and `"NA"` in row 4 of `opened`. The only `temp` that is neither empty, nor a marker, nor shaped like a number is `" 12"` in row 4. The only number outside -60 to 60, 9999 left out, is -80 in row 5. The report says the same, and it tells a marker from a defect, because each check has its own rule name. The 30 February in row 2 is in no line: no predicate here asks about dates, and whether a date exists is what the cast answers.
+
+**Replace, then cast.** The program now decides. Here it turns the markers into null and leaves the rest:
+
+```jq run
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| replace_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); null)
+| try cast_columns({opened: "timestamp", temp: "number"}) catch .
+```
+
+The cast still stops, at row 2's 30 February. That is the cast doing its job: the date is a defect no marker rule covers, and so is row 4's `" 12"`. Once the program has said what to do with those two as well, the cast goes through:
+
+```jq run
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| replace_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); null)
+| replace_where("temp"; type == "string" and startswith(" "); ltrimstr(" "))
+| replace_where("opened"; . == "2026-02-30 00:00:00"; null)
+| cast_columns({opened: "timestamp", temp: "number"})
+```
+
+Every null in this table is one the program asked for by name, or an empty cell. Row 5's -80 is still there: the check reported it, and the program chose to keep it.
 
 `parse_ts` takes one string and gives seconds since 1970-01-01 UTC, the number every time function in the library reads. `cast_columns` takes a table and a schema (column name to `"number"`, `"timestamp"`, `"string"` or `"boolean"`) and gives the table back with those columns converted; other columns are untouched.
 
 ### The rules it keeps
 
-- **Missing is `""` or null, and becomes null.** Nothing else turns into null.
-- **Both refuse what they cannot read.** Neither returns a quiet null for a bad value: a timestamp in another layout, a date that does not exist (30 February), a number with a leading space, a boolean written `"yes"`, a type name that is not one of the four. The error quotes the value, and `cast_columns` names the column.
+- **A check never changes the table.** A marker stays in the data until a `replace_where` the program wrote removes it.
+- **Nothing becomes null unless the program says so.** Missing is `""` or null, and the cast turns those two into null. Every other null comes from a `replace_where`.
+- **A predicate picks a cell when any of its outputs is neither false nor null.** A predicate that gives no output picks nothing. An error inside a predicate stops the function and names the field and the row.
+- **Violations are rows of one shape,** `{row, field, rule, value}`, with `row` counted from 1 and `value` the cell as it is. `check_columns` gives the same shape, so its rows can be joined to these with `+` and reported together.
+- **The report is a table too:** one row per field and rule, in field then rule order, with at most 10 distinct values listed and all of them counted.
+- **Values are compared as JSON values.** `"9999"` and `9999` are different, so a marker is matched in the type it has in the data.
+- **What a replace changed is the check with the same arguments, run first.** `replace_where` has no second output.
+- **The cast refuses what it cannot read.** Neither `parse_ts` nor `cast_columns` returns a quiet null for a bad value: a timestamp in another layout, a date that does not exist (30 February), a number with a leading space, a boolean written `"yes"`, a type name that is not one of the four. The error quotes the value, and `cast_columns` names the column.
 - **No zone means UTC.** `parse_ts` reads `YYYY-MM-DD HH:MM:SS` or the same with `T`, an optional fraction of a second, and an optional `Z`, `±HH:MM` or `±HHMM`. A clock with an offset is converted to UTC; a clock without one is taken as UTC, which is how ticketing systems and log exports usually write wall-clock text. A fraction is kept.
 - **A number must look like a JSON number** before it is converted, so the answer is the same on every engine.
-- **A schema column that a row lacks is added as null**, so every row comes out with the same columns.
+- **A schema column that a row lacks is added as null** by the cast, so every row comes out with the same columns. `replace_where` does the opposite: a row without the field is left without it.
 - **Order:** rows keep their order, and each row keeps its fields.
 
 ### Beside core jq, SQL and pandas
@@ -36,12 +102,356 @@ SQL's `CAST(s AS TIMESTAMP)` and `CAST(s AS DOUBLE)` are the model: DuckDB refus
 
 pandas' `pd.to_datetime` refuses 30 February by default (`DateParseError: day is out of range for month`), but the common `errors="coerce"` turns it, and `""`, into `NaT` with no trace of which was which. `cast_columns` is the one-call form of pandas' `astype` with a dict, or Power Query's "Changed Type" step, with the rule that a failure stops the program.
 
+For the check and the replace, core jq has `select` and `|=`. `map(select(.temp == "N/A"))` finds the rows of one rule and says nothing of which row number or field; `map(.temp |= if . == "N/A" then null else . end)` replaces, and creates the field in rows that lack it. jq's `IN` is the membership test and is missing from jaq, which is why `one_of` exists.
+
+SQL finds the cells with `WHERE temp IN ('N/A', '9999')` and replaces them with `NULLIF(temp, 'N/A')` or `CASE WHEN ... THEN NULL ELSE temp END`; a report is `GROUP BY field, rule` over the violations. DuckDB's `read_csv(..., nullstr = ['N/A', 'NA'])` names markers while loading, and `store_rejects = true` keeps the rows it could not read in a table of their own. R has `na_if` and `replace_na`, and Power Query has `Table.ReplaceValue` with a replacer function: `replace_where` is that step with a predicate. pandas has `df.replace` and `df.mask`; its `na_values` argument to `read_csv` turns markers into `NaN` while loading, after which a marker and an empty cell can no longer be told apart.
+
 ### Decisions
 
 - **0.1.1 (2026-11-17).** A faster `parse_ts`: a 19-character timestamp takes a short path without the regular expression, which was the larger part of its cost on a big table.
 - **0.9.0 (2026-11-18, spec 55).** `parse_ts` refuses a date that does not exist (review finding 3): before, jq and gojq read `"2026-02-30 00:00:00"` as 2 March and jaq raised its own error. The fix prints the parsed moment back and compares, as `calendar` does. The cost of that check on the short path was measured at 200,000 rows and accepted. The same sprint stated, and pinned with a test, that `cast` adds a missing schema column as null (finding 4).
 - **0.10.0 (2026-11-18, spec 57).** `cast` was renamed `cast_columns`, because the old name did not say what it acts on. The old name is gone; there is no alias.
 - **Errors, not nulls, for bad values** follows the README's rule 4: a value silently turned into null is a row silently dropped from every later count.
+- **Spec 122 (2026-11-23, decision `docs/decisions/2026-11-23-03-error-values-beside-raising.md`).** The owner's frame: a quality check exists to produce a quality report, so its output is structured; the check takes predicate filters, and so does the replace; the cast comes after. Markers stay in the data until the program replaces them. The checks sit on this page, before `parse_ts`, so that the page reads in program order; `check_columns` and `check_unique` stay on the [Table checks](95-table-checks.md) page.
+- **Spec 122.** A `check_unique` row `{key, count, rows}` in the input of `quality_report` is read as one violation per row number, with field null and rule `"unique"`, so that all four kinds of check can go into one report.
+- **Spec 122.** The report sorts values by their JSON text with the keys of objects sorted. gojq writes an object's keys sorted and the other engines write them in the order given, so plain `tojson` would order rows differently from one engine to the next.
+
+## one_of/1
+<!-- code: 5dc615ea -->
+
+True when the input equals one of the listed values. It is SQL's `x IN (...)` and jq's `IN`, which jaq does not have. Most predicates given to the checks and to the replace are membership tests, so it is defined here.
+
+### The example
+
+```jq run
+["N/A", "9999", 9999, "21.5", null] | map(one_of(["N/A", "NA", "9999"]))
+```
+
+The string `"9999"` is on the list and the number 9999 is not: values are compared as JSON values, so a marker is matched in the type it has in the data. A CSV file gives strings; an API may give the number.
+
+### What is refused
+
+The argument must be a list. One value given bare is an error that shows what to write:
+
+```jq run
+"NA" | try one_of("NA") catch .
+```
+
+### The definition
+
+<!-- definition -->
+
+- `($values | type) != "array"`: the input check.
+- `. as $x | any($values[]; . == $x)`: the input under a name, then true as soon as one listed value equals it. `any` with two arguments stops at the first match. `==` compares whole JSON values, so a list or an object can be on the list too.
+
+## _fields/2, _rule/2, _picked/3
+<!-- code: 33925252 -->
+
+Three helpers the checks and the replace share: two read an argument, the third runs a predicate.
+
+### The example
+
+`_fields` gives the field argument as a list of names, whether one name or a list was written. `_rule` gives the rule name back when it is a string.
+
+```jq run
+_fields("check_where"; "temp"), _fields("check_where"; ["temp", "opened"]), _rule("check_where"; "missing marker")
+```
+
+`_picked` runs the predicate on its input and says whether the predicate picked it. A predicate may give several outputs or none. The input is picked when any output is neither false nor null.
+
+```jq run
+"N/A" | [_picked("demo"; "row 1"; . == "N/A"), _picked("demo"; "row 1"; false, null), _picked("demo"; "row 1"; empty), _picked("demo"; "row 1"; false, 0)]
+```
+
+The fourth is true because 0 is a value, as it is to jq's own `select`.
+
+### What is refused
+
+A field argument that is neither a string nor a list of strings, a rule name that is not a string, and an error inside the predicate. The last is raised again with the caller's name and the place, so the message says which cell stopped the check.
+
+```jq run
+(try _fields("check_where"; 7) catch .), (try _rule("check_where"; 7) catch .),
+("x" | try _picked("check_where"; "field \"temp\", row 3"; error("no")) catch .)
+```
+
+### The definition
+
+<!-- definition -->
+
+- `_fields`: `all($field[]; type == "string")` is true for an empty list too, and an empty list checks nothing.
+- `_picked($who; where; pred)`: `where` is a filter, not a `$` value. A `$` argument is worked out before the function runs, which would build the text "field ..., row ..." for every cell of the table; a filter argument is run only where it is used, here inside the `catch`.
+- `try [pred] catch error(...)`: all outputs of the predicate collected into a list. When the predicate raises an error, the `catch` raises a new one. Inside `catch`, `.` is the first error's message: a string is used as it is, and anything else is written as JSON.
+- `any(.[]; . != null and . != false)`: the truth rule of `select`, spelled out.
+
+## check_where/3
+<!-- code: af9f8467 -->
+
+The cells that a predicate picks, as violation rows. It is the `WHERE` of SQL turned into a list of findings: which row, which field, under which rule, holding which value. The table is not changed.
+
+### The example
+
+The markers in two columns of the page's table:
+
+```jq run
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "missing marker")
+```
+
+Three cells. Row 2's `temp`, row 3's `temp` and row 4's `opened` hold a marker. The rows are in row order; within a row, in the order the fields were listed.
+
+### Reading the call
+
+`check_where($field; pred; $rule)`:
+
+- `$field` is a field name, or a list of names, each checked in turn.
+- `pred` is a filter run on the cell's value, so `.` inside it is the value: `. == ""`, `one_of([...])`, `type == "string" and test("^ ")`.
+- `$rule` is the name that goes into each violation row. It is yours to choose, and it is what `quality_report` groups by.
+
+### A field the row lacks
+
+The predicate is given null, as everywhere in jq, so "no value" can be checked for a missing field and a null one together:
+
+```jq run
+[{id: 1, temp: "20"}, {id: 2}, {id: 3, temp: null}] | check_where("temp"; . == null; "no value")
+```
+
+### What is refused
+
+An input that is not a table, a row that is not an object, a field that is not a name or a list of names, a rule name that is not a string. An error inside the predicate stops the check and names the field and the row. Here the predicate compares only numbers and raises an error of its own on anything else:
+
+```jq run
+[{temp: 70}, {temp: 21}, {temp: "N/A"}]
+| try check_where("temp"; if type == "number" then . > 60 else error("not a number yet") end; "hot") catch .
+```
+
+A predicate that calls `test` on a number, or `tonumber` on `"N/A"`, stops the same way with the engine's own message after the place. Guard the type first (`type == "string" and test(...)`), or use `tonumber? // null`, as the out-of-range check at the top of the page does.
+
+### What happens inside, on the example
+
+Step 1, `to_entries`: each row with its position, counted from 0. The row number in a violation is the position plus 1.
+
+```jq run
+[{temp: "21.5"}, {temp: "N/A"}] | to_entries
+```
+
+Step 2: for each row, each field name in turn; the cell is `$r[$f]`. The pairs for row 2 of the example:
+
+```jq run
+{id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"} as $r | ["temp", "opened"] | map([., $r[.]])
+```
+
+Step 3: `select` keeps the pairs whose value the predicate picks, and each becomes a violation row. Of the two cells above, only `temp` holds a marker:
+
+```jq run
+["N/A", "2026-02-30 00:00:00"] | map(one_of(["N/A", "NA", "9999"]))
+```
+
+### The definition
+
+<!-- definition -->
+
+- `_table(...) as $rows`, `_fields(...) as $fs`, `_rule(...) as $_`: the input checks. `$_` is a name for a result that is not used; the call is made for its error.
+- `[$rows | to_entries[] | .key as $i | .value as $r | ...]`: step 1, with the position as `$i` and the row as `$r`.
+- `if ($r | type) != "object" then error(...)`: a row that is a number or a list is named by its row number.
+- `$fs[] as $f | $r[$f] as $v`: step 2. `$fs[] as $f` runs what follows once per field name.
+- `select($v | _picked(...; pred))`: step 3. The second argument of `_picked` is the place, written out only when the predicate raises an error.
+- `{row: ($i + 1), field: $f, rule: $rule, value: $v}`: the violation row.
+
+## check_rows/2
+<!-- code: 50fd0e3c -->
+
+The rows a predicate picks, for a rule that needs more than one field of the row. The violation's `field` is null and its `value` is the whole row.
+
+### The example
+
+Tickets that were closed before they were opened:
+
+```jq run
+[{id: 1, opened: "2026-08-12 09:00:00", closed: "2026-08-12 11:30:00"}, {id: 2, opened: "2026-08-12 10:00:00", closed: "2026-08-12 09:45:00"}, {id: 3, opened: "2026-08-13 08:00:00", closed: null}]
+| check_rows(.closed != null and .closed < .opened; "closed before opened")
+```
+
+Row 2 only. Row 3 is still open; the predicate lets a null `closed` pass, because null sorts below every string in jq and `.closed < .opened` alone would pick it. Timestamps in this layout compare correctly as text.
+
+### Reading the call
+
+`check_rows(pred; $rule)`: `pred` runs on the row, so `.` inside it is the row and `.closed` is a field of it. `$rule` is the rule name, as in `check_where`.
+
+### What is refused
+
+The same as `check_where`, without the field: an input that is not a table, a row that is not an object, a rule name that is not a string, and an error inside the predicate, which names the row.
+
+```jq run
+[{a: 1}, {a: 2}] | try check_rows(if .a == 2 then error("stop") else false end; "r") catch .
+```
+
+### The definition
+
+<!-- definition -->
+
+The same three steps as `check_where` with one cell per row, the row itself: `select($r | _picked("check_rows"; "row \($i + 1)"; pred))`, then `{row: ($i + 1), field: null, rule: $rule, value: $r}`.
+
+## _json_text/0, quality_report/0
+<!-- code: 1a3db6ef -->
+
+`quality_report` turns violation rows into the report a person reads: one line per field and rule, with how many cells, how many distinct values, the values, and the row numbers. It is SQL's `GROUP BY field, rule` over the violations. `_json_text` is its helper: a value as JSON text that reads the same on every engine.
+
+### The example
+
+Violations of four kinds on one small table, joined with `+`: `check_columns` rules, a `check_where` rule, and `check_unique`.
+
+| id | n |
+|---|---|
+| 1 | 5 |
+| 2 | 250 |
+| 2 | -3 |
+| 3 | null |
+| 4 | 1000 |
+
+```jq run
+[{id: 1, n: 5}, {id: 2, n: 250}, {id: 2, n: -3}, {id: 3, n: null}, {id: 4, n: 1000}]
+| (check_columns({n: {max: 100, nullable: false}}) + check_where("n"; . != null and . < 0; "negative") + check_unique(.id))
+| quality_report
+```
+
+Reading the lines: the id 2 is on rows 2 and 3 (field null, because a key is a filter and not one field); `n` is over 100 on rows 2 and 5; negative on row 3; null on row 4. Under `max`, `values` reads `[1000, 250]`: values are sorted by their JSON text, and the text `1000` sorts before `250`.
+
+### What a report row holds
+
+| Field | What it is |
+|---|---|
+| `field`, `rule` | the group. Rows come in field order, then rule order; a null field sorts first |
+| `count` | how many violations |
+| `distinct` | how many different values they hold |
+| `values` | the distinct values sorted by JSON text, at most 10 of them |
+| `rows` | every row number, in the order the violations were given |
+
+The cap of 10 keeps the report readable when a rule picks thousands of different values; `distinct` still says how many there were. Thirty cells holding 25 different values:
+
+```jq run
+[range(0; 30) | {v: "m\(. % 25)"}] | check_where("v"; true; "all") | quality_report | map({count, distinct, values})
+```
+
+An empty list of violations gives an empty report:
+
+```jq run
+[] | quality_report
+```
+
+### What is refused
+
+An item that is neither a violation row (an object with `row`, `field` and `rule`) nor a `check_unique` row. The usual cause is passing the table itself:
+
+```jq run
+[{id: 1, temp: "N/A"}] | try quality_report catch .
+```
+
+### What happens inside, on the example
+
+Step 1: every item is brought to the one shape `{row, field, rule, value}`. A `check_unique` row covers several table rows, so it becomes one violation per row number:
+
+```jq run
+{key: 2, count: 2, rows: [2, 3]} | .key as $k | [.rows[] | {row: ., field: null, rule: "unique", value: $k}]
+```
+
+Step 2, `group_by([.field, .rule])`: one group per field and rule, sorted by the pair. The group keys of the example:
+
+```jq run
+[{id: 1, n: 5}, {id: 2, n: 250}, {id: 2, n: -3}, {id: 3, n: null}, {id: 4, n: 1000}]
+| (check_columns({n: {max: 100, nullable: false}}) + check_where("n"; . != null and . < 0; "negative"))
+| group_by([.field, .rule]) | map([.[0].field, .[0].rule, length])
+```
+
+Step 3, per group: `map(.value) | unique` leaves one of each value, and `sort_by(_json_text)` orders them by their text. `_json_text` writes an object with its keys sorted, at every depth:
+
+```jq run
+({b: 1, a: {d: 2, c: 3}} | _json_text), ([250, 1000, 250] | unique | sort_by(_json_text))
+```
+
+### The definition
+
+<!-- definition -->
+
+`_json_text`:
+
+- An object: its entries sorted by key, each written as `key:value` with the value through `_json_text` again, joined with commas inside braces. An array: each item through `_json_text`. Anything else: `tojson`.
+- It exists because gojq writes an object's keys sorted and the other engines write them in the order given. With plain `tojson`, two rows from `check_rows` could sort one way on jq and the other way on gojq.
+
+`quality_report`:
+
+- `has("row") and has("field") and has("rule")` then `{row, field, rule, value}`: a violation row, cut down to the four fields. A missing `value` reads as null.
+- `has("key") and ((.rows? // null) | type) == "array"`: a `check_unique` row; step 1.
+- `else error(...)`: anything else, named by its position in the list and shown as text.
+- `group_by([.field, .rule])`: step 2.
+- `(map(.value) | unique | sort_by(_json_text)) as $u`: step 3. `unique` compares values, so `{a: 1, b: 2}` and `{b: 2, a: 1}` are one value.
+- `values: $u[0:10]`, `distinct: ($u | length)`, `rows: map(.row)`: the first ten, the full count, and every row number.
+
+## replace_where/3
+<!-- code: 0f7eba5e -->
+
+The table with the cells a predicate picks set to a new value. It is R's `na_if` and `replace_na`, SQL's `CASE WHEN ... THEN ... ELSE col END`, and Power Query's `Table.ReplaceValue` with a replacer function.
+
+### The example
+
+The markers of the page's table turned into null, in two columns:
+
+```jq run
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}]
+| replace_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); null)
+```
+
+Three cells changed: `temp` in rows 2 and 3, `opened` in row 4. Every other cell is as it was, the empty `opened` of row 3 included, and so is the row order.
+
+### Reading the call
+
+`replace_where($field; pred; new)`:
+
+- `$field` and `pred` are as in `check_where`: a name or a list of names, and a filter run on the cell's value.
+- `new` is a filter run on the old value. A constant ignores it (`null`, `0`, `"unknown"`); a computation uses it (`ltrimstr(" ")`, `ascii_downcase`, `. * 1000`).
+
+A replacement computed from the old value, the leading space of row 4:
+
+```jq run
+[{id: 4, temp: " 12"}, {id: 5, temp: "-80"}] | replace_where("temp"; type == "string" and startswith(" "); ltrimstr(" "))
+```
+
+### What a replace changed
+
+The function has one output, the table. To see which cells a replace changes, run `check_where` with the same field and predicate first; its rows are exactly the cells the replace then sets.
+
+```jq run
+[{id: 1, temp: "21.5", opened: "2026-08-12 13:05:00"}, {id: 2, temp: "N/A", opened: "2026-02-30 00:00:00"}, {id: 3, temp: "9999", opened: ""}, {id: 4, temp: " 12", opened: "NA"}, {id: 5, temp: "-80", opened: "2026-08-13 09:00:00"}] as $t
+| ($t | check_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); "replaced") | map([.row, .field, .value])),
+  ($t | replace_where(["temp", "opened"]; one_of(["N/A", "NA", "9999"]); null) | map([.temp, .opened]))
+```
+
+### A field the row lacks
+
+It is left without the field. The predicate is not run for it, even one that picks null:
+
+```jq run
+[{id: 1, temp: null}, {id: 2}] | replace_where("temp"; . == null; "none")
+```
+
+Core jq's `.temp |= ...` would give row 2 a `temp` it never had.
+
+### What is refused
+
+The same as `check_where`: an input that is not a table, a row that is not an object, a field that is not a name or a list of names, and an error inside the predicate, which names the field and the row. A `new` that gives no value is an error too:
+
+```jq run
+[{temp: "N/A"}] | try replace_where("temp"; . == "N/A"; empty) catch .
+```
+
+### The definition
+
+<!-- definition -->
+
+- `[$rows | to_entries[] | .key as $i | .value | ...]`: each row with its position, for the messages.
+- `reduce $fs[] as $f (.; ...)`: starts from the row and visits one field name at a time, as `cast_columns` does with its schema.
+- `has($f) and (.[$f] | _picked(...; pred))`: the row has the field and the predicate picks its value. `and` does not run its right side when the left is false, so a row without the field never reaches the predicate.
+- `(.[$f] | [new]) as $n`: the outputs of `new` on the old value, in a list. An empty list is the error above: the engines disagree on what an update to nothing does, so the function refuses it.
+- `.[$f] = $n[0]`: the cell set to the first output. `else . end`: the row as it was.
 
 ## _ts_exact/1, parse_ts/0
 <!-- code: 7163a5ca -->

@@ -22,6 +22,8 @@ flowchart LR
 
 `profile` describes a table (what is present, missing, empty, of which type, per column); `check_columns` judges it against rules you state. The two do not overlap: describe first, then write the rules.
 
+For a rule the seven of `check_columns` cannot state (a marker for "missing" such as `N/A` or `9999`, a rule across two fields), `check_where` and `check_rows` on the [Types](10-types.md) page take any jq filter as the rule and give the same violation rows; `quality_report` there turns violation rows from all of these checks into one line per field and rule.
+
 ### The rules it keeps
 
 - **Violations are rows, never an error**, except `assert_table`, whose job is to stop. A check returns everything wrong, in row order and then field-name order (sorted, so that every engine lists them alike).

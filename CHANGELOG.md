@@ -2,6 +2,10 @@
 
 Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/reader-docs/families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
+## Not yet numbered: sprint 122
+
+Sprint 122, on its own branch until it is merged after sprints 115 and 120; the version is set at the merge. Quality checks before the cast: `check_where` and `check_rows` (the cells or rows a predicate picks, as violation rows), `quality_report` (one row per field and rule), `replace_where` (set the cells a predicate picks), and `one_of` (membership, for the predicates).
+
 ## 0.20.0
 
 Sprint 110. `business_calendar` (fiscal year and business days from options), `business_days_between` and `add_business_days`.

@@ -6,7 +6,7 @@ How each definition in `src/jq_analytics/analytics.jq` is written: the code as i
 |---|---|---|
 | [00](00-input-checks.md) | input checks | 4 |
 | [05](05-math.md) | math: arrays of numbers | 18 |
-| [10](10-types.md) | types | 3 |
+| [10](10-types.md) | types | 12 |
 | [15](15-time-zones-and-calendar.md) | time zones and calendar | 11 |
 | [20](20-grouping.md) | grouping | 2 |
 | [25](25-several-tables-at-once.md) | several tables at once | 3 |

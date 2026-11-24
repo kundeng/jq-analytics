@@ -308,6 +308,22 @@ Core jq: `group_by` and `select` find one rule's violations at a time, with no r
 
 What the library adds: the row and the field and the rule of every violation, from one object of rules, in rows a flow can write out; the null key reported; and `assert_table` to stop a flow with a count.
 
+## Cells picked by a predicate: found, reported, replaced
+
+Functions: `check_where`, `check_rows`, `quality_report`, `replace_where`, `one_of`.
+
+Core jq: `select` finds the rows and `|=` replaces the cells, with no row number, field or rule name in the answer; `IN` tests membership and is missing from jaq.
+
+```jq
+[{t: "21.5"}, {t: "N/A"}, {}] | [(map(select(.t == "N/A"))), (map(.t |= if . == "N/A" then null else . end)), (check_where("t"; one_of(["N/A"]); "marker")), (replace_where("t"; one_of(["N/A"]); null))]
+```
+
+```json
+[[{"t":"N/A"}],[{"t":"21.5"},{"t":null},{"t":null}],[{"row":2,"field":"t","rule":"marker","value":"N/A"}],[{"t":"21.5"},{"t":null},{}]]
+```
+
+What the library adds: the row, the field and a rule name for every cell found, in rows that `quality_report` groups into one line per field and rule; a replace that leaves a row without the field as it was (the `|=` above gave the third row a `t`); and an error inside the predicate that names the field and the row.
+
 ## Business days and the fiscal year
 
 Functions: `business_calendar`, `business_days_between`, `add_business_days`.
