@@ -1,0 +1,3 @@
+-- seconds split into weeks, days, hours, minutes and seconds: on the absolute value, each part is the whole number of units in what the larger units left (fmod, then floor) and the seconds keep the fraction; the sign of the input is then put on every part
+SELECT to_json(list({'w': sign(s) * floor(abs(s) / 604800), 'd': sign(s) * floor(fmod(abs(s), 604800) / 86400), 'h': sign(s) * floor(fmod(abs(s), 86400) / 3600), 'm': sign(s) * floor(fmod(abs(s), 3600) / 60), 's': sign(s) * fmod(abs(s), 60)} ORDER BY rn)) AS result
+FROM (SELECT s, row_number() OVER () AS rn FROM read_json('tests/fixtures/durations_seconds.json', columns = {s: 'DOUBLE'}));

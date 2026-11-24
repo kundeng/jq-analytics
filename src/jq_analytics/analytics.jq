@@ -270,6 +270,45 @@ def format_duration($units):
   end;
 def format_duration: format_duration(2);
 
+# time_between: the elapsed time from epoch a to epoch b as a fraction of $unit, one of "w", "d",
+# "h", "m", "s" (a week is 604,800 seconds and a day 86,400: elapsed time, not calendar days, so
+# 23:00 to 01:00 the next day is 0.083 days). Exact, no rounding; negative when b is before a; null
+# when either end is null. An unknown unit, or an end that is not a number, is an error naming it.
+# hours_between(a; b) is time_between(a; b; "h").
+def time_between(a; b; $unit): (a) as $a | (b) as $b
+  | if ["w", "d", "h", "m", "s"] | index($unit) | not
+    then error("time_between: unit \($unit | tojson) is not w, d, h, m or s")
+    elif $a == null or $b == null then null
+    elif ($a | type) != "number" then error("time_between: the first end is \($a | _what), not epoch seconds")
+    elif ($b | type) != "number" then error("time_between: the second end is \($b | _what), not epoch seconds")
+    else ($b - $a) / _unit_seconds[$unit] end;
+
+# split_duration: seconds as numbers, one field per unit of $units (any of "w", "d", "h", "m",
+# "s"), largest first whatever the order they are listed in: each unit a whole number, except the
+# smallest listed, which keeps the remainder as a fraction. 694,861.5 s is {w: 1, d: 1, h: 1, m: 1,
+# s: 1.5}; with ["d", "h", "m"] it is {d: 8, h: 1, m: 1.025}. The fields times their seconds add up
+# to the input. A negative input gives every field negative or zero; null gives null. An input that
+# is not a number, or $units that is not a list of those units with at least one, is an error.
+def split_duration($units):
+  if ($units | type) != "array" or ($units | length) == 0
+  then error("split_duration: $units is \($units | tojson), not a list of units (any of w, d, h, m, s)")
+  elif [$units[] | select(. as $u | ["w", "d", "h", "m", "s"] | index($u) | not)] | length > 0
+  then error("split_duration: unit \([$units[] | select(. as $u | ["w", "d", "h", "m", "s"] | index($u) | not)][0] | tojson) is not w, d, h, m or s")
+  elif . == null then null
+  elif type != "number" then error("split_duration: the input is \(_what), not a number of seconds")
+  else (. < 0) as $neg
+    | (["w", "d", "h", "m", "s"] | map(select(. as $u | $units | index($u)))) as $us
+    # the remainder is taken by subtraction, which is exact for a fraction of a second; jq's %
+    # would cut both sides to whole numbers first
+    | reduce $us[] as $u ({left: fabs, out: {}};
+        _unit_seconds[$u] as $size
+        | (if $u == $us[-1] then .left / $size else (.left / $size | floor) end) as $n
+        | .out[$u] = (if $neg and $n != 0 then -$n else $n end)
+        | .left -= $n * $size)
+    | .out
+  end;
+def split_duration: split_duration(["w", "d", "h", "m", "s"]);
+
 # ---------------------------------------------------------------- grouping
 
 # rows grouped by f: an array of groups in order of first appearance, each group in input order.
