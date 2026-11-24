@@ -248,7 +248,7 @@ The functions whose input is not a table:
 | a list of values: an array of numbers, strings or nulls | `mean`, `median`, `quantile_disc`, `quantile_cont`, `quantiles_disc`, `quantiles_cont`, `var_samp`, `var_pop`, `stddev_samp`, `stddev_pop`, `sum_nonnull`, `count_nonnull`, `min_nonnull`, `max_nonnull`, `nonnull`, `mode`, `value_counts`, `histogram` |
 | one sorted partition, inside `window` | `row_number`, `rank_by`, `dense_rank_by`, `percent_rank_by`, `cume_dist_by`, `ntile`, `lag`, `lead`, `running_sum`, `running_min`, `running_max`, `running_count`, `first_of`, `last_of`, `moving_mean`, `rolling`, `fill_down`, `fill_up` |
 | a single value | `parse_ts` (a string), `round_to` (a number), `tz_offset` and `local_time` (epoch seconds) |
-| anything: the function reads only its arguments | `hours_between`, `similarity`, `tz`, `calendar`, `bin_edges`, `tzdata_version` |
+| anything: the function reads only its arguments | `hours_between`, `time_between`, `similarity`, `tz`, `calendar`, `bin_edges`, `tzdata_version` |
 | an object whose fields are tables | `keep_tables`, `shape` (`split_by` makes that object) |
 | an object keyed by id | `rows_from_map` |
 | an array of page replies | `rows_from_pages`, `rows_from_connection` (one reply or an array) |
@@ -608,7 +608,37 @@ tz("America/Detroit") as $det | ["2026-03-08 06:59:59", "2026-03-08 07:00:00", "
 ```
 <!-- /example -->
 
-**`hours_between(a; b)`**. `(b − a) / 3600` for two epoch expressions; null when either is null; not rounded. Matches DuckDB `date_diff('second', a, b) / 3600.0`.
+**`hours_between(a; b)`**. `(b − a) / 3600` for two epoch expressions; null when either is null; not rounded. Matches DuckDB `date_diff('second', a, b) / 3600.0`. It is `time_between(a; b; "h")`.
+
+**`time_between(a; b; $unit)`.** The elapsed time from epoch `a` to epoch `b` as a fraction of `$unit`: `"w"`, `"d"`, `"h"`, `"m"` or `"s"`, the letters `parse_duration` reads. A week is 604,800 seconds and a day 86,400, with no zone and no calendar: 23:00 to 01:00 the next day is 0.083 days, not 1 (the midnights crossed, DuckDB's `date_diff('day', a, b)`) and not 0 (whole days, `date_sub`). Not rounded; negative when `b` is before `a`; null when either end is null. Another unit, or an end that is not a number, is an error. Matches DuckDB `epoch(b - a) / 86400` for days, and the same with each unit's seconds.
+
+<!-- example: time_between -->
+```jq
+[{id: 1, opened: "2026-08-12 23:00:00", resolved: "2026-08-13 01:00:00"}, {id: 2, opened: "2026-01-01 00:00:00", resolved: "2026-01-15 00:00:00"}, {id: 3, opened: "2026-08-12 13:00:00", resolved: null}] | map((.opened | parse_ts) as $a | (.resolved | parse_ts) as $b | {id, minutes: time_between($a; $b; "m"), days: time_between($a; $b; "d"), weeks: time_between($a; $b; "w")})
+```
+
+```json
+[
+  {"id": 1, "minutes": 120, "days": 0.08333333333333333, "weeks": 0.011904761904761904},
+  {"id": 2, "minutes": 20160, "days": 14, "weeks": 2},
+  {"id": 3, "minutes": null, "days": null, "weeks": null}
+]
+```
+<!-- /example -->
+
+**`split_duration`, `split_duration($units)`.** Seconds as numbers per unit: `{w, d, h, m, s}`, each a whole number except the seconds, which keep the fraction; the fields times their seconds add up to the input. `$units` lists the units to use (any of `"w"`, `"d"`, `"h"`, `"m"`, `"s"`, largest first whatever the order given), and the smallest one listed keeps the remainder as a fraction: `["d", "h", "m"]` gives days, hours and minutes with the seconds inside the minutes. A negative input gives every part negative or zero; null gives null; text, an empty list or another unit is an error. It is the breakdown `format_duration` writes as text, as numbers, and with weeks; `format_duration` itself is unchanged.
+
+<!-- example: split_duration -->
+```jq
+(694861.5, -90 | split_duration), (694861.5 | split_duration(["d", "h", "m"]))
+```
+
+```json
+{"w": 1, "d": 1, "h": 1, "m": 1, "s": 1.5}
+{"w": 0, "d": 0, "h": 0, "m": -1, "s": -30}
+{"d": 8, "h": 1, "m": 1.025}
+```
+<!-- /example -->
 
 **`calendar($from; $to; $zone)`, `calendar($from; $to)`.** One row per day from `$from` to `$to` inclusive, both `"YYYY-MM-DD"`; it ignores its input, so call it with `jq -n` or bind it with `as`. Each row: `date`, `year`, `quarter`, `month`, `day`, `weekday` (0 = Sunday), `day_of_year`, `iso_year` and `iso_week` (weeks start Monday, week 1 holds the year's first Thursday, so a day near New Year can belong to the neighbouring ISO year), `us_week` (weeks start Sunday, week 1 holds 1 January: a spreadsheet's `WEEKNUM(d, 1)`), `year_month` (`"2026-03"`), `year_quarter` (`"2026-Q1"`), `iso_year_week` (`"2026-W09"`), and `start` and `end`, the epoch seconds of local midnight in `$zone` (a name or `tz($name)`; UTC in the two-argument form). Not a date, an impossible date, `$from` after `$to`, or an unknown zone is an error. Matches DuckDB `year`, `quarter`, `dayofweek`, `dayofyear`, `isoyear`, `weekofyear` and `AT TIME ZONE` for every day of 2026 and around three New Years. No fiscal years, no holidays.
 

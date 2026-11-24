@@ -3612,5 +3612,193 @@
         ]
       ]
     ]
+  },
+  {
+    "name": "time_between_every_unit",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "sql": "time_between.sql",
+    "jq": "map((.a | parse_ts) as $a | (.b | parse_ts) as $b | {id, w: time_between($a; $b; \"w\"), d: time_between($a; $b; \"d\"), h: time_between($a; $b; \"h\"), m: time_between($a; $b; \"m\"), s: time_between($a; $b; \"s\")})"
+  },
+  {
+    "name": "time_between_hours_equals_hours_between",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "map((.a | parse_ts) as $a | (.b | parse_ts) as $b | time_between($a; $b; \"h\") == hours_between($a; $b)) | all",
+    "expect_value": true
+  },
+  {
+    "name": "time_between_arguments_are_filters_on_the_row",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": ".[:2] | map(time_between(.a | parse_ts; .b | parse_ts; \"m\"))",
+    "expect_value": [
+      120,
+      90
+    ]
+  },
+  {
+    "name": "time_between_days_are_elapsed_not_calendar",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": ".[0] | time_between(.a | parse_ts; .b | parse_ts; \"d\") | [. < 1, round_to(3)]",
+    "expect_value": [
+      true,
+      0.083
+    ]
+  },
+  {
+    "name": "time_between_null_end_gives_null",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "[time_between(null; 60; \"m\"), time_between(60; null; \"m\"), time_between(null; null; \"w\")]",
+    "expect_value": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "name": "time_between_bad_unit_error",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "time_between(0; 60; \"ms\")",
+    "expect_error": "time_between: unit "
+  },
+  {
+    "name": "time_between_bad_unit_error_with_a_null_end",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "time_between(null; 60; \"days\")",
+    "expect_error": "time_between: unit "
+  },
+  {
+    "name": "time_between_text_end_error",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "time_between(\"2026-08-12 13:00:00\"; 60; \"h\")",
+    "expect_error": "time_between: the first end is a string, not epoch seconds"
+  },
+  {
+    "name": "time_between_second_end_not_a_number_error",
+    "input": "tests/fixtures/time_between_pairs.json",
+    "jq": "time_between(0; [60]; \"h\")",
+    "expect_error": "time_between: the second end is an array, not epoch seconds"
+  },
+  {
+    "name": "split_duration_every_unit",
+    "input": "tests/fixtures/durations_seconds.json",
+    "sql": "split_duration.sql",
+    "jq": "map(.s | split_duration)"
+  },
+  {
+    "name": "split_duration_days_hours_minutes",
+    "input": "tests/fixtures/durations_seconds.json",
+    "sql": "split_duration_days_hours_minutes.sql",
+    "jq": "map(.s | split_duration([\"d\", \"h\", \"m\"]))"
+  },
+  {
+    "name": "split_duration_forms",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "[(694861.5 | split_duration), (-90 | split_duration), (0 | split_duration), (null | split_duration), (null | split_duration([\"d\"]))]",
+    "expect_value": [
+      {
+        "w": 1,
+        "d": 1,
+        "h": 1,
+        "m": 1,
+        "s": 1.5
+      },
+      {
+        "w": 0,
+        "d": 0,
+        "h": 0,
+        "m": -1,
+        "s": -30
+      },
+      {
+        "w": 0,
+        "d": 0,
+        "h": 0,
+        "m": 0,
+        "s": 0
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "name": "split_duration_unit_lists",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "[(694861.5 | split_duration([\"d\", \"h\", \"m\"])), (694861.5 | split_duration([\"m\", \"d\", \"h\", \"d\"])), (5400 | split_duration([\"h\"])), (5400 | split_duration([\"w\", \"s\"])), (90 | split_duration([\"m\", \"s\"]))]",
+    "expect_value": [
+      {
+        "d": 8,
+        "h": 1,
+        "m": 1.025
+      },
+      {
+        "d": 8,
+        "h": 1,
+        "m": 1.025
+      },
+      {
+        "h": 1.5
+      },
+      {
+        "w": 0,
+        "s": 5400
+      },
+      {
+        "m": 1,
+        "s": 30
+      }
+    ]
+  },
+  {
+    "name": "split_duration_parts_add_up_to_the_input",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "map(.s) | map(split_duration | .w * 604800 + .d * 86400 + .h * 3600 + .m * 60 + .s) == .",
+    "expect_value": true
+  },
+  {
+    "name": "split_duration_negative_parts_are_never_positive",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "map(.s | select(. < 0) | split_duration | [.[]] | all(. <= 0)) | [length, all]",
+    "expect_value": [
+      4,
+      true
+    ]
+  },
+  {
+    "name": "split_duration_agrees_with_format_duration",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "map(.s | select(. > 0 and . == floor)) | map((split_duration([\"d\", \"h\", \"m\", \"s\"]) | with_entries(select(.value > 0))) == (format_duration(4) | split(\" \") | map(capture(\"^(?<n>[0-9]+)(?<u>[a-z]+)$\") | {key: .u, value: (.n | tonumber)}) | from_entries)) | [length, all]",
+    "expect_value": [
+      12,
+      true
+    ]
+  },
+  {
+    "name": "split_duration_one_unit_equals_time_between",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "map(.s) | map((split_duration([\"d\"]) | .d) == time_between(0; .; \"d\")) | all",
+    "expect_value": true
+  },
+  {
+    "name": "split_duration_not_a_number_error",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "\"1h30m\" | split_duration",
+    "expect_error": "split_duration: the input is a string, not a number of seconds"
+  },
+  {
+    "name": "split_duration_bad_unit_error",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "90 | split_duration([\"d\", \"ms\"])",
+    "expect_error": "split_duration: unit "
+  },
+  {
+    "name": "split_duration_empty_units_error",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "90 | split_duration([])",
+    "expect_error": "split_duration: $units is [], not a list of units (any of w, d, h, m, s)"
+  },
+  {
+    "name": "split_duration_units_not_a_list_error",
+    "input": "tests/fixtures/durations_seconds.json",
+    "jq": "90 | split_duration(\"d\")",
+    "expect_error": "not a list of units (any of w, d, h, m, s)"
   }
 ]

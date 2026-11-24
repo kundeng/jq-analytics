@@ -1,6 +1,6 @@
 ### What it is for
 
-Eleven definitions that turn a moment (seconds since 1970 UTC) into a local clock reading, a local text, the start of its hour, day, week, month, quarter or year, or a duration to and from text. They answer "was this opened during office hours where the office is", "which local day did this happen on", and "how many hours did it take". The calendar table, one row per day, is on page 75.
+Fourteen definitions that turn a moment (seconds since 1970 UTC) into a local clock reading, a local text, the start of its hour, day, week, month, quarter or year, the elapsed time to another moment in a unit, or a duration to and from text and into numbers per unit. They answer "was this opened during office hours where the office is", "which local day did this happen on", and "how many hours, days or weeks did it take". The calendar table, one row per day, is on page 75.
 
 ```jq run
 "2026-08-12 13:05:00" | parse_ts | local_time("America/Detroit") | {date, hour, minute, weekday, offset_s}
@@ -17,7 +17,8 @@ The examples use `parse_ts` from the types page to write a moment as text: `"202
 - **No hidden state.** No function here reads the machine's own time zone, the locale or the clock, so a result does not depend on where the program runs (README, rule 5).
 - **Daylight saving is in the tables.** The offset is looked up at each moment, so a moment after a clock change gets the new offset. In local time a spring day is 23 hours long and an autumn day 25.
 - **Weekday 0 is Sunday**, as in jq's `gmtime` and DuckDB's `dayofweek`.
-- **Null in, null out** for `hours_between` when either end is missing; it is never rounded and never an error for an unresolved row. `local_time` and `tz_offset` expect a number.
+- **Null in, null out** for `hours_between` and `time_between` when either end is missing; they are never rounded and never an error for an unresolved row. `split_duration` of null is null.
+- **A day is 86,400 seconds and a week seven of them** in `time_between`, `split_duration`, `parse_duration` and `format_duration`: elapsed time, with no zone and no calendar. The local day, which is 23 or 25 hours long when the clocks change, is `time_bucket`'s. `local_time` and `tz_offset` expect a number.
 - **Refuses** an unknown zone name: `tz: zone not in the zone tables: Mars/Olympus`, the same on every engine.
 - **Cost:** `tz_rules` is a large literal that jq builds again each time it is mentioned. Passing a name costs about 0.78 ms per call; binding `tz("America/Detroit") as $det` once and passing `$det` costs about 0.024 ms (README, measured on the Python jq package).
 
@@ -25,7 +26,7 @@ The examples use `parse_ts` from the types page to write a moment as text: `"202
 
 Core jq has `localtime`, `strflocaltime` and `mktime`, which convert with the zone in the process's `TZ` setting. The zone is then a property of the machine, not of the program: one process converts to one zone, and a program run inside another tool's process gets that process's zone. The label is not reliable either. With `TZ=America/Detroit`, `1786539900 | strflocaltime("%Y-%m-%d %H:%M %Z")` prints `2026-08-12 09:05 EDT` on gojq and jaq, and `2026-08-12 09:05 EST` on jq 1.7.1, the winter name on a summer date. The clock fields are right on all three. `local_time("America/Detroit")` and `format_local("America/Detroit"; ...)` name the zone in the program and give the same answer on every engine.
 
-SQL: DuckDB's `timezone('America/Detroit', to_timestamp(e))`, or `ts AT TIME ZONE 'America/Detroit'`, gives the same wall clock (09:05 for the moment above), and `format_local` matches `strftime` over it; the test suite holds DuckDB's answers. `hours_between` is DuckDB's `date_diff('second', a, b) / 3600.0`.
+SQL: DuckDB's `timezone('America/Detroit', to_timestamp(e))`, or `ts AT TIME ZONE 'America/Detroit'`, gives the same wall clock (09:05 for the moment above), and `format_local` matches `strftime` over it; the test suite holds DuckDB's answers. `hours_between` is DuckDB's `date_diff('second', a, b) / 3600.0`, and `time_between(a; b; "d")` is `epoch(b - a) / 86400`: neither is `date_diff('day', a, b)`, which counts midnights crossed.
 
 pandas: `pd.Timestamp(e, unit="s", tz="UTC").tz_convert("America/Detroit")` gives `2026-08-12 09:05:00-04:00`. Its `day_of_week` counts from Monday as 0 (2 for this Wednesday), where `local_time` counts from Sunday.
 
@@ -36,6 +37,7 @@ What the family adds to jq is named zones with their rules inside the library fi
 - **0.1.0 (2026-11-17).** The zone rules are generated from the IANA database into a block inside `analytics.jq`, not read from the system, so the library is one file and the answer does not depend on the machine. Only the zones that analyses used were included; adding one is a regeneration.
 - **`tz` is its own function** because of the cost above: a program converting many rows binds the zone once.
 - **0.15.0 (2026-11-19, spec 65).** `format_local` added, from the survey of common jq questions ("a timestamp as readable local text"). It writes `%z` and `%Z` itself before calling `strftime`, which would otherwise print the machine's zone; checked against DuckDB's `strftime` with a time zone across a daylight-saving change.
+- **2026-11-23 (spec 123).** `time_between` and `split_duration` added, from the owner's question whether `hours_between` could give weeks, days and minutes (`docs/decisions/2026-11-23-04-time-between-in-other-units.md`). Both measure elapsed time. A count of calendar days in a zone is a different answer and is not built. `format_duration` keeps its output and does not write weeks; `split_duration` gives weeks as a number.
 
 ## tz/1
 <!-- code: 8379f498 -->
@@ -311,3 +313,96 @@ A bare number is not read: its unit would be a guess. Years and months have no f
 
 - `parse_duration`: the ISO form is read with one regex whose groups are named, through `capture`, because jaq leaves a group that did not match out of `match`'s captures where jq and gojq give it as null; the other form finds each count-and-unit pair with a global `match`, reads each with `capture`, and checks that removing all of them leaves nothing, which is how trailing text is caught. `ms` is listed before `m` and `s` so that it is read whole.
 - `format_duration`: the seconds become whole milliseconds (`round`), split by division and remainder into days, hours, minutes, seconds and milliseconds, the zero parts dropped, the first `$units` kept.
+
+## time_between/3
+<!-- code: 67501769 -->
+
+The elapsed time from one moment to another as a fraction of a week, a day, an hour, a minute or a second. It is `hours_between` with the unit as an argument: SQL's `epoch(b - a) / 86400` for days.
+
+### The example
+
+Three requests. The first was opened at 23:00 and resolved at 01:00 the next day; the second took two weeks; the third is still open.
+
+```jq run
+[{id: 1, opened: "2026-08-12 23:00:00", resolved: "2026-08-13 01:00:00"}, {id: 2, opened: "2026-01-01 00:00:00", resolved: "2026-01-15 00:00:00"}, {id: 3, opened: "2026-08-12 13:00:00", resolved: null}]
+| map((.opened | parse_ts) as $a | (.resolved | parse_ts) as $b
+      | {id, minutes: time_between($a; $b; "m"), days: (time_between($a; $b; "d") | if . == null then null else round_to(3) end), weeks: time_between($a; $b; "w")})
+```
+
+The first request took 120 minutes, which is 0.083 days: a twelfth of a day, although the date changed in between. The second took 14 days, 2 weeks. The open request gets null in every unit.
+
+### Which "days between" this is
+
+"Days between" has three answers, and for the first request they differ:
+
+| Meaning | DuckDB | Answer for 23:00 to 01:00 |
+|---|---|---|
+| midnights crossed | `date_diff('day', a, b)` | 1 |
+| whole days elapsed | `date_sub('day', a, b)` | 0 |
+| elapsed time in days | `epoch(b - a) / 86400` | 0.083 |
+
+`time_between` is the third. A day is 86,400 seconds and a week 604,800, whatever the zone and whatever the clocks did in between, so two moments 48 hours apart are 2 days apart even across the weekend a zone changes its clocks. `floor` of the result gives the second answer. The first depends on a zone, since the midnight is a local one; the library has no function for it, and `time_bucket("day"; $tz)` of both moments shows whether they fall on the same local day.
+
+### What is refused
+
+```jq run
+(try time_between(0; 60; "ms") catch .), (try time_between(0; 60; "days") catch .), (try time_between("2026-08-12 13:00:00"; 60; "h") catch .)
+```
+
+The unit is one of `"w"`, `"d"`, `"h"`, `"m"`, `"s"`, the letters `parse_duration` reads; milliseconds are the `"s"` answer times 1,000. An end that is text has not been through `parse_ts` yet, and the message says which end it is. The unit is checked before the ends, so a wrong unit is an error on a row with a missing end too.
+
+### The definition
+
+<!-- definition -->
+
+- `(a) as $a | (b) as $b`: each filter is run once on the current input and its result named, as in `hours_between`.
+- The unit is looked for in the list of five; `index` gives null when it is not there.
+- A null end gives null; an end of any other type than a number is an error naming the end and what it is.
+- `($b - $a) / _unit_seconds[$unit]`: the difference in seconds divided by the seconds of the unit, from the table `parse_duration` uses.
+
+## split_duration/1, split_duration/0
+<!-- code: 6959bf50 -->
+
+A number of seconds as numbers per unit: weeks, days, hours, minutes and seconds, or only the units named. It is the breakdown `format_duration` writes as text, as an object a program can compute with.
+
+### The example
+
+694,861.5 seconds, a negative duration, and the same first value in days, hours and minutes only:
+
+```jq run
+(694861.5, -90 | split_duration), (694861.5 | split_duration(["d", "h", "m"]))
+```
+
+694,861.5 s is 1 week, 1 day, 1 hour, 1 minute and 1.5 seconds. Every unit is a whole number except the smallest one listed, which keeps what is left as a fraction, so nothing of the input is lost: the fields times their seconds add up to it. With `["d", "h", "m"]` the week goes into the days (8) and the 1.5 seconds become 0.025 of a minute. A negative input gives each part negative or zero: -90 s is -1 minute and -30 seconds, never -2 minutes and +30 seconds.
+
+### What happens inside, on the example
+
+For 694,861.5 with the five units: `floor(694861.5 / 604800)` is 1 week, leaving 90,061.5; 1 day leaves 3,661.5; 1 hour leaves 61.5; 1 minute leaves 1.5; seconds are the last unit, so they take the 1.5 whole. With `["d", "h", "m"]`: 8 days leave 3,661.5, 1 hour leaves 61.5, and minutes, the last, are `61.5 / 60 = 1.025`.
+
+The units are taken largest first whatever the order of the list, and a unit listed twice counts once. A list of one unit is a plain division: `split_duration(["d"])` of 7,200 is `{d: 0.083…}`, the number `time_between(0; 7200; "d")` gives.
+
+### Beside format_duration
+
+```jq run
+[5400, 7199, 90061.5, 694861] | map({text: format_duration(4), parts: split_duration(["d", "h", "m", "s"])})
+```
+
+The two agree unit by unit on whole seconds. They differ in three ways: `format_duration` drops the zero units and shows the largest two unless told otherwise, where `split_duration` gives every listed unit; `format_duration` writes milliseconds as their own unit, where the fraction stays in the seconds here; and `format_duration` has no weeks, where `split_duration` has them unless the list leaves them out.
+
+### What is refused
+
+```jq run
+(try ("1h30m" | split_duration) catch .), (try (90 | split_duration(["d", "ms"])) catch .), (try (90 | split_duration([])) catch .), (null | split_duration)
+```
+
+Text is not read: `parse_duration` turns `"1h30m"` into seconds first. The units are the five letters; an empty list, or a value that is not a list, is an error. Null gives null.
+
+### The definition
+
+<!-- definition -->
+
+- The two checks of `$units` come first, then the input: null gives null, anything else that is not a number is an error.
+- `$us` is the five units in order of size, keeping those in `$units`; `$us[-1]` is the smallest one listed.
+- The `reduce` carries `left`, the seconds not yet given to a unit, starting from the absolute value. For each unit `$n` is `left / $size`, floored unless the unit is the last; the field gets `$n`, negated for a negative input (a zero stays `0`, since `-0` would print as `-0`); `left` loses `$n * $size`.
+- The remainder is a subtraction and not `%`, because jq's `%` cuts both sides to whole numbers first and would lose a fraction of a second.
+- `split_duration` with no argument passes the five units.
