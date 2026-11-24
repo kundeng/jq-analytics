@@ -1,7 +1,7 @@
 ---
 spec_id: 124-tutorial-cases-from-api-replies
-status: ACTIVE
-closed_as: null
+status: CLOSED
+closed_as: SHIPPED
 since: 2026-11-23
 until: null
 epic: teaching
@@ -150,17 +150,57 @@ The plain-jq attempt (`map([.key] + [.by_hour.buckets[].doc_count])`) gives `aut
 
 The page check on each engine with no difference; the five answers in the test run against DuckDB; every link from a case to a read-out page and back resolves; the README example regenerated.
 
+### As built
+
+What shipped against the plan, from the diff `ba14358..HEAD` restricted to this sprint's commits.
+
+| Path | Change |
+|---|---|
+| `docs/reader-docs/teaching/cases/01-paged-rest.md` to `05-buckets.md` | new: the five case pages, in the form of R1 |
+| `docs/reader-docs/teaching/cases/README.md`, `cases.json` | new: the index, and the one list of case, page, functions and test case |
+| `tests/fixtures/cases/*.json` (6 files) | new: the made-up replies; case 1 has two, the first fetch and the second |
+| `tests/cases.json`, `tests/sql/case_*.sql` (5 files) | five cases, each with a DuckDB answer: 383 to 388 |
+| `tools/check_primer.py` | a block can read a fixture, continue a named block and show its output elsewhere; `--write`; the check of a listed page against `cases.json` (functions called, test case, links) |
+| `tools/readout.py` | the "Used in" line; eight family pages rebuilt with it |
+| `tools/reference_examples.py`, `README.md` | `open_case_plain` and `open_case_lib` in place of the median pair; counts; the docs table |
+| `docs/reader-docs/teaching/tutorial-outline.md` | two parts, at 0.23.0 |
+| `docs/design/05-shapes.md`, `docs/design/feature-matrix.md`, `CHANGELOG.md`, `skills/jq-analytics/SKILL.md`, `.github/workflows/test.yml`, `docs/announce/alpha-release-notes.md` | links to the cases, a matrix row, an entry without a version, a pointer, the workflow step, the case count |
+
+Deviations from the requirements, each with its reason:
+
+- **R1, "links to each function's tutorial chapter".** The chapters are not written, so each page's last table gives the chapter number of the outline and links the outline.
+- **R2.** The close-before-open rule is `check_rows`, since it reads two fields; the page also uses `check_rows`, `one_of`, `count_nonnull` and `median`.
+- **R3.** The first review is taken with `group_agg` and `min_nonnull`; `window` is not used. The inner connection needs a hand-written null test (Log, Gaps found).
+- **R5 and R6.** The share comes from `rollup` with `share_of` and `without_filter` in both; case 4 adds `rename_fields` for the long JSON:API paths, case 5 adds `format_local` for the hour labels.
+- **R8.** `tools/check_primer.py` both checks and writes the case pages; `tools/reference_examples.py` writes only the README's two examples.
+- **"A gap a case finds becomes an issue".** The gap is recorded in the Log; no issue was filed in the tracker from this session.
+
+### Architect's review
+
+| Question | Answer, with evidence |
+|---|---|
+| Crucial pieces | five pages, six fixtures, five test cases with SQL answers, the page tool, the index and list: all built (table above) |
+| Traceability | R1 to R6: the five pages, checked by `tools/check_primer.py --library` (16, 12, 12, 11, 13 blocks, 0 differences on three engines). R7: the outline; every public function in a chapter row or the reference list, by script. R8: the tool and the workflow step. R9: the "Used in" lines from `cases.json`, the README opening, the shapes table. R10: `tests/fixtures/cases/`, `tests/cases.json`, `tests/sql/case_*.sql`; 388 of 388 on five engines |
+| Workflows | author a page with empty json blocks, `--write`, read, commit; CI runs the check without `--write`. The whole program of a page is its test case: the check fails when they differ |
+| Structure | `check_primer.py` has no import from the other tools; `readout.py` reads `cases.json` and nothing of the pages; the pages link the family pages and the family pages link the pages through the list |
+| Contracts | a block's directives are jq comments, so a block is still a jq program; `cases.json` is the one place a case's functions are listed, and both tools refuse a name that is not a public function or not called |
+| Failure | `--write` writes nothing unless every engine agrees and the page matches its list entry; an unknown `# after` name stops the run |
+| Security | none: no network, no secrets, made-up data |
+| Quality | every output on a case page comes from a run; each answer is also computed by DuckDB. The mistakes shown are run too. Not tested: the workflow on GitHub, since nothing was pushed |
+| Scale | the page check of the five pages (64 blocks, three engines) took 3.7 s on this machine, measured once; not measured further |
+| Debt and risk | the replies follow documented shapes and no live reply (decision 2026-11-21-02); the "Tutorial chapter" column names chapters that do not exist yet; the gap of case 2 and the note of case 5 are in the Log for a later sprint to take or decline |
+
 ## Tasks
 
-- [ ] 1. Foundation
+- [x] 1. Foundation
   - [x] 1.1 The page form (R1) and the tools taking case pages (R8); the index page.
-- [ ] 2. Cases
+- [x] 2. Cases
   - [x] 2.1 Case 1, paged REST (R2), with its fixture and test case (R10).
   - [x] 2.2 Case 2, GraphQL connection (R3).
   - [x] 2.3 Case 3, list then detail and a second system (R4).
   - [x] 2.4 Case 4, side-loaded records (R5).
   - [x] 2.5 Case 5, aggregation buckets (R6).
-- [ ] 3. Links and the outline
+- [x] 3. Links and the outline
   - [x] 3.1 The tutorial outline in two parts, up to the current version (R7).
   - [x] 3.2 "Used in" on the family pages, the README opening, the shapes design links (R9).
   - [x] 3.3 CI runs the page check; CHANGELOG, matrix, skill pointer.
@@ -179,3 +219,4 @@ The page check on each engine with no difference; the five answers in the test r
 - 2026-11-23: task 3.1. The outline is in two parts and at 0.23.0: a script over the page finds every public function of `analytics.jq` either in a chapter row (116) or in "Left to the reference" (29), none in neither; each chapter row names the cases that use it; part two lists the five cases.
 - 2026-11-23: tasks 3.2 and 3.3. `tools/readout.py` writes a "Used in" line on the eight family pages whose functions a case calls (math, types, time zones and calendar, grouping, joins, reshape, measures in a context, shapes in and out), from `cases/cases.json`, and stops on a listed name that is not a function; the README's first before/after question is case 1's short form (`open_case_plain`, `open_case_lib`, written by `tools/reference_examples.py`; the median-per-group question it replaces stays as `docs/announce/cookbook-recipe.md`); the shapes design links each source to its case. The workflow runs the page check over `cases/0*.md`. CHANGELOG entry without a version (no function changed), a feature-matrix row, a pointer in the skill.
 - 2026-11-23: verification on this machine. `tests/run_tests.py`: 388 of 388 on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0 (383 before, plus one per case). `tools/check_primer.py --library` on the five case pages: 16, 12, 12, 11 and 13 blocks, 0 differences on jq 1.7.1, gojq and jaq; primer 14, shapes 7, core-jq 23, cookbook 1, 0 differences. `tools/readout.py --all --check`, `tools/reference_examples.py` (82 examples, the same on 3 engines), `tools/skill_build.py`, `tools/check_core_jq.py` (143 public functions): all pass. Every relative link of the case pages, their index, the outline, the README and the shapes design resolves to a file and a heading (`dead_links` of the page tool). Not run: the GitHub workflow itself (nothing was pushed).
+- 2026-11-23: closed as SHIPPED. Every requirement is met or its deviation is listed under As built; all tasks done; 388 of 388 cases on five engines; the five case pages pass the page check on three engines. Left for a later sprint: the gap of case 2 (not filed as an issue), part one's thirteen chapters (after the alpha, as decided), and a run of the workflow on GitHub.
