@@ -1,0 +1,8 @@
+[
+  {"id": "R1", "group": "Network", "hours": 2},
+  {"id": "R2", "group": "Desktop", "hours": 5},
+  {"id": "R3", "group": null, "hours": 1.5},
+  {"id": "R4", "group": "Network", "hours": 9},
+  {"id": "R5", "group": "Desktop", "hours": null},
+  {"id": "R6", "group": "Desktop", "hours": 3}
+]
