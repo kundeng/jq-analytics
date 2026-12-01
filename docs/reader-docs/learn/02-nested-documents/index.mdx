@@ -1,0 +1,437 @@
+---
+title: Nested documents and replies
+sidebar_position: 2
+description: From documents inside documents, and from the reply of an API, to a table with a row count you can predict.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Documents from './Documents.jsx';
+import UnfoldSteps from './UnfoldSteps.jsx';
+
+**The question: how long did each request take, and how many comments did it get, when the requests arrive nested and wrapped?**
+
+Here are three of the requests as documents. A document is an object that holds other objects and lists. R5 is the awkward one: it is open, and its list of comments is empty.
+
+<Documents highlight={['R5']} />
+
+## The answer first
+
+| id | group | hours | comments |
+|---|---|--:|--:|
+| R1 | Network | 2 | 2 |
+| R2 | Desktop | 5 | 3 |
+| R5 | Desktop | *none* | 0 |
+
+The program below reaches this table from the documents, and then again from two other wrappings of the same documents.
+
+**Check the row count.** Turn each comment into a row and there are 2 + 3 + 0 = **5** rows. R5 is in none of them. Keep a request with no comment once and there are 2 + 3 + 1 = **6**. Predict this number before every unnest. A different result means a list held something you did not expect.
+
+## The idea: objects become columns, lists become rows
+
+Step through it and watch the count.
+
+<UnfoldSteps />
+
+:::info[What each part receives]
+
+- `flatten_fields`, `flatten_paths`, `unflatten_fields`, `unnest` and `unnest_outer` take the **whole table**. The first argument of `unnest` is a filter that runs on **one row** and gives the list; the second is the name of the new column.
+- `type_outline` and `drop_empty` take **any one document**.
+- `rows_from_map` takes **one object** keyed by id.
+- The reply functions take what one API call, or several, returned: an array of pages, one reply, the records of a reply, one aggregations object, an array of calls.
+
+:::
+
+`unnest` handed one row:
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+try (.[0] | unnest(.comments; "comment")) catch .
+```
+
+```json
+"unnest: the input is one object, not a table (an array of rows). Pass the whole table as one value: $rows | unnest(...), not $rows[] | unnest(...)."
+```
+
+## The program, one stage at a time
+
+### Look first
+
+`type_outline` shows the structure with a type in place of every value. The outline of the three documents together:
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+type_outline
+```
+
+```json
+[
+  {"comments": [{"by": "string", "text": "string"}], "group": {"name": "string", "site": "string"}, "id": "string", "times": {"opened": "string", "resolved": "string"}}
+]
+```
+
+Two kinds of nesting: objects (`group`, `times`) and one list (`comments`). Had a field been missing from some of the documents, its name would end in `?`.
+
+### Objects to columns
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+# name: flat
+flatten_fields(".") | map(del(.comments[].text))
+```
+
+```json
+[
+  {"id": "R1", "group.name": "Network", "group.site": "North", "times.opened": "2026-10-30 12:30:00", "times.resolved": "2026-10-30 14:30:00", "comments": [{"by": "requester"}, {"by": "agent"}]},
+  {"id": "R2", "group.name": "Desktop", "group.site": "North", "times.opened": "2026-10-30 21:00:00", "times.resolved": "2026-10-31 02:00:00", "comments": [{"by": "requester"}, {"by": "agent"}, {"by": "agent"}]},
+  {"id": "R5", "group.name": "Desktop", "group.site": "South", "times.opened": "2026-11-02 03:30:00", "times.resolved": "", "comments": []}
+]
+```
+
+The argument joins the parts of a name. The list stays a value. (The `del` only drops the long comment texts from what is shown.) A column with a dot in its name is written `."times.opened"`.
+
+### Lists to rows
+
+Five rows, as predicted:
+
+```jq
+# after: flat
+unnest(.comments; "comment") | map({id, by: .comment.by})
+```
+
+```json
+[
+  {"id": "R1", "by": "requester"},
+  {"id": "R1", "by": "agent"},
+  {"id": "R2", "by": "requester"},
+  {"id": "R2", "by": "agent"},
+  {"id": "R2", "by": "agent"}
+]
+```
+
+Six, with R5 kept:
+
+```jq
+# after: flat
+unnest_outer(.comments; "comment") | map({id, by: .comment.by})
+```
+
+```json
+[
+  {"id": "R1", "by": "requester"},
+  {"id": "R1", "by": "agent"},
+  {"id": "R2", "by": "requester"},
+  {"id": "R2", "by": "agent"},
+  {"id": "R2", "by": "agent"},
+  {"id": "R5", "by": null}
+]
+```
+
+`unnest` is for a question about comments. `unnest_outer` is for a question about requests that looks at their comments on the way.
+
+### The answer
+
+This question needs no unnesting at all: the number of comments is the length of the list, taken while there is still one row per request.
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+# name: answer
+flatten_fields(".")
+| cast_columns({"times.opened": "timestamp", "times.resolved": "timestamp"})
+| map({id, group: ."group.name",
+       hours: time_between(."times.opened"; ."times.resolved"; "h"),
+       comments: (.comments | length)})
+```
+
+```json
+[
+  {"id": "R1", "group": "Network", "hours": 2, "comments": 2},
+  {"id": "R2", "group": "Desktop", "hours": 5, "comments": 3},
+  {"id": "R5", "group": "Desktop", "hours": null, "comments": 0}
+]
+```
+
+:::danger[The mean that counts a request once per comment]
+
+After `unnest`, a request stands on as many rows as it has comments. A mean over those rows weighs R2 three times and R1 twice, and leaves R5 out of every count. The program runs, and gives 3.8 hours instead of 3.5.
+
+:::
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+flatten_fields(".")
+| cast_columns({"times.opened": "timestamp", "times.resolved": "timestamp"})
+| map(.hours = time_between(."times.opened"; ."times.resolved"; "h"))
+| {right: (map(.hours) | mean), per_comment: (unnest(.comments; "comment") | map(.hours) | mean)}
+```
+
+```json
+{"right": 3.5, "per_comment": 3.8}
+```
+
+Take the hours before unnesting, or group by `id` again afterwards.
+
+## The same requests in other wrappings
+
+Each tab ends at the three documents, so the program above continues from there unchanged.
+
+<Tabs>
+<TabItem value="map" label="Keyed by id">
+
+The file [by-id.json](by-id.json) is one object: `{"R1": {...}, "R2": {...}, "R5": {...}}`. `rows_from_map` puts the key in a column of its own.
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/by-id.json
+rows_from_map("id")
+| flatten_fields(".")
+| cast_columns({"times.opened": "timestamp", "times.resolved": "timestamp"})
+| map({id, group: ."group.name", hours: time_between(."times.opened"; ."times.resolved"; "h"), comments: (.comments | length)})
+```
+
+```json
+[
+  {"id": "R1", "group": "Network", "hours": 2, "comments": 2},
+  {"id": "R2", "group": "Desktop", "hours": 5, "comments": 3},
+  {"id": "R5", "group": "Desktop", "hours": null, "comments": 0}
+]
+```
+
+The rows come out sorted by key, on every engine. jq's own `to_entries` follows the order in which the engine keeps the keys, and gojq does not keep the order they were written in.
+
+</TabItem>
+<TabItem value="pages" label="Two pages of a reply">
+
+The file [pages.json](pages.json) holds two replies, collected into one array. Each has its rows under `result`. The second argument says which field makes a row the same row.
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/pages.json
+rows_from_pages(.result; .id)
+| flatten_fields(".")
+| cast_columns({"times.opened": "timestamp", "times.resolved": "timestamp"})
+| map({id, group: ."group.name", hours: time_between(."times.opened"; ."times.resolved"; "h"), comments: (.comments | length)})
+```
+
+```json
+[
+  {"id": "R1", "group": "Network", "hours": 2, "comments": 2},
+  {"id": "R2", "group": "Desktop", "hours": 5, "comments": 3},
+  {"id": "R5", "group": "Desktop", "hours": null, "comments": 0}
+]
+```
+
+A row that is on two pages stops the program, because a boundary that moved between the calls may also have lost a row:
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/pages.json
+[.[0], .[0]] | try rows_from_pages(.result; .id) catch .
+```
+
+```json
+"rows_from_pages: the key \"R1\" is on page 1 and again on page 2; the pages overlap, or a row moved between the calls"
+```
+
+</TabItem>
+</Tabs>
+
+## The other reply functions, one run each
+
+Each gives plain rows. The [cases](../../teaching/cases/README.md) carry them to an answer.
+
+**`rows_from_connection`: a GraphQL reply.** A connection is GraphQL's wrapper for a list: `edges`, each with a `node`. The argument is the path to it.
+
+```jq
+{data: {requests: {edges: [{cursor: "a", node: {id: "R1", hours: 2}},
+                           {cursor: "b", node: {id: "R2", hours: 5}},
+                           {cursor: "c", node: {id: "R5", hours: null}}]}}}
+| rows_from_connection(.data.requests)
+```
+
+```json
+[
+  {"id": "R1", "hours": 2, "cursor": "a"},
+  {"id": "R2", "hours": 5, "cursor": "b"},
+  {"id": "R5", "hours": null, "cursor": "c"}
+]
+```
+
+GraphQL can report an error beside its data. That stops the program, unless you ask for the part that came back with `rows_from_connection(.data.requests; true)`.
+
+**`resolve_refs`: records that point to others.** The reply lists each group once, and requests point to it by type and id. R5 points to a record that was not sent.
+
+```jq
+{data: [{type: "request", id: "R1", group: {type: "group", id: "g1"}},
+        {type: "request", id: "R2", group: {type: "group", id: "g2"}},
+        {type: "request", id: "R5", group: {type: "group", id: "g9"}}],
+ included: [{type: "group", id: "g1", name: "Network"}, {type: "group", id: "g2", name: "Desktop"}]} as $reply
+| $reply.data | resolve_refs($reply.included; "missing") | map(del(.type))
+```
+
+```json
+[
+  {"id": "R1", "group": {"type": "group", "id": "g1", "name": "Network"}, "missing": []},
+  {"id": "R2", "group": {"type": "group", "id": "g2", "name": "Desktop"}, "missing": []},
+  {"id": "R5", "group": {"type": "group", "id": "g9"}, "missing": [{"type": "group", "id": "g9"}]}
+]
+```
+
+A pointer that cannot be followed stays as it was, and is listed in the column you named.
+
+**`rows_from_buckets`: counts already grouped.** Search engines answer with buckets inside buckets. Name one column per level, from the outside in.
+
+```jq
+{by_group: {buckets: [
+  {key: "Network", by_state: {buckets: [{key: "Resolved", doc_count: 1}]}},
+  {key: "Desktop", by_state: {buckets: [{key: "Resolved", doc_count: 1}, {key: "Open", doc_count: 1}]}}]}}
+| rows_from_buckets(["group", "state"])
+```
+
+```json
+[
+  {"group": "Network", "state": "Resolved", "doc_count": 1},
+  {"group": "Desktop", "state": "Resolved", "doc_count": 1},
+  {"group": "Desktop", "state": "Open", "doc_count": 1}
+]
+```
+
+**`rows_from_calls`: several calls.** Each call is kept as a request and a response. The fields of the request come along, so a row still says which call it came from.
+
+```jq
+[{request: {group: "Network"}, response: {result: [{id: "R1"}]}},
+ {request: {group: "Desktop"}, response: {result: [{id: "R2"}, {id: "R5"}]}}]
+| rows_from_calls(.response.result)
+```
+
+```json
+[
+  {"id": "R1", "request_group": "Network"},
+  {"id": "R2", "request_group": "Desktop"},
+  {"id": "R5", "request_group": "Desktop"}
+]
+```
+
+## Every value as a column, and cleaning up
+
+`flatten_paths` goes through lists as well, with the position in the name. It suits comparing two documents or writing a spreadsheet, not counting: every row can have other columns. `unflatten_fields` is the way back.
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+map({id, group, comments: (.comments | map({by}))}) as $short
+| $short | flatten_paths("."), (flatten_paths(".") | unflatten_fields(".") == $short)
+```
+
+```json
+[
+  {"id": "R1", "group.name": "Network", "group.site": "North", "comments.0.by": "requester", "comments.1.by": "agent"},
+  {"id": "R2", "group.name": "Desktop", "group.site": "North", "comments.0.by": "requester", "comments.1.by": "agent", "comments.2.by": "agent"},
+  {"id": "R5", "group.name": "Desktop", "group.site": "South", "comments": []}
+]
+true
+```
+
+R5's empty list stays a value, so nothing is lost on the way back. A key made only of digits would be: it comes back as a list position.
+
+`drop_empty` removes null, `""`, `[]` and `{}` at every depth. Here is what is left of R5:
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+.[2] | drop_empty
+```
+
+```json
+{"id": "R5", "group": {"name": "Desktop", "site": "South"}, "times": {"opened": "2026-11-02 03:30:00"}}
+```
+
+Use it to make a document short for reading. Before a count it does harm: an empty list is an answer (no comments), and a missing field is not.
+
+## The same question in other tools
+
+One row per comment. The four agree on five rows, and differ in how you keep R5.
+
+<Tabs>
+<TabItem value="lib" label="This library">
+
+```jq
+unnest(.comments; "comment")          # 5 rows
+unnest_outer(.comments; "comment")    # 6 rows
+```
+
+The two names say which one you chose.
+
+</TabItem>
+<TabItem value="jq" label="Plain jq">
+
+```jq
+map(. as $r | .comments[] | $r + {comment: .})                              # 5 rows
+map(. as $r | (if .comments == [] then null else .comments[] end) | $r + {comment: .})   # 6 rows
+```
+
+A null list stops the first form with a message about iterating over null. `unnest` reads it as an empty list.
+
+</TabItem>
+<TabItem value="sql" label="SQL">
+
+```sql
+SELECT r.id, c.by FROM 'requests.json' r, unnest(r.comments) t(c);                       -- 5 rows
+SELECT r.id, c.by FROM 'requests.json' r LEFT JOIN LATERAL unnest(r.comments) t(c) ON true;  -- 6 rows
+```
+
+This is DuckDB. The order of the rows is not defined unless you sort.
+
+</TabItem>
+<TabItem value="pandas" label="pandas">
+
+```python
+pd.json_normalize(docs, record_path="comments", meta="id")  # 5 rows
+pd.DataFrame(docs).explode("comments")                      # 6 rows
+```
+
+`explode` keeps R5 with `NaN`: it is the outer form, under a name that does not say so.
+
+</TabItem>
+</Tabs>
+
+## Try it
+
+**1.** How many comments did each side write? Predict the total before you run it.
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+unnest(.comments; "comment") | map(.comment.by) | {comments: length, by_agent: (map(select(. == "agent")) | length), by_requester: (map(select(. == "requester")) | length)}
+```
+
+```json
+{"comments": 5, "by_agent": 3, "by_requester": 2}
+```
+
+The total is 5, the row count of `unnest`.
+
+</details>
+
+**2.** List the requests that nobody has answered: no comment by an agent. Why does `unnest` not help?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/reader-docs/learn/02-nested-documents/requests.json
+map(select(.comments | any(.by == "agent") | not) | .id)
+```
+
+```json
+["R5"]
+```
+
+The request you are looking for has no comment, so `unnest` has already dropped it. Ask the list while there is one row per request.
+
+</details>
+
+## What you can do now
+
+- Turn nested objects into columns and a nested list into rows, with the row count predicted first.
+- Choose between dropping and keeping a row whose list is empty, and avoid counting a row once per item.
+- Turn the common kinds of API reply into rows.
+
+Next: the same requests by the clock on the wall where the office is. All five cases use this chapter: [1](../../teaching/cases/01-paged-rest.md), [2](../../teaching/cases/02-graphql-connection.md), [3](../../teaching/cases/03-list-then-detail.md), [4](../../teaching/cases/04-side-loaded.md) and [5](../../teaching/cases/05-buckets.md).

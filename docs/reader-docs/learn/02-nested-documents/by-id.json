@@ -1,0 +1,5 @@
+{
+  "R1": {"group": {"name": "Network", "site": "North"}, "times": {"opened": "2026-10-30 12:30:00", "resolved": "2026-10-30 14:30:00"}, "comments": [{"by": "requester", "text": "No signal in room 4."}, {"by": "agent", "text": "Port replaced."}]},
+  "R2": {"group": {"name": "Desktop", "site": "North"}, "times": {"opened": "2026-10-30 21:00:00", "resolved": "2026-10-31 02:00:00"}, "comments": [{"by": "requester", "text": "Screen stays black."}, {"by": "agent", "text": "Tried a new cable."}, {"by": "agent", "text": "Screen swapped."}]},
+  "R5": {"group": {"name": "Desktop", "site": "South"}, "times": {"opened": "2026-11-02 03:30:00", "resolved": ""}, "comments": []}
+}
