@@ -1,0 +1,11 @@
+[
+  {"type": "request", "id": "R1", "site": "N", "hours": 2},
+  {"type": "request", "id": "R2", "site": "S", "hours": 5},
+  {"type": "site", "site": "N", "name": "North", "target": 4},
+  {"type": "request", "id": "R3", "site": "N", "hours": 1.5},
+  {"type": "request", "id": "R4", "site": "X", "hours": 9},
+  {"type": "site", "site": "S", "name": "South", "target": 2},
+  {"type": "site", "site": "W", "name": "West", "target": 4},
+  {"type": "request", "id": "R5", "site": null, "hours": null},
+  {"type": "request", "id": "R6", "site": "S", "hours": 3}
+]

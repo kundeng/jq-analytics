@@ -1,0 +1,10 @@
+[
+  {"id": "R11", "group": "Network", "at": 0, "hours": 2},
+  {"id": "R12", "group": "Desktop", "at": 10, "hours": 3},
+  {"id": "R13", "group": "Network", "at": 50, "hours": null},
+  {"id": "R14", "group": "Network", "at": 20, "hours": 5},
+  {"id": "R15", "group": "Desktop", "at": 55, "hours": 4},
+  {"id": "R16", "group": "Network", "at": 60, "hours": 2},
+  {"id": "R17", "group": "Desktop", "at": 90, "hours": 6},
+  {"id": "R18", "group": "Network", "at": 125, "hours": 8}
+]

@@ -1,0 +1,12 @@
+[
+  {"group": "Network", "month": 1, "count": 4},
+  {"group": "Desktop", "month": 1, "count": 8},
+  {"group": "Network", "month": 2, "count": 6},
+  {"group": "Desktop", "month": 2, "count": 9},
+  {"group": "Network", "month": 3, "count": 5},
+  {"group": "Network", "month": 4, "count": 7},
+  {"group": "Desktop", "month": 4, "count": 6},
+  {"group": "Network", "month": 5, "count": 3},
+  {"group": "Desktop", "month": 5, "count": 7},
+  {"group": "Network", "month": 5, "count": 2}
+]
