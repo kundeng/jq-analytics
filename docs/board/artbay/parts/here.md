@@ -1,0 +1,1 @@
+**Spec 125, alpha readiness, is active.** The library is feature-complete for the alpha; it is neither pushed nor tagged. The last version on GitHub is 0.15.2. The reader docs are being rebuilt as one Docusaurus source that artbay also draws; chapter 4, Groups, is the trial.

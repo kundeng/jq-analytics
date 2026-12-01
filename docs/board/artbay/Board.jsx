@@ -1,5 +1,5 @@
-// The project Board as a filebay page (spec-driven-dev, Project Board). Everything shown comes from data.json and parts/,
-// written by seed_filebay.py; a card opens the repository's own file. Answers are saved in the page's records.
+// The project Board as a artbay page (spec-driven-dev, Project Board). Everything shown comes from data.json and parts/,
+// written by seed_artbay.py; a card opens the repository's own file. Answers are saved in the page's records.
 import { useEffect, useState } from 'react';
 import './board.css';
 

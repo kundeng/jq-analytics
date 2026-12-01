@@ -1,7 +1,7 @@
 {
  "title": "jq analytics library",
  "today": "2026-12-01",
- "reseed": "python3 ~/.claude/skills/spec-driven-dev/board/seed_filebay.py",
+ "reseed": "python3 ~/.claude/skills/spec-driven-dev/board/seed_artbay.py",
  "specs": [
   {
    "id": "05-shapes-model",
@@ -553,11 +553,95 @@
    "href": "../../design/feature-matrix.md"
   },
   {
-   "title": "index.mdx",
+   "title": "input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json",
    "group": "Learn",
    "date": "",
-   "summary": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import TwoLists from './TwoLists.jsx'; import DiffSteps from './DiffSteps.jsx';",
+   "href": "../../reader-docs/learn/13-a-table-you-did-not-make/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/12-paths-through-events/events.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Events from './Events.jsx'; import FunnelLanes from './FunnelLanes.jsx'; import Months from './Months.jsx';",
+   "href": "../../reader-docs/learn/12-paths-through-events/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/11-reports-at-several-levels/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import ContextGrid from './ContextGrid.jsx';",
+   "href": "../../reader-docs/learn/11-reports-at-several-levels/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/10-trees-and-graphs/org.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import { Deps, Org } from './Rows.jsx'; import TreeSteps from './TreeSteps.jsx'; import LevelSteps from './LevelSteps.jsx';",
+   "href": "../../reader-docs/learn/10-trees-and-graphs/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/09-who-held-it/desk.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import { Alerts, Leases } from './Rows.jsx'; import LeaseSteps from './LeaseSteps.jsx'; import WhoHeld from './WhoHeld.jsx';",
+   "href": "../../reader-docs/learn/09-who-held-it/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/08-state-over-time/events.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Events from './Events.jsx'; import BlockSteps from './BlockSteps.jsx';",
+   "href": "../../reader-docs/learn/08-state-over-time/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/07-reshaping/counts.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Counts from './Counts.jsx'; import FoldGrid from './FoldGrid.jsx';",
+   "href": "../../reader-docs/learn/07-reshaping/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/06-order-within-a-group/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import WindowSlide from './WindowSlide.jsx';",
+   "href": "../../reader-docs/learn/06-order-within-a-group/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/05-two-tables/stream.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Tables from './Tables.jsx'; import JoinPairs from './JoinPairs.jsx';",
+   "href": "../../reader-docs/learn/05-two-tables/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/04-groups/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import GroupSteps from './GroupSteps.jsx'; import TwoMedians from './TwoMedians.jsx';",
    "href": "../../reader-docs/learn/04-groups/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/03-whose-clock/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import TwoLines from './TwoLines.jsx'; import DayLanes from './DayLanes.jsx';",
+   "href": "../../reader-docs/learn/03-whose-clock/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/02-nested-documents/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Documents from './Documents.jsx'; import UnfoldSteps from './UnfoldSteps.jsx';",
+   "href": "../../reader-docs/learn/02-nested-documents/index.mdx"
+  },
+  {
+   "title": "input: docs/reader-docs/learn/01-rows-of-strings/requests.json",
+   "group": "Learn",
+   "date": "",
+   "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import OneOrMany from './OneOrMany.jsx'; import CleanSteps from './CleanSteps.jsx'; import ",
+   "href": "../../reader-docs/learn/01-rows-of-strings/index.mdx"
   },
   {
    "title": "Tutorial outline",
