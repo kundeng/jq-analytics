@@ -1,0 +1,79 @@
+{
+ "title": "jq analytics library",
+ "lede": "A jq library for everyday analytics on JSON and YAML: joins, grouping, statistics, time zones, state over time, trees, graphs and reports.",
+ "specs_root": "docs/specs",
+ "orientation": "docs/board/orientation.md",
+ "timeline_days": 60,
+ "open_decision_days": 60,
+ "branch": "main",
+ "repo_url": "https://github.com/kundeng/jq-analytics",
+ "viewer_url": "",
+ "viewer_project": "jq-analytics",
+ "decisions": [
+  "docs/decisions/2*.md"
+ ],
+ "docs": [
+  [
+   "architecture",
+   "docs/design/05-shapes.md",
+   "Shapes",
+   1
+  ],
+  [
+   "architecture",
+   "docs/design/10-conventions.md",
+   "Conventions",
+   2
+  ],
+  [
+   "architecture",
+   "docs/design/15-background.md",
+   "Background",
+   3
+  ],
+  [
+   "architecture",
+   "docs/design/feature-matrix.md",
+   "Feature matrix",
+   4
+  ]
+ ],
+ "library": [
+  [
+   "docs/reader-docs/learn/*/index.mdx",
+   "Learn"
+  ],
+  [
+   "docs/reader-docs/teaching/*.md",
+   "Teaching"
+  ],
+  [
+   "docs/reader-docs/teaching/cases/*.md",
+   "Case"
+  ],
+  [
+   "docs/reader-docs/families/*.md",
+   "Reference"
+  ],
+  [
+   "docs/reader-docs/project-board/*.md",
+   "Earlier board"
+  ],
+  [
+   "docs/research/*.md",
+   "Research"
+  ],
+  [
+   "docs/announce/*.md",
+   "Announcement draft"
+  ],
+  [
+   "README.md",
+   "Orientation"
+  ],
+  [
+   "CHANGELOG.md",
+   "Orientation"
+  ]
+ ]
+}

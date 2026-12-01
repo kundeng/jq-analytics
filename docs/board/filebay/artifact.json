@@ -1,0 +1,21 @@
+{
+  "id": "art_NgV8FpgY",
+  "entry": "index.mdx",
+  "title": "Board: jq analytics library",
+  "capabilities": [
+    "db",
+    "user"
+  ],
+  "collections": {
+    "answers": {
+      "reader_fields": [
+        "choice",
+        "note",
+        "at",
+        "by",
+        "question",
+        "file"
+      ]
+    }
+  }
+}

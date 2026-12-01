@@ -1,0 +1,1245 @@
+{
+ "title": "jq analytics library",
+ "today": "2026-12-01",
+ "reseed": "python3 ~/.claude/skills/spec-driven-dev/board/seed_filebay.py",
+ "specs": [
+  {
+   "id": "05-shapes-model",
+   "num": "05",
+   "title": "05 Shapes model",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 11,
+   "total": 11,
+   "next": "",
+   "does": "",
+   "summary": "The library's functions each assume a shape of data, and so far only one of them, the table, is written down. This sprint writes down all of them as the repository's first design document, states the library's goal in the README, and adds two small guards. It adds no library function.",
+   "href": "../../specs/05-shapes-model/spec.md"
+  },
+  {
+   "id": "10-shape-converters",
+   "num": "10",
+   "title": "10 Shape converters",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 9,
+   "total": 9,
+   "next": "",
+   "does": "",
+   "summary": "Data that arrives nested, keyed by id or with gaps in time becomes rows the library's functions take, and a result leaves in the form the next tool reads. Ten functions, in analytics.jq. Two test gaps found in spec 05 are closed on the way.",
+   "href": "../../specs/10-shape-converters/spec.md"
+  },
+  {
+   "id": "15-intervals",
+   "num": "15",
+   "title": "15 Intervals",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 14,
+   "total": 14,
+   "next": "",
+   "does": "",
+   "summary": "Many questions about logs are really about validity: who held this address at that moment, which session was this request part of, how many were open at once. The answer needs intervals, and logs give events. This sprint adds the function that builds intervals from events, the join that finds the in",
+   "href": "../../specs/15-intervals/spec.md"
+  },
+  {
+   "id": "20-calendar",
+   "num": "20",
+   "title": "20 Calendar",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 11,
+   "total": 11,
+   "next": "",
+   "does": "",
+   "summary": "Periods exist whether or not the data has rows in them. Today the library's \"previous month\" is the previous month that has rows, and a month with no sales is skipped. This sprint adds a calendar table, one row per day, and lets a report step through calendar periods instead of through the values th",
+   "href": "../../specs/20-calendar/spec.md"
+  },
+  {
+   "id": "25-event-paths",
+   "num": "25",
+   "title": "25 Event paths: funnels, cohorts, retention",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 12,
+   "total": 12,
+   "next": "",
+   "does": "",
+   "summary": "Two questions asked of every event table with an entity in it. How far do entities get through an ordered series of steps, and where do they drop off? And of the entities first seen in a period, how many come back in each later period? Four functions answer them.",
+   "href": "../../specs/25-event-paths/spec.md"
+  },
+  {
+   "id": "30-graph-paths",
+   "num": "30",
+   "title": "30 Graph paths",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 13,
+   "total": 13,
+   "next": "",
+   "does": "",
+   "summary": "The library can say what is reachable in a graph and which nodes hang together. It cannot say how far, by which route, or in what order things must happen. This sprint adds distance in hops, a shortest path (by hops or by a weight), and dependency order. It also repairs the speed of the tree and gra",
+   "href": "../../specs/30-graph-paths/spec.md"
+  },
+  {
+   "id": "35-profiles",
+   "num": "35",
+   "title": "35 Profiles: what is in a table, and what changed",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 12,
+   "total": 12,
+   "next": "",
+   "does": "",
+   "summary": "The first questions asked of any table: which values are common, how a number is spread, whether two numbers move together, what each column holds, and what differs between yesterday's export and today's. Seven small functions.",
+   "href": "../../specs/35-profiles/spec.md"
+  },
+  {
+   "id": "40-fuzzy-match",
+   "num": "40",
+   "title": "40 Approximate key matching",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 12,
+   "total": 12,
+   "next": "",
+   "does": "",
+   "summary": "Keys that should match and do not: Radiology North and Radiology north, web-01 and web01, a name with a typo. The plan for this sprint said it would start with a measurement and that \"leave it to DuckDB\" was an acceptable result. This spec records the measurement and the decision it led to: a small,",
+   "href": "../../specs/40-fuzzy-match/spec.md"
+  },
+  {
+   "id": "45-read-out-and-teaching",
+   "num": "45",
+   "title": "45 Code read-out and teaching material",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 18,
+   "total": 18,
+   "next": "",
+   "does": "",
+   "summary": "The README says what each function does. Nothing yet explains how each one is written, and the code has not been reviewed line by line. This sprint adds a read-out: for every definition in analytics.jq, the code as it stands, an explanation of each clause, and a small run with its output. It also cl",
+   "href": "../../specs/45-read-out-and-teaching/spec.md"
+  },
+  {
+   "id": "55-hardening",
+   "num": "55",
+   "title": "55 Hardening: the fifteen review findings",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 8,
+   "total": 8,
+   "next": "",
+   "does": "",
+   "summary": "Writing the code read-out (spec 45) produced fifteen findings and fixed none. This sprint fixes them. No new function is added.",
+   "href": "../../specs/55-hardening/spec.md"
+  },
+  {
+   "id": "57-names",
+   "num": "57",
+   "title": "57 Names: whose function is it, and what does it act on",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 4,
+   "total": 4,
+   "next": "",
+   "does": "",
+   "summary": "A reader of the code read-out met mapvalues(f) inside the explanation of shape and could not tell whether it was a function of this library or of jq. The same reader found some public names too general to guess what they act on. This sprint makes the three kinds of name tellable apart everywhere, an",
+   "href": "../../specs/57-names/spec.md"
+  },
+  {
+   "id": "58-agent-skill",
+   "num": "58",
+   "title": "58 A skill for agents that use the library",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 5,
+   "total": 5,
+   "next": "",
+   "does": "",
+   "summary": "An agent that is handed analytics.jq knows jq but not this library. Given the code it rewrites functions inline; given a list of 100 functions it cannot tell which answers its question. This sprint writes the skill that sits between: how to get from a question to the right functions, and the rules a",
+   "href": "../../specs/58-agent-skill/spec.md"
+  },
+  {
+   "id": "59-shared-fields-in-joins",
+   "num": "59",
+   "title": "59 A field name on both sides of a join",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-18",
+   "end": "2026-11-18",
+   "done": 4,
+   "total": 4,
+   "next": "",
+   "does": "",
+   "summary": "Until 0.11.0 a flat join stopped with an error when the two tables had a field of the same name with different values. That stops the join on exactly the rows someone comparing two sources wants to see, it makes joins of tables with ordinary field names (name, status, t) fail, and whether it fails d",
+   "href": "../../specs/59-shared-fields-in-joins/spec.md"
+  },
+  {
+   "id": "60-input-type-check",
+   "num": "60",
+   "title": "60 Input-type check",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-19",
+   "end": "2026-11-19",
+   "done": 5,
+   "total": 5,
+   "next": "",
+   "does": "",
+   "summary": "A function takes its whole input as one value: a table is one array of rows (README, rule 6 \"One value in\"). The commonest mistake is $rows[] | f, which runs f once per row. Measured on 0.9.2: most table functions then stop with jq's own message, which names neither the function nor the cause (Canno",
+   "href": "../../specs/60-input-type-check/spec.md"
+  },
+  {
+   "id": "61-rename-fields",
+   "num": "61",
+   "title": "61 Renaming fields",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-19",
+   "end": "2026-11-19",
+   "done": 4,
+   "total": 4,
+   "next": "",
+   "does": "",
+   "summary": "Number 60 is kept for the input-type check, which is planned and not yet written as a spec; this sprint was asked for first and does not depend on it.",
+   "href": "../../specs/61-rename-fields/spec.md"
+  },
+  {
+   "id": "62-open-intervals-in-join-overlap",
+   "num": "62",
+   "title": "62 Open intervals in join_overlap",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-19",
+   "end": "2026-11-19",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "joinoverlap compared interval ends with <. jq orders null below every number, so an interval whose end is null (still open: a lease or session that has not ended) overlapped nothing and was dropped from the result without an error. intervalsfromevents writes open intervals that way, and joinwithin, ",
+   "href": "../../specs/62-open-intervals-in-join-overlap/spec.md"
+  },
+  {
+   "id": "65-common-question-gaps",
+   "num": "65",
+   "title": "65 Gaps from the common questions",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-19",
+   "end": "2026-11-19",
+   "done": 7,
+   "total": 7,
+   "next": "",
+   "does": "",
+   "summary": "A survey on 2026-11-19 of the questions people ask about jq (the top 200 Stack Overflow [jq] questions by votes and the tag's most-linked ones, jqlang/jq issues by reactions and comments, the jq wiki FAQ, Cookbook and Pitfalls pages, Hacker News stories) found twenty recurring problems. Half are abo",
+   "href": "../../specs/65-common-question-gaps/spec.md"
+  },
+  {
+   "id": "67-learning-from-the-questions",
+   "num": "67",
+   "title": "67 Learning from the questions people ask",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-19",
+   "end": "2026-11-20",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "Learning is the library's first purpose. The surveys of 2026-11-19, all time and the last twelve months (Stack Overflow's 200 highest-voted jq questions and its 60 most-linked, jq's issues by reactions and comments, the jq wiki, Hacker News) found that most traffic is about two things no function ca",
+   "href": "../../specs/67-learning-from-the-questions/spec.md"
+  },
+  {
+   "id": "68-design-with-the-code",
+   "num": "68",
+   "title": "68 Each family's design beside its code",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-20",
+   "end": "2026-11-20",
+   "done": 4,
+   "total": 4,
+   "next": "",
+   "does": "",
+   "summary": "The design of the library lived in three places. One numbered design document in the repository (docs/design/05-shapes.md); five hand-written review pages outside it (joins and intervals; state, events, trees and graphs; measures, calendar and DAX; using it; background), which drifted (they still de",
+   "href": "../../specs/68-design-with-the-code/spec.md"
+  },
+  {
+   "id": "70-api-response-shapes",
+   "num": "70",
+   "title": "70 API response shapes",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "The commonest source of JSON for analysis is the reply to an API call, and the shapes design has no row for it: its sources are a nested document, an object keyed by id, a nested tree, YAML and an event log. The owner, reviewing the design (2026-11-19): data sources dictate the data types, and Graph",
+   "href": "../../specs/70-api-response-shapes/spec.md"
+  },
+  {
+   "id": "75-core-jq-and-engines",
+   "num": "75",
+   "title": "75 Core jq beside the library, and where engines differ",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "The library should sit beside core jq, not over it: where jq already answers a question well, say so instead of adding a function. A check on 2026-11-19 of the 0.15.0 functions against the usual core-jq idioms, run on jq 1.7.1, gojq 0.12.20 and jaq 3.1.2, found that every one adds something, and fou",
+   "href": "../../specs/75-core-jq-and-engines/spec.md"
+  },
+  {
+   "id": "95-durations-and-time-buckets",
+   "num": "95",
+   "title": "95 Durations and time buckets",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "Two things the library's own worked examples keep writing by hand. Counting events per hour, day, week or month in a zone: the examples cut text (.openedat[0:7] for a month, localtime(...).date for a day), which is right only for UTC months and the local day, and has no answer for a local week, quar",
+   "href": "../../specs/95-durations-and-time-buckets/spec.md"
+  },
+  {
+   "id": "100-rolling-windows-and-fill",
+   "num": "100",
+   "title": "100 Rolling windows over time, and fill-down",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "The conventions page lists two limits of the window family: frames are ROWS frames only, and fill-down is not included. A moving mean over the last 7 rows (movingmean) is the wrong answer for readings that do not arrive evenly: seven rows may span a day or a month. The question analysts ask is \"over",
+   "href": "../../specs/100-rolling-windows-and-fill/spec.md"
+  },
+  {
+   "id": "105-table-checks",
+   "num": "105",
+   "title": "105 Checks on a table before its analysis",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "Rule 5 of the conventions is that errors are loud: a number that is not a number stops the run. That holds inside each function, one row at a time. What the library lacks is a way to state, before the analysis, what a table must look like, and to get the violations as rows: a key that repeats, a col",
+   "href": "../../specs/105-table-checks/spec.md"
+  },
+  {
+   "id": "110-business-calendar",
+   "num": "110",
+   "title": "110 Fiscal years and business days",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-21",
+   "end": "2026-11-21",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "The conventions page lists \"fiscal calendars and holidays\" as not included. calendar (0.4.0) gives one row per day with calendar year, quarter, month and week; a report by fiscal year or in working days has to be built from that by hand. Service-desk analysis, the library's first customer, measures ",
+   "href": "../../specs/110-business-calendar/spec.md"
+  },
+  {
+   "id": "115-more-window-functions",
+   "num": "115",
+   "title": "115 The rest of SQL's window functions",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-23",
+   "end": "2026-11-23",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "window offers rownumber, rankby, lag, lead, runningsum, movingmean and, since 0.18.0, rolling, filldown and fillup. SQL's window family also has DENSERANK, PERCENTRANK, CUMEDIST, NTILE, running MIN, MAX and COUNT, and FIRSTVALUE and LASTVALUE; each of them is a question people ask of grouped data (\"",
+   "href": "../../specs/115-more-window-functions/spec.md"
+  },
+  {
+   "id": "122-quality-check-and-replace",
+   "num": "122",
+   "title": "122 Quality checks with predicates, a quality report, and replace",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-23",
+   "end": "2026-11-23",
+   "done": 11,
+   "total": 11,
+   "next": "",
+   "does": "",
+   "summary": "Data from a CSV file, a log export or a ticketing system carries markers for \"missing\" (N/A, NA, 9999) beside real defects (a date that does not exist, a number with a leading space, a value out of range). Today the library has two answers, both all-or-nothing: castcolumns stops at the first bad cel",
+   "href": "../../specs/122-quality-check-and-replace/spec.md"
+  },
+  {
+   "id": "123-time-between",
+   "num": "123",
+   "title": "123 Time between two moments in any unit, and a duration as numbers",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-23",
+   "end": "2026-11-23",
+   "done": 3,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "hoursbetween gives elapsed time in hours only, and formatduration gives a breakdown only as text. The owner asked for weeks, days, hours and minutes (comment on hoursbetween, 2026-11-23); docs/decisions/2026-11-23-04-time-between-in-other-units.md holds the options, and the owner left the choice to ",
+   "href": "../../specs/123-time-between/spec.md"
+  },
+  {
+   "id": "124-tutorial-cases-from-api-replies",
+   "num": "124",
+   "title": "124 Tutorial cases: from an API reply to an answer",
+   "status": "CLOSED",
+   "word": "closed (shipped)",
+   "since": "2026-11-23",
+   "end": "2026-11-24",
+   "done": 12,
+   "total": 12,
+   "next": "",
+   "does": "",
+   "summary": "The library's purpose includes answering questions over the JSON that real systems return: paged REST replies, GraphQL connections, side-loaded records, aggregation buckets, several related calls. Spec 70 built a function for each (0.16.0) and the shapes design shows one made-up reply per source wit",
+   "href": "../../specs/124-tutorial-cases-from-api-replies/spec.md"
+  },
+  {
+   "id": "125-alpha-readiness",
+   "num": "125",
+   "title": "125 Alpha readiness",
+   "status": "ACTIVE",
+   "word": "active",
+   "since": "2026-11-21",
+   "end": "2026-12-01",
+   "done": 3,
+   "total": 6,
+   "next": "",
+   "does": "",
+   "summary": "What a first-time reader needs before the library is announced (sprint 130), from the places it will be announced: Show HN asks for something people can run without signing up and excludes quickly generated one-offs; r/commandline polices AI-generated projects; the awesome-jq list and the jq wiki Mo",
+   "href": "../../specs/125-alpha-readiness/spec.md"
+  },
+  {
+   "id": "135-ranks-and-interpolation",
+   "num": "135",
+   "title": "135 Average ranks, rank correlation and linear interpolation",
+   "status": "DRAFT",
+   "word": "draft",
+   "since": "2026-11-21",
+   "end": "2026-11-23",
+   "done": 0,
+   "total": 3,
+   "next": "",
+   "does": "",
+   "summary": "Two items the library lists as \"not included\": rank correlation (corr is Pearson only) and, from spec 100's out of scope, interpolation between known values. Rank correlation is the answer when a relationship is monotonic and not linear or the values have outliers; interpolation is the answer to a r",
+   "href": "../../specs/135-ranks-and-interpolation/spec.md"
+  }
+ ],
+ "questions": [
+  {
+   "id": "2026-11-21-01-rollup-output-shape--The-decision",
+   "part": "question-01",
+   "title": "Should `rollup` also return a nested tree, or a pandas-ready form?",
+   "head": "The decision",
+   "date": "2026-11-21",
+   "file": "docs/decisions/2026-11-21-01-rollup-output-shape.md",
+   "href": "../../decisions/2026-11-21-01-rollup-output-shape.md",
+   "options": [
+    {
+     "key": "A",
+     "label": "A. Flat rows only (today)",
+     "recommended": true
+    },
+    {
+     "key": "B",
+     "label": "B. A helper that fills the summed-over columns with \"All\"",
+     "recommended": false
+    },
+    {
+     "key": "C",
+     "label": "C. A nested-tree output, region → months",
+     "recommended": false
+    }
+   ]
+  },
+  {
+   "id": "2026-11-21-03-demo-and-alpha-tag--The-decision",
+   "part": "question-02",
+   "title": "Alpha: how to give people a demo with no install, and when to tag",
+   "head": "The decision",
+   "date": "2026-11-21",
+   "file": "docs/decisions/2026-11-21-03-demo-and-alpha-tag.md",
+   "href": "../../decisions/2026-11-21-03-demo-and-alpha-tag.md",
+   "options": [
+    {
+     "key": "A",
+     "label": "A. A short recording (asciinema or a GIF) of the three questions in the README",
+     "recommended": true
+    },
+    {
+     "key": "B",
+     "label": "B. A static page on GitHub Pages that runs jq in the browser (jq built to WebAssembly) with the library preloaded",
+     "recommended": false
+    },
+    {
+     "key": "C",
+     "label": "C. Both skipped for the alpha; the README's three questions with their outputs are the demo",
+     "recommended": false
+    }
+   ]
+  }
+ ],
+ "docs": [
+  {
+   "title": "Shapes",
+   "group": "Architecture",
+   "date": "",
+   "summary": "The library takes JSON or YAML as it arrives and does everyday analytic work on it: joins, groups, statistics, time, state over time, trees, graphs and measures at several levels, short of fitting a m",
+   "href": "../../design/05-shapes.md"
+  },
+  {
+   "title": "Conventions",
+   "group": "Architecture",
+   "date": "",
+   "summary": "The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page",
+   "href": "../../design/10-conventions.md"
+  },
+  {
+   "title": "Background",
+   "group": "Architecture",
+   "date": "",
+   "summary": "The design decisions that span families, and the context they were made in. Each family's own decisions are in the design section of its read-out page; the shapes are in 05-shapes.md and the rules eve",
+   "href": "../../design/15-background.md"
+  },
+  {
+   "title": "Feature matrix",
+   "group": "Architecture",
+   "date": "",
+   "summary": "What the library does, family by family, and how far each part is carried: the functions in analytics.jq, the test cases, the answer key, and the README. Counts are as of version 0.15.0 and come from ",
+   "href": "../../design/feature-matrix.md"
+  },
+  {
+   "title": "index.mdx",
+   "group": "Learn",
+   "date": "",
+   "summary": "",
+   "href": "../../reader-docs/learn/04-groups/index.mdx"
+  },
+  {
+   "title": "Tutorial outline",
+   "group": "Teaching",
+   "date": "",
+   "summary": "The plan of the tutorial on analytics.jq, as of version 0.23.0. The library is for learning, for practical answers to the questions people ask about jq, as glue between raw data and heavier analysis, ",
+   "href": "../../reader-docs/teaching/tutorial-outline.md"
+  },
+  {
+   "title": "A primer on jq, from the questions people ask",
+   "group": "Teaching",
+   "date": "",
+   "summary": "What to know about jq before any function of this library helps. It is built from two surveys of what people ask about jq (docs/research/questions-2026-11-19.md): the 200 highest-voted Stack Overflow ",
+   "href": "../../reader-docs/teaching/primer.md"
+  },
+  {
+   "title": "One value or many",
+   "group": "Teaching",
+   "date": "",
+   "summary": "A learning note from the code review of 2026-11-18, kept here as raw material for an article. The same text is in the jq tutorial notes, section 2 (50-tutorials/jq-etl in the notes vault).",
+   "href": "../../reader-docs/teaching/one-value-or-many.md"
+  },
+  {
+   "title": "Part two of the tutorial: from an API reply to an answer",
+   "group": "Case",
+   "date": "",
+   "summary": "Five cases. Each starts from a reply as an API returns it and ends at the answer to one question, with the table shown after every stage. They are the second part of the tutorial; the first part (the ",
+   "href": "../../reader-docs/teaching/cases/README.md"
+  },
+  {
+   "title": "Case 5: aggregation buckets to a service-by-hour table",
+   "group": "Case",
+   "date": "",
+   "summary": "A search engine of the Elasticsearch kind can count on the server and return only the counts. The reply to such a query is not rows: it is buckets inside buckets, one level per grouping, with the numb",
+   "href": "../../reader-docs/teaching/cases/05-buckets.md"
+  },
+  {
+   "title": "Case 4: side-loaded records to revenue per customer segment",
+   "group": "Case",
+   "date": "",
+   "summary": "A JSON:API reply does not repeat a related record in every row that mentions it. A row points to the record by its type and id, and the reply gives each such record once, in a list beside the rows cal",
+   "href": "../../reader-docs/teaching/cases/04-side-loaded.md"
+  },
+  {
+   "title": "Case 3: a list call, a call per item, and a second system, to a count per device model",
+   "group": "Case",
+   "date": "",
+   "summary": "Many questions need more than one call. A list call returns ids and little else; a detail call per id returns the record; and the thing the question groups by lives in another system with its own API.",
+   "href": "../../reader-docs/teaching/cases/03-list-then-detail.md"
+  },
+  {
+   "title": "Case 2: a GraphQL connection, with a connection inside it, to a time to first review",
+   "group": "Case",
+   "date": "",
+   "summary": "A GraphQL API of the GitHub kind returns a list as a connection: edges, each holding a cursor and a node, and a pageInfo that says whether there is more. A node can hold a connection of its own. This ",
+   "href": "../../reader-docs/teaching/cases/02-graphql-connection.md"
+  },
+  {
+   "title": "Case 1: a paged REST reply to a median per group",
+   "group": "Case",
+   "date": "",
+   "summary": "A REST API of the ServiceNow kind returns a table a page at a time, each page an object with the rows under result. This page takes three such pages to an answer, one stage at a time, and shows the ta",
+   "href": "../../reader-docs/teaching/cases/01-paged-rest.md"
+  },
+  {
+   "title": "Code read-out",
+   "group": "Reference",
+   "date": "",
+   "summary": "How each definition in src/jqanalytics/analytics.jq is written: the code as it stands, an explanation of each clause, and a small run. Under each definition's code, a line lists what the code calls: \"",
+   "href": "../../reader-docs/families/README.md"
+  },
+  {
+   "title": "Table checks",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/table-checks.md. Do not edit.",
+   "href": "../../reader-docs/families/95-table-checks.md"
+  },
+  {
+   "title": "Approximate matching",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/approximate-matching.md. Do not edit.",
+   "href": "../../reader-docs/families/90-approximate-matching.md"
+  },
+  {
+   "title": "Distributions, profiles, diffs",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/distributions-profiles-diffs.md. Do not edit.",
+   "href": "../../reader-docs/families/85-distributions-profiles-diffs.md"
+  },
+  {
+   "title": "Event paths: funnels, cohorts, retention",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/event-paths.md. Do not edit.",
+   "href": "../../reader-docs/families/80-event-paths.md"
+  },
+  {
+   "title": "Calendar",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/calendar.md. Do not edit.",
+   "href": "../../reader-docs/families/75-calendar.md"
+  },
+  {
+   "title": "Intervals",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/intervals.md. Do not edit.",
+   "href": "../../reader-docs/families/70-intervals.md"
+  },
+  {
+   "title": "Shapes in and out",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/shapes-in-and-out.md. Do not edit.",
+   "href": "../../reader-docs/families/65-shapes-in-and-out.md"
+  },
+  {
+   "title": "Measures in a context",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/measures-in-a-context.md. Do not edit.",
+   "href": "../../reader-docs/families/60-measures-in-a-context.md"
+  },
+  {
+   "title": "Graphs",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/graphs.md. Do not edit.",
+   "href": "../../reader-docs/families/55-graphs.md"
+  },
+  {
+   "title": "Hierarchies",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/hierarchies.md. Do not edit.",
+   "href": "../../reader-docs/families/50-hierarchies.md"
+  },
+  {
+   "title": "State machines over time",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/state-machines-over-time.md. Do not edit.",
+   "href": "../../reader-docs/families/45-state-machines-over-time.md"
+  },
+  {
+   "title": "Reshape",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/reshape.md. Do not edit.",
+   "href": "../../reader-docs/families/40-reshape.md"
+  },
+  {
+   "title": "Windows",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/windows.md. Do not edit.",
+   "href": "../../reader-docs/families/35-windows.md"
+  },
+  {
+   "title": "Joins",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/joins.md. Do not edit.",
+   "href": "../../reader-docs/families/30-joins.md"
+  },
+  {
+   "title": "Several tables at once",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/several-tables-at-once.md. Do not edit.",
+   "href": "../../reader-docs/families/25-several-tables-at-once.md"
+  },
+  {
+   "title": "Grouping",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/grouping.md. Do not edit.",
+   "href": "../../reader-docs/families/20-grouping.md"
+  },
+  {
+   "title": "Time zones and calendar",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/time-zones-and-calendar.md. Do not edit.",
+   "href": "../../reader-docs/families/15-time-zones-and-calendar.md"
+  },
+  {
+   "title": "Types",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/types.md. Do not edit.",
+   "href": "../../reader-docs/families/10-types.md"
+  },
+  {
+   "title": "Math: arrays of numbers",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/math.md. Do not edit.",
+   "href": "../../reader-docs/families/05-math.md"
+  },
+  {
+   "title": "Input checks",
+   "group": "Reference",
+   "date": "",
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/input-checks.md. Do not edit.",
+   "href": "../../reader-docs/families/00-input-checks.md"
+  },
+  {
+   "title": "jq analytics library: project board",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "> The Claude Doc \"jq analytics library: project board\" is a read-only copy as of 2026-11-21. The repository is the only editable copy: change the files named below, never the doc. Comments left on the",
+   "href": "../../reader-docs/project-board/index.md"
+  },
+  {
+   "title": "jq analytics library: design",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "The design of analytics.jq as built and released. It is written to become the blueprint for a tutorial series or project page. The review-round version it replaces is kept in the investigation as docs",
+   "href": "../../reader-docs/project-board/g0-old-library-as-built-0-1-1-superseded.md"
+  },
+  {
+   "title": "Announcement drafts (not posted)",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "Two drafts for sprint 50. Neither has been posted anywhere, and neither will be until you approve its exact text. Edit them here, or comment.",
+   "href": "../../reader-docs/project-board/f0-6-announcement-drafts-not-posted.md"
+  },
+  {
+   "title": "Agent skill",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "The skill that tells an AI agent how to use the library, as of 0.20.0. It is in the repository at skills/jq-analytics/; this page explains it and does not repeat it.",
+   "href": "../../reader-docs/project-board/c7-5-agent-skill.md"
+  },
+  {
+   "title": "Families: design and code",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "One page per family of analytics.jq, in ../families/ (generated, not copied here), numbered as at version 0.20.0: 183 definitions on 20 pages; the generated time-zone block is left out. Each page open",
+   "href": "../../reader-docs/project-board/c0-4-families-design-and-code.md"
+  },
+  {
+   "title": "Teaching",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "Learning is the library's first purpose. This tab holds what teaches jq and the analytic ideas behind the library, as opposed to the read-out, which teaches the library's own code. The source of each ",
+   "href": "../../reader-docs/project-board/b5-3-teaching.md"
+  },
+  {
+   "title": "Design: what spans every family",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "Three numbered documents hold the design that no single family owns. Each is one file of the repository's docs/design/ at version 0.15.2; since 2026-11-21 the board holds no copy of them.",
+   "href": "../../reader-docs/project-board/b0-2-design-what-spans-every-family.md"
+  },
+  {
+   "title": "Survey: what people ask about jq",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "Two surveys of the questions and difficulties people have with jq, and what this library does for each. The first (all time) was run on 2026-11-19 and used before it was discussed with you; this tab i",
+   "href": "../../reader-docs/project-board/a7-1-5-survey-what-people-ask-about-jq.md"
+  },
+  {
+   "title": "Sprints and the road to alpha",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "Your review feedback became ten sprints, run one at a time; eight more were added along the way (55, 57, 58, 59, 60, 61, 62, 65), and twelve after that from the surveys, the library's own stated limit",
+   "href": "../../reader-docs/project-board/a5-1-sprints-and-the-road-to-alpha.md"
+  },
+  {
+   "title": "jq analytics library",
+   "group": "Earlier board",
+   "date": "",
+   "summary": "A jq library for everyday analytics on JSON and YAML: joins, grouping, statistics, time zones, state over time, trees, graphs and measures at several levels, and the reshaping that comes before and af",
+   "href": "../../reader-docs/project-board/a0-overview.md"
+  },
+  {
+   "title": "What people ask about jq, and what this library does for it",
+   "group": "Research",
+   "date": "2026-11-19",
+   "summary": "Two read-only surveys, both run on 2026-11-19 by an AI agent and checked against the raw pulls: one of the questions people have asked about jq over all time, one of the last twelve months. They decid",
+   "href": "../../research/questions-2026-11-19.md"
+  },
+  {
+   "title": "Cookbook recipe draft: the median of each group",
+   "group": "Announcement draft",
+   "date": "",
+   "summary": "Draft for the jq wiki's Cookbook. Not posted: posting needs the author's approval of the exact text.",
+   "href": "../../announce/cookbook-recipe.md"
+  },
+  {
+   "title": "Release notes draft: alpha",
+   "group": "Announcement draft",
+   "date": "",
+   "summary": "Draft. Not published: the tag, the release and every post wait for the author.",
+   "href": "../../announce/alpha-release-notes.md"
+  },
+  {
+   "title": "analytics.jq: tables and statistics for jq",
+   "group": "Orientation",
+   "date": "",
+   "summary": "analytics.jq is a jq module of 143 functions that let a jq program answer the questions people usually send to SQL, pandas or a graph library: hold several named tables at once, join them by key, cond",
+   "href": "../../../README.md"
+  },
+  {
+   "title": "Changelog",
+   "group": "Orientation",
+   "date": "",
+   "summary": "Every released version, newest first. The sprint is the number of the spec in docs/specs/ that built it; the design behind each is in docs/design/ and, per family, docs/reader-docs/families/. Versions",
+   "href": "../../../CHANGELOG.md"
+  }
+ ],
+ "decisions": [
+  {
+   "date": "2026-11-23",
+   "title": "The use cases from API replies are part of the tutorial",
+   "status": "answered",
+   "summary": "Status: answered by the owner, 2026-11-23, in chat.",
+   "href": "../../decisions/2026-11-23-05-use-cases-are-the-tutorial.md"
+  },
+  {
+   "date": "2026-11-23",
+   "title": "Time between two moments in weeks, days, hours or minutes",
+   "status": "decided",
+   "summary": "Status: decided by the agent at the owner's word (\"you decide\", 2026-11-23); the owner may reverse. Raised 2026-11-23 from the owner's comment on hoursbetween (Time zones page): \"do we want to be more flexible to give me weeks/days/hours/minutes?\"",
+   "href": "../../decisions/2026-11-23-04-time-between-in-other-units.md"
+  },
+  {
+   "date": "2026-11-23",
+   "title": "Error values beside raising: a Go-style result for the casts",
+   "status": "open",
+   "summary": "Status: open; direction given 2026-11-23 (see Owner's direction). Raised 2026-11-23 from the owner's comment on the Types page, at the rule \"Both refuse what they cannot read\": can a function return a separate error object, as Go does, and put a default in place of the bad value; should the library ",
+   "href": "../../decisions/2026-11-23-03-error-values-beside-raising.md"
+  },
+  {
+   "date": "2026-11-23",
+   "title": "What is published where: the repo, private notes, and the site",
+   "status": "open",
+   "summary": "Status: open. Raised 2026-11-23 from the owner's comment on the Tutorial outline page (\"is this ready to go? what's the plan for publishing\").",
+   "href": "../../decisions/2026-11-23-02-what-is-published-where.md"
+  },
+  {
+   "date": "2026-11-23",
+   "title": "The alpha and the announcement come after the feature specs",
+   "status": "decided",
+   "summary": "Status: decided by the agent; the owner may reverse. 2026-11-23, at the owner's question on the board (\"spec 90 is obviously not done, and it has to be moved further back\").",
+   "href": "../../decisions/2026-11-23-01-alpha-after-the-feature-specs.md"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "Three questions: which time zones, what the alpha contains, and the order of the new specs",
+   "status": "open",
+   "summary": "Status: open. Raised 2026-11-21 while planning specs 95 to 110.",
+   "href": "../../decisions/2026-11-21-04-zones-and-what-the-alpha-contains.md"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "Alpha: how to give people a demo with no install, and when to tag",
+   "status": "open",
+   "summary": "Status: open. Raised 2026-11-21 while working spec 85 (renumbered 125 on 2026-11-23).",
+   "href": "../../decisions/2026-11-21-03-demo-and-alpha-tag.md"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "Spec 70: samples made from each API's documented shape, not from live replies",
+   "status": "decided",
+   "summary": "The spec's design step says to collect one real reply of each kind the owner uses (ServiceNow, Microsoft Graph, Splunk) and reduce it to a made-up sample. The samples in docs/design/05-shapes.md, \"Replies from APIs\", and in tests/fixtures/api.json were written from the shapes the APIs' documentation",
+   "href": "../../decisions/2026-11-21-02-api-samples-from-documented-shapes.md"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "Should `rollup` also return a nested tree, or a pandas-ready form?",
+   "status": "open",
+   "summary": "Status: open. Raised 2026-11-21 from a comment on the board's old 0.1.1 tab (the thread on \"The problem. groupagg answers one question at one level\").",
+   "href": "../../decisions/2026-11-21-01-rollup-output-shape.md"
+  }
+ ],
+ "notes": [
+  {
+   "date": "2026-11-24",
+   "spec": "spec 125",
+   "text": "Task 6 added and done at the owner's word (\"fix it\", before the alpha): the defect tutorial case 2 found in `rows_from_connection`."
+  },
+  {
+   "date": "2026-11-24",
+   "spec": "spec 124",
+   "text": "the case 2 gap is fixed in 0.23.1 under spec 125 (task 6): `rows_from_connection(.reviews; true)` reads the null inner connection as no rows, and stage 3 of case 2 uses it in place of the hand-written test."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 135",
+   "text": "Renumbered from 120 to 135, after the alpha (125) and the announcement (130), by the owner's word: the alpha does not wait for it (`docs/decisions/2026-11-23-01-alpha-after-the-feature-specs.md`, \"Later the same day\")."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "Specs 115, 122, 123 and 124 closed; every spec this one depends on is closed."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "No longer depends on ranks and interpolation: that spec moved from 120 to 135, after the alpha, by the owner's word."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "Depends on 124 (tutorial cases from API replies), placed before the alpha by the owner."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "Depends on 123 (time between in any unit), placed before the alpha."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "Depends on 122 (quality checks and replace), which the owner placed before the alpha."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 125",
+   "text": "Renumbered from 85 to 125, and the announcement from 90 to 130, so that the feature specs 95 to 120, built or drafted after it, come before it in number order (`docs/decisions/2026-11-23-01-alpha-after-the-feature-specs.md`)."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "closed as SHIPPED."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "verification on this machine."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "tasks 3.2 and 3.3."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "task 3.1."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "task 2.5."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "task 2.4."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "task 2.3."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "task 2.2."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "tasks 1.1 and 2.1."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "ACTIVE."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 124",
+   "text": "drafted at the owner's word (\"yes, draft 124 before the alpha\"; the cases are part of the tutorial)."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 123",
+   "text": "branch merged into `main` after 115 by the coordinating session; released as 0.23.0."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 123",
+   "text": "CLOSED, SHIPPED on its branch."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 123",
+   "text": "ACTIVE."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 123",
+   "text": "drafted after the owner left the choice to the agent; options A and B taken, C left out; placed before the alpha."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "branch merged into `main` after 115 by the coordinating session; released as 0.22.0."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "closed as SHIPPED."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "left for the merge, on purpose: the case counts in the README (304) and the version number."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "task 2.4 (`cast_columns_report`, R7) is optional and not built."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "tasks 4.1 and 4.2."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "decided by the agent while building; the owner may reverse."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "tasks 1.1, 2.1, 2.2, 2.3 and 3.1."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "ACTIVE."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 122",
+   "text": "drafted from decision 2026-11-23-03 and the owner's direction in chat; placed before the alpha (125), which now depends on it."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 115",
+   "text": "Shipped as 0.21.0: 319 cases (15 call these functions, 5 of them answered by DuckDB), equal on jq 1.7.1, jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python package 1.13.0 (`tests/run_tests.py`); 136 public functions."
+  },
+  {
+   "date": "2026-11-23",
+   "spec": "spec 115",
+   "text": "Started."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 95",
+   "text": "Shipped as 0.17.0: 266 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 95",
+   "text": "Drafted from the library's own examples; the survey shows no demand (see Scope)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 75",
+   "text": "Shipped as 0.16.1."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 70",
+   "text": "Shipped as 0.16.0 (committed, not tagged, not pushed)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 135",
+   "text": "Drafted from the conventions' \"not included\" list and spec 100's out of scope."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 125",
+   "text": "Specs 95, 100, 105 and 110 (versions 0.17.0 to 0.20.0) were added after this spec started; the README, the release-notes draft and the CHANGELOG are updated for them (127 functions, 304 cases)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 125",
+   "text": "CI run locally as a stand-in (every step of `.github/workflows/test.yml` on this Mac: 248 cases on jq 1.7.1, gojq, jaq and the Python package; the read-out build, skill build, primer, design, core-jq and cookbook checks, the core-jq…"
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 125",
+   "text": "Started."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 115",
+   "text": "Drafted for completeness against SQL's window family; nothing in the survey asks for it."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 110",
+   "text": "Shipped as 0.20.0: 304 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 110",
+   "text": "Drafted from the conventions page's list of what is not included."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 105",
+   "text": "Shipped as 0.19.0: 290 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 105",
+   "text": "Drafted from jq #3437 and #3540 in the survey and from rule 5."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 100",
+   "text": "Shipped as 0.18.0: 274 cases, equal on jq 1.7.1, gojq, jaq and the Python package (jq 1.8.2)."
+  },
+  {
+   "date": "2026-11-21",
+   "spec": "spec 100",
+   "text": "Drafted from the two stated limits in `docs/design/10-conventions.md`."
+  },
+  {
+   "date": "2026-11-20",
+   "spec": "spec 68",
+   "text": "Shipped as 0.15.2 (docs and tools only)."
+  },
+  {
+   "date": "2026-11-20",
+   "spec": "spec 68",
+   "text": "Opened at the owner's word (\"Yes, as sprint 68\")."
+  },
+  {
+   "date": "2026-11-20",
+   "spec": "spec 67",
+   "text": "Shipped as 0.15.1 (docs and skill only, no function changed): `docs/reader-docs/teaching/primer.md` (ten sections, each from a surveyed question; its 14 runnable examples checked by the new `tools/check_primer.py` on jq 1.7.1, gojq and…"
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 75",
+   "text": "R2a added from the survey of the last twelve months (owner's go-ahead)."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 75",
+   "text": "Drafted from the owner's ask to make sure the new functions are not already in core jq."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 70",
+   "text": "R8 and R9 added from the survey of the last twelve months (owner's go-ahead)."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 70",
+   "text": "Drafted from the owner's design comment that API replies, GraphQL and several related calls are missing from the shapes."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 67",
+   "text": "Renumbered from 80 to 67 and opened at the owner's word (\"bring 80 forward\"), ahead of 70 and 75; it depended on 75 only for order, and now depends on 65."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 67",
+   "text": "R2a and R2b added from the survey of the last twelve months (owner's go-ahead); the survey page (R1) covers both surveys."
+  },
+  {
+   "date": "2026-11-19",
+   "spec": "spec 67",
+   "text": "Drafted after the owner asked how the survey was done and what the challenges are; the survey had been used before it was discussed with him."
+  }
+ ]
+}
