@@ -45,3 +45,35 @@ Its comment says "A value that does not parse is an error naming the column and 
 "parse_ts: not a timestamp: \"N/A\""
 "cast_columns: opened = \"N/A\" is not a number"
 ```
+
+## `nodes_from_nested` takes a children field that is nowhere in the tree (chapter 10)
+
+When the second argument names a field that no node has, every node has no children as far as the function can see. The answer is the root alone, with the whole tree still inside it, and no error. A leaf may leave the field out, so a missing field on one node cannot be an error; a field missing on every node could be reported. Given rows that are flat already, it overwrites each row's `parent` with null, also without an error. Chapter 10 tells the reader about the first.
+
+```jq
+({id: "P1", reports: [{id: "P2", reports: []}]} | nodes_from_nested(.id; .children)),
+([{id: "P1", parent: null}, {id: "P2", parent: "P1"}] | nodes_from_nested(.id; .reports))
+```
+
+```json
+[
+  {"id": "P1", "reports": [{"id": "P2", "reports": []}], "parent": null}
+]
+[
+  {"id": "P1", "parent": null},
+  {"id": "P2", "parent": null}
+]
+```
+
+## `without_filter` accepts a field that is not a filter (chapter 11)
+
+`shift` refuses a field that is not a level of the report. `without_filter` with a misspelled field removes nothing and says nothing, so a share of the total is 1 in every row. It cannot refuse a field that a total row does not filter on, but a field that is in none of the report's levels (not in `.members`) could be refused as `shift` does. Chapter 11 warns the reader.
+
+```jq
+[{site: "N"}, {site: "S"}] | rollup(["site"]; {typo: share_of(length; without_filter("Site")), right: share_of(length; without_filter("site"))}), (try rollup(["site"]; {x: measure_with(length; with_filter({Site: "N"}) | shift("Site"; -1))}) catch .)
+```
+
+```json
+[{"site": "N", "level": "site", "typo": 1, "right": 0.5}, {"site": "S", "level": "site", "typo": 1, "right": 0.5}, {"level": "all", "typo": 1, "right": 1}]
+"shift: \"Site\" is not a level of this report; add it to a level or use on_calendar"
+```

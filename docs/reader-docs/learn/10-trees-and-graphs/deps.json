@@ -1,0 +1,8 @@
+[
+  {"service": "storage", "needs": "network", "minutes": 5},
+  {"service": "directory", "needs": "network", "minutes": 30},
+  {"service": "database", "needs": "storage", "minutes": 5},
+  {"service": "login", "needs": "directory", "minutes": 10},
+  {"service": "login", "needs": "database", "minutes": 5},
+  {"service": "printer", "needs": "queue", "minutes": 2}
+]

@@ -1,0 +1,18 @@
+{
+  "leases": [
+    {"addr": "A1", "device": "laptop-1", "at": 0, "kind": "open", "ttl": 60},
+    {"addr": "A2", "device": "phone-3", "at": 10, "kind": "hold", "ttl": 120},
+    {"addr": "A1", "device": "laptop-1", "at": 40, "kind": "hold", "ttl": 60},
+    {"addr": "A2", "device": "laptop-4", "at": 90, "kind": "open", "ttl": 60},
+    {"addr": "A2", "device": "phone-3", "at": 100, "kind": "release", "ttl": null},
+    {"addr": "A1", "device": "tablet-2", "at": 130, "kind": "open", "ttl": 60},
+    {"addr": "A2", "device": "laptop-4", "at": 140, "kind": "hold", "ttl": 60},
+    {"addr": "A1", "device": "tablet-2", "at": 150, "kind": "release", "ttl": null},
+    {"addr": "A1", "device": "phone-3", "at": 165, "kind": "open", "ttl": 60}
+  ],
+  "alerts": [
+    {"id": "X1", "addr": "A1", "at": 120},
+    {"id": "X2", "addr": "A1", "at": 155},
+    {"id": "X3", "addr": "A2", "at": 135}
+  ]
+}

@@ -33,4 +33,4 @@ Parts 4, 7, 8 and 9 are left out where the material gives nothing to say; never 
 
 ## Done
 
-The page builds (filebay's `build_page`, or `node ~/Dropbox/Projects/filebay/viewer/mdx/build.mjs <page>`), the checker reports 0 differences on three engines, and the chapter has been read once from the top as a reader who knows only the chapters before it.
+The page builds (artbay's `build_page`, or `node ~/Dropbox/Projects/artbay/viewer/mdx/build.mjs <page>`), the checker reports 0 differences on three engines, and the chapter has been read once from the top as a reader who knows only the chapters before it.

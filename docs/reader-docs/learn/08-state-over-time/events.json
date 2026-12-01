@@ -1,0 +1,14 @@
+[
+  {"id": "R21", "at": 0, "status": "Open", "group": "Network"},
+  {"id": "R22", "at": 1, "status": "Open", "group": "Desktop"},
+  {"id": "R21", "at": 2, "status": "Work", "group": "Network"},
+  {"id": "R23", "at": 3, "status": "Open", "group": "Desktop"},
+  {"id": "R21", "at": 5, "status": "Waiting", "group": "Network"},
+  {"id": "R22", "at": 6, "status": "Closed", "group": "Desktop"},
+  {"id": "R22", "at": 4, "status": "Work", "group": "Desktop"},
+  {"id": "R23", "at": 7, "status": "Open", "group": "Network"},
+  {"id": "R23", "at": 8, "status": "Work", "group": "Network"},
+  {"id": "R22", "at": 10, "status": "Open", "group": "Desktop"},
+  {"id": "R21", "at": 12, "status": "Closed", "group": "Network"},
+  {"id": "R22", "at": 14, "status": "Closed", "group": "Desktop"}
+]

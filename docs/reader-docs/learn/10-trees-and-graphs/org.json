@@ -1,0 +1,12 @@
+{"id": "P1", "role": "head", "people": 1, "reports": [
+  {"id": "P2", "role": "Network lead", "people": 1, "reports": [
+    {"id": "P4", "role": "engineer", "people": 1, "reports": []},
+    {"id": "P5", "role": "senior engineer", "people": 1, "reports": [
+      {"id": "P8", "role": "trainee", "people": 1, "reports": []}
+    ]}
+  ]},
+  {"id": "P3", "role": "Desktop lead", "people": 1, "reports": [
+    {"id": "P6", "role": "technician", "people": 1, "reports": []},
+    {"id": "P7", "role": "technician", "people": null, "reports": []}
+  ]}
+]}

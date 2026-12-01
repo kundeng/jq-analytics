@@ -1,0 +1,18 @@
+{
+  "yesterday": [
+    {"host": "web01", "site": "North", "cores": 4, "memory": 8},
+    {"host": "web02", "site": "North", "cores": 4, "memory": 8},
+    {"host": "db01", "site": "South", "cores": 16, "memory": 64},
+    {"host": "app01", "site": "South", "cores": 8, "memory": 16},
+    {"host": "mail01", "site": "North", "cores": 8, "memory": 16},
+    {"host": "print01", "site": "South", "cores": 2, "memory": 4}
+  ],
+  "today": [
+    {"host": "web01", "site": "North", "cores": 4, "memory": 8},
+    {"host": "web02", "site": "North", "cores": 8, "memory": 8},
+    {"host": "db01", "site": "South", "cores": 16, "memory": 64},
+    {"host": "ap01", "site": "South", "cores": 8, "memory": 16},
+    {"host": "mail01", "site": "North", "cores": "8", "memory": 16},
+    {"host": "web01", "site": null, "cores": 4, "memory": 8}
+  ]
+}

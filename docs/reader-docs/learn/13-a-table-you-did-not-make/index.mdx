@@ -1,0 +1,429 @@
+---
+title: A table you did not make
+sidebar_position: 13
+description: From an export nobody explained to a checked table, the list of what changed since yesterday, and a form the next tool reads.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import TwoLists from './TwoLists.jsx';
+import DiffSteps from './DiffSteps.jsx';
+
+**The question: what is in this export, does it keep its promises, what changed since yesterday, and how do I pass the result on?**
+
+The service desk gets a list of hosts each morning: the host's name, its site, its processor cores and its memory. Here are two mornings. Four things are wrong with today's list, and two hosts really changed. Find them by eye before reading on.
+
+<TwoLists />
+
+## The answer first
+
+| In today's list | Where |
+|---|---|
+| a host stands twice | `web01`, rows 1 and 6 |
+| a host has no site | row 6 |
+| a number came as text | `mail01`, cores `"8"`, row 5 |
+| a name is mistyped | `ap01`, row 4; yesterday it was `app01` |
+
+| Really changed since yesterday | |
+|---|---|
+| `web02` | cores from 4 to 8 |
+| `print01` | gone |
+
+**Check it.** Yesterday has six hosts. Today has six rows but five names, as `web01` is there twice. Four names are in both lists: `web01`, `web02`, `db01`, `mail01`. Yesterday's `app01` and `print01` are missing, and `ap01` is new. Its site, cores and memory are those of `app01`.
+
+## The idea: match by key, then compare
+
+A **key** is what names a row in both lists; here it is the host. Comparing two lists means finding each key on both sides: one side only is added or removed, both sides with different values is changed. That works only when each key stands once, and when the same thing is written the same way.
+
+Make the repairs one at a time, in any order, and watch the list of changes.
+
+<DiffSteps />
+
+Without repairs it stops. Dropping row 6 gives five changes. Each of the other repairs removes changes that only came from how the list was written, and two are left.
+
+:::info[What each part receives]
+
+- `profile`, `check_unique`, `check_columns` and `diff_tables` take the **whole table** as their one input value. For `diff_tables` the input is the **new** table and the old one is the argument; swapped, added and removed change places.
+- `value_counts`, `mode` and `histogram` take **a list of values**, such as `map(.site)`.
+- The **key** runs on **one row**.
+
+Handed one row, or a table where a list of values is meant:
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+(.today[0] | try profile catch .), (.today[0] | try value_counts catch .), (.today[:1] | value_counts)
+```
+
+```json
+"profile: the input is one object, not a table (an array of rows). Pass the whole table as one value: $rows | profile(...), not $rows[] | profile(...)."
+"value_counts: the input is one object, not a list of values. Make the list first, such as map(.site) | value_counts."
+[
+  {"value": {"host": "web01", "site": "North", "cores": 4, "memory": 8}, "count": 1, "share": 1}
+]
+```
+
+The third ran: a table is a list too, of rows, and it counted whole rows.
+
+:::
+
+## The program, one stage at a time
+
+**Look.** `profile` gives one row for each column.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.today | profile
+```
+
+```json
+[
+  {"column": "cores", "rows": 6, "present": 6, "nulls": 0, "empty": 0, "distinct": 4, "types": {"number": 5, "string": 1}, "min": null, "max": null},
+  {"column": "host", "rows": 6, "present": 6, "nulls": 0, "empty": 0, "distinct": 5, "types": {"string": 6}, "min": "ap01", "max": "web02"},
+  {"column": "memory", "rows": 6, "present": 6, "nulls": 0, "empty": 0, "distinct": 3, "types": {"number": 6}, "min": 8, "max": 64},
+  {"column": "site", "rows": 6, "present": 6, "nulls": 1, "empty": 0, "distinct": 2, "types": {"null": 1, "string": 5}, "min": "North", "max": "South"}
+]
+```
+
+Three of the four faults show. `host` has 6 rows and 5 distinct values. `cores` has two types, and so no smallest and largest. `site` has a null. The mistyped name does not show: it is a name like any other.
+
+**Check the promises.** A check returns the rows that break a rule, and an empty list when none does.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.today
+| check_unique(.host),
+  check_columns({host: {required: true, nullable: false},
+                 site: {nullable: false, in: ["North", "South"]},
+                 cores: {type: "number", min: 1}})
+```
+
+```json
+[
+  {"key": "web01", "count": 2, "rows": [1, 6]}
+]
+[
+  {"row": 5, "field": "cores", "rule": "type", "value": "8"},
+  {"row": 6, "field": "site", "rule": "nullable", "value": null}
+]
+```
+
+`required` is about the field being there, `nullable` about its value being null. A rule you do not write is not checked.
+
+**Repair, and refuse the rest.** The steps are written down, so that tomorrow's list gets the same ones. `assert_table` gives the table unchanged when its checks find nothing, and is an error otherwise.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+def promises: check_unique(.host), check_columns({site: {nullable: false}, cores: {type: "number"}});
+(.today | try assert_table(promises) catch .),
+(.today
+ | map(select(.site != null))
+ | cast_columns({cores: "number"})
+ | assert_table(promises)
+ | length)
+```
+
+```json
+"assert_table: 3 violations; the first: {\"count\":2,\"key\":\"web01\",\"rows\":[1,6]}; {\"field\":\"cores\",\"row\":5,\"rule\":\"type\",\"value\":\"8\"}; {\"field\":\"site\",\"row\":6,\"rule\":\"nullable\",\"value\":null}"
+5
+```
+
+Dropping the row with no site is a decision about this list. Of the two `web01` rows, the other says everything this one says.
+
+**Compare.** The new table is the input, the old one the argument.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday as $old
+| .today
+| map(select(.site != null))
+| cast_columns({cores: "number"})
+| diff_tables($old; .host)
+| map({key, change, fields, old: .old.cores, new: .new.cores})
+```
+
+```json
+[
+  {"key": "ap01", "change": "added", "fields": [], "old": null, "new": 8},
+  {"key": "app01", "change": "removed", "fields": [], "old": 8, "new": null},
+  {"key": "print01", "change": "removed", "fields": [], "old": 2, "new": null},
+  {"key": "web02", "change": "changed", "fields": ["cores"], "old": 4, "new": 8}
+]
+```
+
+**Find the near name.** Is an added host a removed one, mistyped? `join_fuzzy` compares each new name with the old ones. The two keys before the names say which rows to compare at all: those of the same site. 0.6 is the lowest likeness to accept.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday as $old
+| (.today | map(select(.site != null))) as $new
+| ($new | join_anti($old; .host; .host))
+| join_fuzzy(($old | join_anti($new; .host; .host)); .site; .site; .host; .host; 0.6; "near")
+| map({host, near: .near.row.host, likeness: (.near.similarity | round_to(2))})
+```
+
+```json
+[
+  {"host": "ap01", "near": "app01", "likeness": 0.86}
+]
+```
+
+The likeness is `similarity`: the pairs of neighboring characters the two names share. `ap01` has 3 pairs (`ap`, `p0`, `01`) and `app01` has 4 (`ap`, `pp`, `p0`, `01`). They share 3, and 2 × 3 / (3 + 4) is 0.86.
+
+```jq
+["ap01", "print01", "APP01", null][] as $name | {$name, likeness: (similarity($name; "app01") | if . then round_to(2) else . end)}
+```
+
+```json
+{"name": "ap01", "likeness": 0.86}
+{"name": "print01", "likeness": 0.2}
+{"name": "APP01", "likeness": 0.25}
+{"name": null, "likeness": null}
+```
+
+It compares what it is given: `APP01` shares only `01`. Lowercase and trim first. It proposes, and a person decides. The repair is then one more written step; the whole program:
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday as $old
+| .today
+| map(select(.site != null))
+| cast_columns({cores: "number"})
+| replace_where("host"; . == "ap01"; "app01")
+| assert_table(check_unique(.host), check_columns({cores: {type: "number"}}))
+| diff_tables($old; .host)
+| map({key, change, fields, old: .old.cores, new: .new.cores})
+```
+
+```json
+[
+  {"key": "print01", "change": "removed", "fields": [], "old": 2, "new": null},
+  {"key": "web02", "change": "changed", "fields": ["cores"], "old": 4, "new": 8}
+]
+```
+
+## More ways to look
+
+`value_counts` and `mode` describe a list of any values. `histogram` counts numbers in bins, and `bin_edges` makes the edges of bins of equal width.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday
+| {sites: (map(.site) | value_counts),
+   usual_cores: (map(.cores) | mode),
+   edges: bin_edges(0; 16; 4),
+   cores: (map(.cores) | histogram(bin_edges(0; 16; 4))),
+   cores_and_memory: (corr(.cores; .memory) | round_to(2))}
+```
+
+```json
+{
+  "sites": [
+    {"value": "North", "count": 3, "share": 0.5},
+    {"value": "South", "count": 3, "share": 0.5}
+  ],
+  "usual_cores": 4,
+  "edges": [0, 4, 8, 12, 16],
+  "cores": [
+    {"from": 0, "to": 4, "count": 1},
+    {"from": 4, "to": 8, "count": 2},
+    {"from": 8, "to": 12, "count": 2},
+    {"from": 12, "to": 16, "count": 1}
+  ],
+  "cores_and_memory": 0.96
+}
+```
+
+A bin holds its lower edge and not its upper one, so the two 4s are in the second bin; only the last bin holds both. 4 and 8 both stand twice, and `mode` takes the smaller. `corr` is 1 when two numbers rise together in a straight line and 0 when there is no such line.
+
+`diff_docs` compares two documents of any shape, by path and not by key.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday[:2] as $old | .today[:2] | diff_docs($old), ([.[1], .[0]] | diff_docs($old) | length)
+```
+
+```json
+[
+  {"path": [1, "cores"], "change": "changed", "old": 4, "new": 8}
+]
+3
+```
+
+Lists are compared by position: the same two rows the other way round are three changes. For rows, use a key.
+
+## Handing it on
+
+Each of these gives a form the next tool reads. `to_csv`, `to_tsv` and `to_table` give one string for each line, so run jq with `-r`. With `null` in place of the list, the columns are all field names, sorted.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday[:2] | to_csv(["host", "site", "cores"]), to_tsv(["host", "cores"]), to_table(null)
+```
+
+```json
+"\"host\",\"site\",\"cores\""
+"\"web01\",\"North\",4"
+"\"web02\",\"North\",4"
+"host\tcores"
+"web01\t4"
+"web02\t4"
+"cores  host   memory  site"
+"4      web01  8       North"
+"4      web02  8       North"
+```
+
+`to_csv` is for a spreadsheet or a database, `to_table` for reading in a terminal. `to_map` makes an object to look things up in. `node_link` makes rows into the points and lines a graph tool reads; here, each host and its site.
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday[:3]
+| (map({host, cores}) | to_map(.host)),
+  (map({host, site}) | node_link(.host; .site))
+```
+
+```json
+{"web01": {"host": "web01", "cores": 4}, "web02": {"host": "web02", "cores": 4}, "db01": {"host": "db01", "cores": 16}}
+{
+  "nodes": [
+    {"id": "web01"},
+    {"id": "North"},
+    {"id": "web02"},
+    {"id": "db01"},
+    {"id": "South"}
+  ],
+  "links": [
+    {"host": "web01", "site": "North", "source": "web01", "target": "North"},
+    {"host": "web02", "site": "North", "source": "web02", "target": "North"},
+    {"host": "db01", "site": "South", "source": "db01", "target": "South"}
+  ]
+}
+```
+
+:::danger[A repeated key keeps the last row]
+
+In plain jq, `from_entries` and `INDEX(.host)` make the same object as `to_map`, and a repeated key **replaces** the row before it. `web01` loses its site, without an error. `to_map` stops.
+
+:::
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.today | (map({key: .host, value: .}) | from_entries | .web01), (try to_map(.host) catch .)
+```
+
+```json
+{"host": "web01", "site": null, "cores": 4, "memory": 8}
+"to_map: duplicate key \"web01\""
+```
+
+## When to stop using jq
+
+jq holds the whole input in memory and interprets every step. At 200,000 rows of ten fields, seven of this library's questions took 7.8 to 20.0 seconds each, with 0.7 to 1.0 GB of memory; DuckDB, a database that reads JSON files directly, answered six of them in 0.12 to 0.17 seconds. At 200,000 rows of five fields `profile` took 7.8 seconds and `diff_tables` 4.4. `join_fuzzy` compares about 30,000 pairs a second, so keep the rows it compares few.
+
+Past about 200,000 rows, let jq bring the reply to flat rows and let the database do the rest. The tabs below hold the query. Save each list as JSON, and DuckDB reads the file as a table: `FROM 'today.json'`.
+
+## The same question in other tools
+
+<Tabs>
+<TabItem value="lib" label="This library">
+
+```jq
+diff_tables($old; .host)
+```
+
+A repeated key stops it, and each change names its fields.
+
+</TabItem>
+<TabItem value="jq" label="Plain jq">
+
+```jq
+{gone: (.yesterday - .today), new: (.today - .yesterday)}
+```
+
+Whole rows are subtracted. A changed host is in both lists, and nothing says which field.
+
+</TabItem>
+<TabItem value="sql" label="SQL (DuckDB)">
+
+```sql
+SELECT coalesce(n.host, o.host) AS host,
+       CASE WHEN o.host IS NULL THEN 'added'
+            WHEN n.host IS NULL THEN 'removed' ELSE 'changed' END AS change,
+       o.cores AS old_cores, n.cores AS new_cores
+FROM 'today.json' n FULL JOIN 'yesterday.json' o ON n.host = o.host
+WHERE n IS DISTINCT FROM o
+ORDER BY host
+```
+
+On the two lists after the repairs it gives the same two rows. A repeated key does not stop it: both `web01` rows join, and the second shows as changed. `SUMMARIZE FROM 'today.json'` is the profile.
+
+</TabItem>
+<TabItem value="pandas" label="pandas">
+
+```python
+old.merge(new, on="host", how="outer", suffixes=("_old", "_new"), indicator=True)
+```
+
+`_merge` says which side a host is on; you compare the columns yourself. `validate="1:1"` makes a repeated key an error. `new.describe(include="all")` is the profile.
+
+</TabItem>
+</Tabs>
+
+## Try it
+
+**1.** Compare the lists after dropping row 6 only. Which of the five changes would a careless reader report wrongly?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.yesterday as $old
+| .today
+| map(select(.site != null))
+| diff_tables($old; .host)
+| map([.key, .change, .old.cores, .new.cores])
+```
+
+```json
+[
+  ["ap01", "added", null, 8],
+  ["app01", "removed", 8, null],
+  ["mail01", "changed", 8, "8"],
+  ["print01", "removed", 2, null],
+  ["web02", "changed", 4, 8]
+]
+```
+
+Three: `ap01` is not new, `app01` is not gone, and `mail01` has the same 8 cores, as text.
+
+</details>
+
+**2.** Write today's hosts per site as a CSV file with a header, the row with no site left out.
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json
+.today
+| map(.site) | value_counts
+| to_csv(["value", "count"])
+```
+
+```json
+"\"value\",\"count\""
+"\"North\",3"
+"\"South\",2"
+```
+
+`value_counts` leaves nulls out. With `jq -r`, the three strings are the lines of the file.
+
+</details>
+
+## What you can do now
+
+- Look at an unknown table, and write down what it must keep to.
+- Say what changed between two versions, after the repairs that make them comparable.
+- Hand the result to a spreadsheet, a graph tool or a database, and say when to go there sooner.
+
+This is the last chapter. The [five cases](../../teaching/cases/README.md) start from a reply as an API returns it, and each ends at one answer. None of them uses this chapter's functions; run `profile` and the checks on any of their tables before you trust it.

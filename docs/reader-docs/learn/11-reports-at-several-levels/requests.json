@@ -1,0 +1,12 @@
+[
+  {"id": "R1", "site": "North", "opened": "2026-01-08", "hours": 2},
+  {"id": "R2", "site": "South", "opened": "2026-01-15", "hours": 5},
+  {"id": "R3", "site": "North", "opened": "2026-01-22", "hours": 4},
+  {"id": "R4", "site": "South", "opened": "2026-02-03", "hours": 7},
+  {"id": "R5", "site": "South", "opened": "2026-02-10", "hours": 9},
+  {"id": "R6", "site": "North", "opened": "2026-02-17", "hours": 1},
+  {"id": "R7", "site": "South", "opened": "2026-02-26", "hours": 11},
+  {"id": "R8", "site": "North", "opened": "2026-04-02", "hours": 3},
+  {"id": "R9", "site": "North", "opened": "2026-04-14", "hours": 2},
+  {"id": "R10", "site": "North", "opened": "2026-04-21", "hours": 3}
+]

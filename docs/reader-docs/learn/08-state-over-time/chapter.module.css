@@ -1,0 +1,27 @@
+/* Shared by this chapter's components. The site's theme colours are used where they exist; the second value is for viewers without them. */
+.card { border: 1px solid var(--ifm-color-emphasis-300, #d4dae2); border-radius: 12px; padding: 1rem 1.1rem 1.1rem; margin: 1.2rem 0 1.6rem; background: var(--ifm-card-background-color, transparent); font-size: .94rem; }
+.bar { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-bottom: .9rem; }
+.step { border: 1px solid var(--ifm-color-emphasis-300, #d4dae2); background: transparent; color: inherit; border-radius: 999px; padding: .28rem .8rem; font: inherit; font-size: .86rem; cursor: pointer; }
+.step[aria-pressed="true"] { background: var(--ifm-color-primary, #2563c9); border-color: transparent; color: #fff; font-weight: 600; }
+.say { margin: 0 0 .9rem; min-height: 3em; }
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
+.lane { border: 1px dashed var(--ifm-color-emphasis-400, #b8c1cc); border-radius: 10px; padding: .6rem; min-height: 3.2rem; }
+.lane h4 { margin: 0 0 .5rem; font-size: .82rem; font-weight: 600; opacity: .8; }
+.row { display: flex; justify-content: space-between; gap: .6rem; align-items: center; border-radius: 8px; border: 1px solid transparent; border-left-width: 5px; padding: .3rem .6rem; margin: .3rem 0; font-variant-numeric: tabular-nums; background: var(--ifm-color-emphasis-100, #f3f5f8); }
+.row b { font-weight: 600; }
+.list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-template-columns: 1fr 1fr; column-gap: .8rem; }
+.empty { opacity: .62; font-style: italic; }
+.result { border-top: 1px solid var(--ifm-color-emphasis-300, #d4dae2); margin-top: .6rem; padding-top: .5rem; display: grid; grid-template-columns: auto auto; gap: .1rem .8rem; font-variant-numeric: tabular-nums; }
+.result span:nth-child(even) { text-align: right; font-weight: 600; }
+.table { width: 100%; display: table; border-collapse: collapse; margin: 0; }
+.table td, .table th { border: 0; border-bottom: 1px solid var(--ifm-color-emphasis-200, #e6eaef); padding: .42rem .7rem; text-align: left; background: transparent; }
+.table tr { background: transparent !important; border: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.mark td { background: color-mix(in srgb, #e0a100 16%, transparent) !important; }
+.chip { display: inline-flex; align-items: center; gap: .45rem; }
+.dot { width: .7rem; height: .7rem; border-radius: 3px; display: inline-block; }
+.svg { width: 100%; height: auto; display: block; }
+@media (max-width: 520px) { .list { display: block; } }
+.slide { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: .9rem; }
+.slide input { flex: 1; min-width: 160px; }
+.after { margin: .8rem 0 0; }
