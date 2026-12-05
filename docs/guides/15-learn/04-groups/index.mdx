@@ -1,0 +1,296 @@
+---
+title: Groups
+sidebar_position: 4
+description: From a table of requests to one row per support group, with the rows that cannot be measured kept in sight.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Requests from './Requests.jsx';
+import GroupSteps from './GroupSteps.jsx';
+import TwoMedians from './TwoMedians.jsx';
+
+**The question: how long does a request typically take, in each support group, and how much does that vary?**
+
+Six requests came in to a service desk. Each has the group that handled it and the hours it took. Two of them are awkward: R3 was never given a group, and R5 is still open, so it has no hours.
+
+<Requests highlight={['R3', 'R5']} />
+
+## The answer first
+
+This is the table the chapter builds. Every number in it can be checked by hand from the six rows above.
+
+| group | requests | measured | shortest | typical | longest | spread |
+|---|--:|--:|--:|--:|--:|--:|
+| Network | 2 | 2 | 2 | 5.5 | 9 | 4.9 |
+| Desktop | 3 | 2 | 3 | 4 | 5 | 1.4 |
+| *no group* | 1 | 1 | 1.5 | 1.5 | 1.5 | *none* |
+
+**Check Desktop.** It has three requests: R2, R5 and R6. R5 has no hours, so two can be measured, 5 and 3. Halfway between them is 4. That is the typical time.
+
+Two decisions are already visible. The request with no group is a row of its own, not dropped. And R5 counts as a request but not as a time.
+
+## The idea: one row per group
+
+Step through it. Nothing is computed until the last step: grouping only decides which rows stand together.
+
+<GroupSteps />
+
+:::info[What each part receives]
+
+`group_agg` takes the **whole table** as its one input value, and two filters.
+
+- The **key** runs on **one row** and says which group the row belongs to.
+- The **aggregate** runs on **one group**, an array of rows, and returns the result columns.
+
+:::
+
+## The program, one stage at a time
+
+Start with the count alone. The key is `{group}`, which is short for `{group: .group}`.
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({group}; {requests: length})
+```
+
+```json
+[
+  {"group": "Network", "requests": 2},
+  {"group": "Desktop", "requests": 3},
+  {"group": null, "requests": 1}
+]
+```
+
+`;` separates the two arguments, because in jq a comma already means "give both values". `length` is the length of one group.
+
+Now the hours. Inside the aggregate, `.` is a group, so `map(.hours)` is that group's list of hours, and each column is computed from the list.
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({group};
+  map(.hours)
+  | {requests: length,
+     measured: count_nonnull,
+     shortest: min_nonnull,
+     typical: median,
+     longest: max_nonnull,
+     spread: (stddev_samp | round_to(1))})
+```
+
+```json
+[
+  {"group": "Network", "requests": 2, "measured": 2, "shortest": 2, "typical": 5.5, "longest": 9, "spread": 4.9},
+  {"group": "Desktop", "requests": 3, "measured": 2, "shortest": 3, "typical": 4, "longest": 5, "spread": 1.4},
+  {"group": null, "requests": 1, "measured": 1, "shortest": 1.5, "typical": 1.5, "longest": 1.5, "spread": null}
+]
+```
+
+`length` counts every row; `count_nonnull`, `median` and the rest leave the empty hours out. The last row's spread is `null`: one value has no spread.
+
+## Three ways to write the key
+
+The key is copied into the output row, so how you write it decides the column's name.
+
+<Tabs>
+<TabItem value="object" label="{group}">
+
+The usual form. The column is called `group`.
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({group}; {requests: length})
+```
+
+```json
+[
+  {"group": "Network", "requests": 2},
+  {"group": "Desktop", "requests": 3},
+  {"group": null, "requests": 1}
+]
+```
+
+</TabItem>
+<TabItem value="renamed" label="{team: .group}">
+
+The same groups under another name.
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({team: .group}; {requests: length})
+```
+
+```json
+[
+  {"team": "Network", "requests": 2},
+  {"team": "Desktop", "requests": 3},
+  {"team": null, "requests": 1}
+]
+```
+
+</TabItem>
+<TabItem value="bare" label=".group">
+
+A bare value has no name of its own, so the column is called `key`.
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg(.group; {requests: length})
+```
+
+```json
+[
+  {"key": "Network", "requests": 2},
+  {"key": "Desktop", "requests": 3},
+  {"key": null, "requests": 1}
+]
+```
+
+</TabItem>
+</Tabs>
+
+:::warning[The quiet mistake]
+
+`group_agg("group"; ...)` runs without an error and gives **one** row. A string is the same for every row, so every row falls in the same group.
+
+:::
+
+## Typical: two rules for the middle
+
+With an even number of values there is no middle one. `median` goes halfway between the two in the middle. `quantile_disc(0.5)` takes the lower of the two, so its answer is always a time that really happened.
+
+<TwoMedians />
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({group};
+  map(.hours)
+  | {halfway: median, real_value: quantile_disc(0.5)})
+```
+
+```json
+[
+  {"group": "Network", "halfway": 5.5, "real_value": 2},
+  {"group": "Desktop", "halfway": 4, "real_value": 3},
+  {"group": null, "halfway": 1.5, "real_value": 1.5}
+]
+```
+
+Use halfway to describe a group. Use the real value when someone will ask "which request was that?"
+
+## The same question in other tools
+
+They agree on the counts, and on the typical time where they have one. They differ in what they do with the request that has no group, and in the order of the rows.
+
+<Tabs>
+<TabItem value="lib" label="This library">
+
+```jq
+group_agg({group};
+  map(.hours)
+  | {requests: length, measured: count_nonnull, typical: median})
+```
+
+Groups come in the order they first appear. The missing group is a row.
+
+</TabItem>
+<TabItem value="jq" label="Plain jq">
+
+```jq
+group_by(.group)
+| map({group: .[0].group,
+       requests: length,
+       measured: (map(.hours | values) | length)})
+```
+
+Groups come sorted by key, so the missing group is first. The key is named twice, and the empty hours have to be removed by hand. There is no median.
+
+</TabItem>
+<TabItem value="sql" label="SQL">
+
+```sql
+SELECT "group", count(*) AS requests, count(hours) AS measured, median(hours) AS typical
+FROM requests GROUP BY "group"
+```
+
+The missing group is a row. The order of the rows is not defined unless you sort.
+
+</TabItem>
+<TabItem value="pandas" label="pandas">
+
+```python
+df.groupby("group", sort=False, dropna=False)["hours"].agg(["size", "count", "median"])
+```
+
+Without `dropna=False`, the request with no group **disappears**.
+
+</TabItem>
+</Tabs>
+
+:::danger[The average that is wrong]
+
+In plain jq the tempting average is `map(.hours) | add / length`. For Desktop it adds 5 and 3 and divides by **3**, because the open request is counted as if it took no time: 2.67 hours instead of 4.
+
+:::
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+map(select(.group == "Desktop").hours) | {tempting: (add / length | round_to(2)), right: mean}
+```
+
+```json
+{"tempting": 2.67, "right": 4}
+```
+
+## Try it
+
+**1.** For each group, what share of its requests can be measured?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({group}; {share: ((map(.hours) | count_nonnull) / length | round_to(2))})
+```
+
+```json
+[
+  {"group": "Network", "share": 1},
+  {"group": "Desktop", "share": 0.67},
+  {"group": null, "share": 1}
+]
+```
+
+Desktop is the only group below 1: R5 is open.
+
+</details>
+
+**2.** Group by whether a request took more than 4 hours. Which group does R5 fall in, and is that what you want?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/15-learn/04-groups/requests.json
+group_agg({long: (.hours > 4)}; {requests: length, ids: map(.id)})
+```
+
+```json
+[
+  {"long": false, "requests": 4, "ids": ["R1", "R3", "R5", "R6"]},
+  {"long": true, "requests": 2, "ids": ["R2", "R4"]}
+]
+```
+
+R5 lands in `false`. In jq, `null > 4` is simply false, so an open request looks like a short one. Filter it out first, or give it a group of its own: `{long: (if .hours == null then null else .hours > 4 end)}`.
+
+</details>
+
+## What you can do now
+
+- Turn a table into one row per group, and say what each argument of `group_agg` receives.
+- Keep the rows with no group and the rows with no value in sight, as columns you can read.
+- Choose between the two medians, and say why.
+
+Next: two tables, and which rows find no partner.

@@ -1,4 +1,4 @@
--- Case 3 of the tutorial (docs/reader-docs/teaching/cases/03-list-then-detail.md): tickets per device model, and
+-- Case 3 of the tutorial (docs/guides/20-cases/03-list-then-detail.md): tickets per device model, and
 -- the tickets with no device with the reason. Three kinds of reply in one document: the ticket list, one detail
 -- call per ticket kept with its request, and two pages of the inventory.
 WITH doc AS (

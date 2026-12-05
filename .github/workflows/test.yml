@@ -28,10 +28,10 @@ jobs:
           export PATH="$(go env GOPATH)/bin:$HOME/.cargo/bin:$PATH"
           python3 tools/readout.py --all --check jq gojq jaq
           python3 tools/skill_build.py jq gojq jaq
-          python3 tools/check_primer.py docs/reader-docs/teaching/primer.md jq gojq jaq
+          python3 tools/check_primer.py docs/guides/05-primer.md jq gojq jaq
           python3 tools/check_primer.py --library docs/design/05-shapes.md jq gojq jaq
-          python3 tools/check_primer.py --library docs/core-jq.md jq gojq jaq
-          python3 tools/check_primer.py --library docs/announce/cookbook-recipe.md jq gojq jaq
-          for page in docs/reader-docs/teaching/cases/0*.md; do python3 tools/check_primer.py --library "$page" jq gojq jaq; done
+          python3 tools/check_primer.py --library docs/guides/30-core-jq.md jq gojq jaq
+          python3 tools/check_primer.py --library docs/history/draft-2026-11-21-cookbook-recipe.md jq gojq jaq
+          for page in docs/guides/20-cases/0*.md; do python3 tools/check_primer.py --library "$page" jq gojq jaq; done
           python3 tools/check_core_jq.py
-          uv run --no-project --python 3.13 --with jq==1.13.0 python -I tools/engine_differences.py --check docs/engines.md jq gojq jaq
+          uv run --no-project --python 3.13 --with jq==1.13.0 python -I tools/engine_differences.py --check docs/guides/35-engines.md jq gojq jaq

@@ -1,4 +1,4 @@
--- Case 2 of the tutorial (docs/reader-docs/teaching/cases/02-graphql-connection.md): hours from opening a pull
+-- Case 2 of the tutorial (docs/guides/20-cases/02-graphql-connection.md): hours from opening a pull
 -- request to its first review, per author. The replies are read as JSON; a pull request whose reviews came
 -- back null (the reply's errors say why) is counted as unknown, one with an empty list as waiting.
 WITH prs AS (

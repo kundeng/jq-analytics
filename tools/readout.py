@@ -3,8 +3,8 @@
 Usage (from the repository root):
     python tools/readout.py [--all] [--stamp] [--list] <jq binary> [<jq binary> ...]
 
-For every family (section of analytics.jq) that has docs/reader-docs/families/notes/<family>.md, writes
-docs/reader-docs/families/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
+For every family (section of analytics.jq) that has docs/guides/25-families/notes/<family>.md, writes
+docs/guides/25-families/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
 numbers, the note, and the output of each `jq run` block. Stops, writing nothing, on a definition
 with no note, a note naming no definition, a stale stamp, a comment that sits above another
 function than the one it describes, or a run whose output differs between the engines. --all also stops when a family has no notes file. --stamp writes missing stamps into
@@ -14,7 +14,7 @@ example and writes nothing. A note may hold the line <!-- definition --> where i
 appear; without it the code comes first. Under each definition's code the page lists the names the
 code calls, in two groups: jq's own built-ins (asked of the engines with `builtins`) and functions
 of this library, so a reader can tell which is which. A family whose public functions are used by a case
-of the tutorial (docs/reader-docs/teaching/cases/cases.json, the one list of case, page and functions) gets a
+of the tutorial (docs/guides/20-cases/cases.json, the one list of case, page and functions) gets a
 "Used in" line under its title, naming each case and the functions it uses. Each page opens with a table of its
 functions (name, public or internal, what it is for); each function starts with a rule, its
 heading and a line saying whose it is and how it is called; and a note's `### The example`
@@ -30,9 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "src" / "jq_analytics"
 SOURCE = LIB / "analytics.jq"
-OUT = ROOT / "docs" / "reader-docs" / "families"
+OUT = ROOT / "docs" / "guides" / "25-families"
 NOTES = OUT / "notes"
-CASES = ROOT / "docs" / "reader-docs" / "teaching" / "cases" / "cases.json"
+CASES = ROOT / "docs" / "guides" / "20-cases" / "cases.json"
 SKIP = ("tzdata", "end of tzdata")
 SECTION = re.compile(r"^# -{20,} (.+)$")
 DEF = re.compile(r"^def ([A-Za-z_][A-Za-z0-9_]*)(\(([^)]*)\))?:")
@@ -53,7 +53,7 @@ def last_commit(*paths: str) -> str:
 def front_matter(family: dict) -> list[str]:
     """The reader-doc front matter of a generated page: its audience, state and the record files it was built from, each
     with the commit that last changed it (a later change to either file marks the page for revision)."""
-    notes = f"docs/reader-docs/families/notes/{family['slug']}.md"
+    notes = f"docs/guides/25-families/notes/{family['slug']}.md"
     source = "src/jq_analytics/analytics.jq"
     return ["---", "audience: readers of the library's code, and contributors", "status: published",
             "written_from:", f"  - {source}@{last_commit(source)}", f"  - {notes}@{last_commit(notes)}",
@@ -359,7 +359,7 @@ def main() -> None:
         if problems or "--list" in flags:
             continue
         page = front_matter(family) + [f"# {family['name'][0].upper() + family['name'][1:]}", "",
-                f"Generated from `src/jq_analytics/analytics.jq` and `docs/reader-docs/families/notes/{family['slug']}.md`. Do not edit.", ""]
+                f"Generated from `src/jq_analytics/analytics.jq` and `docs/guides/25-families/notes/{family['slug']}.md`. Do not edit.", ""]
         page += used_in(family, cases)
         page += ["## Design", ""] + render_body(intro, engines)
         notes.sort(key=lambda note: by_key[note["keys"][0]]["first"])

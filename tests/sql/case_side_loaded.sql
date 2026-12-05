@@ -1,4 +1,4 @@
--- Case 4 of the tutorial (docs/reader-docs/teaching/cases/04-side-loaded.md): revenue per customer segment from
+-- Case 4 of the tutorial (docs/guides/20-cases/04-side-loaded.md): revenue per customer segment from
 -- a JSON:API reply. An order points to its customer and its products by type and id; the records are given
 -- once in `included`, and type and id together are the key (customer 7 and product 7 are different records).
 WITH doc AS (

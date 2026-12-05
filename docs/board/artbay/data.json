@@ -1,6 +1,6 @@
 {
  "title": "jq analytics library",
- "today": "2026-12-01",
+ "today": "2026-12-04",
  "reseed": "python3 ~/.claude/skills/spec-driven-dev/board/seed_artbay.py",
  "specs": [
   {
@@ -445,7 +445,7 @@
    "status": "ACTIVE",
    "word": "active",
    "since": "2026-11-21",
-   "end": "2026-12-01",
+   "end": "2026-12-04",
    "done": 3,
    "total": 6,
    "next": "",
@@ -467,6 +467,68 @@
    "does": "",
    "summary": "Two items the library lists as \"not included\": rank correlation (corr is Pearson only) and, from spec 100's out of scope, interpolation between known values. Rank correlation is the answer when a relationship is monotonic and not linear or the values have outliers; interpolation is the answer to a r",
    "href": "../../specs/135-ranks-and-interpolation/spec.md"
+  }
+ ],
+ "tasks": [
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "2",
+   "text": "CI matrix (R3). Written: `.github/workflows/test.yml` runs the cases on jq 1.7.1, gojq 0.12.20, jaq 3.1.2 and the Python package, then the read-out, primer, design, core-jq, engines and cookbook checks; the README shows the matrix and the badge. Never run: GitHub runs it on the first push, so the task closes when a run is green.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "3",
+   "text": "Demo (R4). Asks the owner: `docs/decisions/2026-11-21-03-demo-and-alpha-tag.md` (recording, browser playground, or neither); nothing to build until he answers.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "5",
+   "text": "Tag the alpha. The owner's: the tag waits for the end of his review and a green CI run (decision 2026-11-21-03).",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "135-ranks-and-interpolation",
+   "spec_title": "135 Average ranks, rank correlation and linear interpolation",
+   "href": "../../specs/135-ranks-and-interpolation/spec.md",
+   "task": "1",
+   "text": "Design section with worked cases; `ranks` and `corr_spearman` (R1, R2) with cases.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "135-ranks-and-interpolation",
+   "spec_title": "135 Average ranks, rank correlation and linear interpolation",
+   "href": "../../specs/135-ranks-and-interpolation/spec.md",
+   "task": "2",
+   "text": "`interpolate` (R3) with cases.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "135-ranks-and-interpolation",
+   "spec_title": "135 Average ranks, rank correlation and linear interpolation",
+   "href": "../../specs/135-ranks-and-interpolation/spec.md",
+   "task": "3",
+   "text": "Read-out notes, README, skill, matrix, version; remove rank correlation and interpolation from the \"not included\" lists.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
   }
  ],
  "questions": [
@@ -525,6 +587,13 @@
  ],
  "docs": [
   {
+   "title": "Product",
+   "group": "Steering",
+   "date": "",
+   "summary": "A jq library for everyday analytic work on JSON and YAML as it arrives, nested and with every value a string: joins, grouping, statistics, time zones, state over time, trees, graphs and reports at sev",
+   "href": "../../steering/product.md"
+  },
+  {
    "title": "Shapes",
    "group": "Architecture",
    "date": "",
@@ -553,396 +622,417 @@
    "href": "../../design/feature-matrix.md"
   },
   {
-   "title": "input: docs/reader-docs/learn/13-a-table-you-did-not-make/hosts.json",
+   "title": "input: docs/guides/15-learn/13-a-table-you-did-not-make/hosts.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import TwoLists from './TwoLists.jsx'; import DiffSteps from './DiffSteps.jsx';",
-   "href": "../../reader-docs/learn/13-a-table-you-did-not-make/index.mdx"
+   "href": "../../guides/15-learn/13-a-table-you-did-not-make/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/12-paths-through-events/events.json",
+   "title": "input: docs/guides/15-learn/12-paths-through-events/events.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Events from './Events.jsx'; import FunnelLanes from './FunnelLanes.jsx'; import Months from './Months.jsx';",
-   "href": "../../reader-docs/learn/12-paths-through-events/index.mdx"
+   "href": "../../guides/15-learn/12-paths-through-events/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/11-reports-at-several-levels/requests.json",
+   "title": "input: docs/guides/15-learn/11-reports-at-several-levels/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import ContextGrid from './ContextGrid.jsx';",
-   "href": "../../reader-docs/learn/11-reports-at-several-levels/index.mdx"
+   "href": "../../guides/15-learn/11-reports-at-several-levels/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/10-trees-and-graphs/org.json",
+   "title": "input: docs/guides/15-learn/10-trees-and-graphs/org.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import { Deps, Org } from './Rows.jsx'; import TreeSteps from './TreeSteps.jsx'; import LevelSteps from './LevelSteps.jsx';",
-   "href": "../../reader-docs/learn/10-trees-and-graphs/index.mdx"
+   "href": "../../guides/15-learn/10-trees-and-graphs/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/09-who-held-it/desk.json",
+   "title": "input: docs/guides/15-learn/09-who-held-it/desk.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import { Alerts, Leases } from './Rows.jsx'; import LeaseSteps from './LeaseSteps.jsx'; import WhoHeld from './WhoHeld.jsx';",
-   "href": "../../reader-docs/learn/09-who-held-it/index.mdx"
+   "href": "../../guides/15-learn/09-who-held-it/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/08-state-over-time/events.json",
+   "title": "input: docs/guides/15-learn/08-state-over-time/events.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Events from './Events.jsx'; import BlockSteps from './BlockSteps.jsx';",
-   "href": "../../reader-docs/learn/08-state-over-time/index.mdx"
+   "href": "../../guides/15-learn/08-state-over-time/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/07-reshaping/counts.json",
+   "title": "input: docs/guides/15-learn/07-reshaping/counts.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Counts from './Counts.jsx'; import FoldGrid from './FoldGrid.jsx';",
-   "href": "../../reader-docs/learn/07-reshaping/index.mdx"
+   "href": "../../guides/15-learn/07-reshaping/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/06-order-within-a-group/requests.json",
+   "title": "input: docs/guides/15-learn/06-order-within-a-group/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import WindowSlide from './WindowSlide.jsx';",
-   "href": "../../reader-docs/learn/06-order-within-a-group/index.mdx"
+   "href": "../../guides/15-learn/06-order-within-a-group/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/05-two-tables/stream.json",
+   "title": "input: docs/guides/15-learn/05-two-tables/stream.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Tables from './Tables.jsx'; import JoinPairs from './JoinPairs.jsx';",
-   "href": "../../reader-docs/learn/05-two-tables/index.mdx"
+   "href": "../../guides/15-learn/05-two-tables/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/04-groups/requests.json",
+   "title": "input: docs/guides/15-learn/04-groups/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import GroupSteps from './GroupSteps.jsx'; import TwoMedians from './TwoMedians.jsx';",
-   "href": "../../reader-docs/learn/04-groups/index.mdx"
+   "href": "../../guides/15-learn/04-groups/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/03-whose-clock/requests.json",
+   "title": "input: docs/guides/15-learn/03-whose-clock/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import TwoLines from './TwoLines.jsx'; import DayLanes from './DayLanes.jsx';",
-   "href": "../../reader-docs/learn/03-whose-clock/index.mdx"
+   "href": "../../guides/15-learn/03-whose-clock/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/02-nested-documents/requests.json",
+   "title": "input: docs/guides/15-learn/02-nested-documents/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Documents from './Documents.jsx'; import UnfoldSteps from './UnfoldSteps.jsx';",
-   "href": "../../reader-docs/learn/02-nested-documents/index.mdx"
+   "href": "../../guides/15-learn/02-nested-documents/index.mdx"
   },
   {
-   "title": "input: docs/reader-docs/learn/01-rows-of-strings/requests.json",
+   "title": "input: docs/guides/15-learn/01-rows-of-strings/requests.json",
    "group": "Learn",
    "date": "",
    "summary": "import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import Requests from './Requests.jsx'; import OneOrMany from './OneOrMany.jsx'; import CleanSteps from './CleanSteps.jsx'; import ",
-   "href": "../../reader-docs/learn/01-rows-of-strings/index.mdx"
+   "href": "../../guides/15-learn/01-rows-of-strings/index.mdx"
   },
   {
    "title": "Tutorial outline",
    "group": "Teaching",
    "date": "",
    "summary": "The plan of the tutorial on analytics.jq, as of version 0.23.0. The library is for learning, for practical answers to the questions people ask about jq, as glue between raw data and heavier analysis, ",
-   "href": "../../reader-docs/teaching/tutorial-outline.md"
+   "href": "../../guides/README.md"
   },
   {
-   "title": "A primer on jq, from the questions people ask",
+   "title": "Where jq engines differ",
    "group": "Teaching",
    "date": "",
-   "summary": "What to know about jq before any function of this library helps. It is built from two surveys of what people ask about jq (docs/research/questions-2026-11-19.md): the 200 highest-voted Stack Overflow ",
-   "href": "../../reader-docs/teaching/primer.md"
+   "summary": "The library is tested on jq 1.7.1, jq 1.8.2 (inside the Python jq 1.13.0 package), gojq 0.12.20 and jaq 3.1.2, and passes the same cases on all of them (docs/design/10-conventions.md). Its functions w",
+   "href": "../../guides/35-engines.md"
+  },
+  {
+   "title": "Core jq beside the library",
+   "group": "Teaching",
+   "date": "",
+   "summary": "Where core jq answers a question well, the library does not add a function; where a function exists, this page shows the nearest core idiom next to it, run on the same data, and says what the function",
+   "href": "../../guides/30-core-jq.md"
   },
   {
    "title": "One value or many",
    "group": "Teaching",
    "date": "",
    "summary": "A learning note from the code review of 2026-11-18, kept here as raw material for an article. The same text is in the jq tutorial notes, section 2 (50-tutorials/jq-etl in the notes vault).",
-   "href": "../../reader-docs/teaching/one-value-or-many.md"
+   "href": "../../guides/10-one-value-or-many.md"
+  },
+  {
+   "title": "A primer on jq, from the questions people ask",
+   "group": "Teaching",
+   "date": "",
+   "summary": "What to know about jq before any function of this library helps. It is built from two surveys of what people ask about jq (docs/history/research-2026-11-19-questions.md): the 200 highest-voted Stack O",
+   "href": "../../guides/05-primer.md"
   },
   {
    "title": "Part two of the tutorial: from an API reply to an answer",
    "group": "Case",
    "date": "",
    "summary": "Five cases. Each starts from a reply as an API returns it and ends at the answer to one question, with the table shown after every stage. They are the second part of the tutorial; the first part (the ",
-   "href": "../../reader-docs/teaching/cases/README.md"
+   "href": "../../guides/20-cases/README.md"
   },
   {
    "title": "Case 5: aggregation buckets to a service-by-hour table",
    "group": "Case",
    "date": "",
    "summary": "A search engine of the Elasticsearch kind can count on the server and return only the counts. The reply to such a query is not rows: it is buckets inside buckets, one level per grouping, with the numb",
-   "href": "../../reader-docs/teaching/cases/05-buckets.md"
+   "href": "../../guides/20-cases/05-buckets.md"
   },
   {
    "title": "Case 4: side-loaded records to revenue per customer segment",
    "group": "Case",
    "date": "",
    "summary": "A JSON:API reply does not repeat a related record in every row that mentions it. A row points to the record by its type and id, and the reply gives each such record once, in a list beside the rows cal",
-   "href": "../../reader-docs/teaching/cases/04-side-loaded.md"
+   "href": "../../guides/20-cases/04-side-loaded.md"
   },
   {
    "title": "Case 3: a list call, a call per item, and a second system, to a count per device model",
    "group": "Case",
    "date": "",
    "summary": "Many questions need more than one call. A list call returns ids and little else; a detail call per id returns the record; and the thing the question groups by lives in another system with its own API.",
-   "href": "../../reader-docs/teaching/cases/03-list-then-detail.md"
+   "href": "../../guides/20-cases/03-list-then-detail.md"
   },
   {
    "title": "Case 2: a GraphQL connection, with a connection inside it, to a time to first review",
    "group": "Case",
    "date": "",
    "summary": "A GraphQL API of the GitHub kind returns a list as a connection: edges, each holding a cursor and a node, and a pageInfo that says whether there is more. A node can hold a connection of its own. This ",
-   "href": "../../reader-docs/teaching/cases/02-graphql-connection.md"
+   "href": "../../guides/20-cases/02-graphql-connection.md"
   },
   {
    "title": "Case 1: a paged REST reply to a median per group",
    "group": "Case",
    "date": "",
    "summary": "A REST API of the ServiceNow kind returns a table a page at a time, each page an object with the rows under result. This page takes three such pages to an answer, one stage at a time, and shows the ta",
-   "href": "../../reader-docs/teaching/cases/01-paged-rest.md"
+   "href": "../../guides/20-cases/01-paged-rest.md"
   },
   {
    "title": "Code read-out",
    "group": "Reference",
    "date": "",
    "summary": "How each definition in src/jqanalytics/analytics.jq is written: the code as it stands, an explanation of each clause, and a small run. Under each definition's code, a line lists what the code calls: \"",
-   "href": "../../reader-docs/families/README.md"
+   "href": "../../guides/25-families/README.md"
   },
   {
    "title": "Table checks",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/table-checks.md. Do not edit.",
-   "href": "../../reader-docs/families/95-table-checks.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/table-checks.md. Do not edit.",
+   "href": "../../guides/25-families/95-table-checks.md"
   },
   {
    "title": "Approximate matching",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/approximate-matching.md. Do not edit.",
-   "href": "../../reader-docs/families/90-approximate-matching.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/approximate-matching.md. Do not edit.",
+   "href": "../../guides/25-families/90-approximate-matching.md"
   },
   {
    "title": "Distributions, profiles, diffs",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/distributions-profiles-diffs.md. Do not edit.",
-   "href": "../../reader-docs/families/85-distributions-profiles-diffs.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/distributions-profiles-diffs.md. Do not edit.",
+   "href": "../../guides/25-families/85-distributions-profiles-diffs.md"
   },
   {
    "title": "Event paths: funnels, cohorts, retention",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/event-paths.md. Do not edit.",
-   "href": "../../reader-docs/families/80-event-paths.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/event-paths.md. Do not edit.",
+   "href": "../../guides/25-families/80-event-paths.md"
   },
   {
    "title": "Calendar",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/calendar.md. Do not edit.",
-   "href": "../../reader-docs/families/75-calendar.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/calendar.md. Do not edit.",
+   "href": "../../guides/25-families/75-calendar.md"
   },
   {
    "title": "Intervals",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/intervals.md. Do not edit.",
-   "href": "../../reader-docs/families/70-intervals.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/intervals.md. Do not edit.",
+   "href": "../../guides/25-families/70-intervals.md"
   },
   {
    "title": "Shapes in and out",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/shapes-in-and-out.md. Do not edit.",
-   "href": "../../reader-docs/families/65-shapes-in-and-out.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/shapes-in-and-out.md. Do not edit.",
+   "href": "../../guides/25-families/65-shapes-in-and-out.md"
   },
   {
    "title": "Measures in a context",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/measures-in-a-context.md. Do not edit.",
-   "href": "../../reader-docs/families/60-measures-in-a-context.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/measures-in-a-context.md. Do not edit.",
+   "href": "../../guides/25-families/60-measures-in-a-context.md"
   },
   {
    "title": "Graphs",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/graphs.md. Do not edit.",
-   "href": "../../reader-docs/families/55-graphs.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/graphs.md. Do not edit.",
+   "href": "../../guides/25-families/55-graphs.md"
   },
   {
    "title": "Hierarchies",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/hierarchies.md. Do not edit.",
-   "href": "../../reader-docs/families/50-hierarchies.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/hierarchies.md. Do not edit.",
+   "href": "../../guides/25-families/50-hierarchies.md"
   },
   {
    "title": "State machines over time",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/state-machines-over-time.md. Do not edit.",
-   "href": "../../reader-docs/families/45-state-machines-over-time.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/state-machines-over-time.md. Do not edit.",
+   "href": "../../guides/25-families/45-state-machines-over-time.md"
   },
   {
    "title": "Reshape",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/reshape.md. Do not edit.",
-   "href": "../../reader-docs/families/40-reshape.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/reshape.md. Do not edit.",
+   "href": "../../guides/25-families/40-reshape.md"
   },
   {
    "title": "Windows",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/windows.md. Do not edit.",
-   "href": "../../reader-docs/families/35-windows.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/windows.md. Do not edit.",
+   "href": "../../guides/25-families/35-windows.md"
   },
   {
    "title": "Joins",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/joins.md. Do not edit.",
-   "href": "../../reader-docs/families/30-joins.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/joins.md. Do not edit.",
+   "href": "../../guides/25-families/30-joins.md"
   },
   {
    "title": "Several tables at once",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/several-tables-at-once.md. Do not edit.",
-   "href": "../../reader-docs/families/25-several-tables-at-once.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/several-tables-at-once.md. Do not edit.",
+   "href": "../../guides/25-families/25-several-tables-at-once.md"
   },
   {
    "title": "Grouping",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/grouping.md. Do not edit.",
-   "href": "../../reader-docs/families/20-grouping.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/grouping.md. Do not edit.",
+   "href": "../../guides/25-families/20-grouping.md"
   },
   {
    "title": "Time zones and calendar",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/time-zones-and-calendar.md. Do not edit.",
-   "href": "../../reader-docs/families/15-time-zones-and-calendar.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/time-zones-and-calendar.md. Do not edit.",
+   "href": "../../guides/25-families/15-time-zones-and-calendar.md"
   },
   {
    "title": "Types",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/types.md. Do not edit.",
-   "href": "../../reader-docs/families/10-types.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/types.md. Do not edit.",
+   "href": "../../guides/25-families/10-types.md"
   },
   {
    "title": "Math: arrays of numbers",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/math.md. Do not edit.",
-   "href": "../../reader-docs/families/05-math.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/math.md. Do not edit.",
+   "href": "../../guides/25-families/05-math.md"
   },
   {
    "title": "Input checks",
    "group": "Reference",
    "date": "",
-   "summary": "Generated from src/jqanalytics/analytics.jq and docs/reader-docs/families/notes/input-checks.md. Do not edit.",
-   "href": "../../reader-docs/families/00-input-checks.md"
+   "summary": "Generated from src/jqanalytics/analytics.jq and docs/guides/25-families/notes/input-checks.md. Do not edit.",
+   "href": "../../guides/25-families/00-input-checks.md"
   },
   {
    "title": "jq analytics library: project board",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "> The Claude Doc \"jq analytics library: project board\" is a read-only copy as of 2026-11-21. The repository is the only editable copy: change the files named below, never the doc. Comments left on the",
-   "href": "../../reader-docs/project-board/index.md"
+   "href": "../../history/claude-docs-2026-11-21/index.md"
   },
   {
    "title": "jq analytics library: design",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "The design of analytics.jq as built and released. It is written to become the blueprint for a tutorial series or project page. The review-round version it replaces is kept in the investigation as docs",
-   "href": "../../reader-docs/project-board/g0-old-library-as-built-0-1-1-superseded.md"
+   "href": "../../history/claude-docs-2026-11-21/g0-old-library-as-built-0-1-1-superseded.md"
   },
   {
    "title": "Announcement drafts (not posted)",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "Two drafts for sprint 50. Neither has been posted anywhere, and neither will be until you approve its exact text. Edit them here, or comment.",
-   "href": "../../reader-docs/project-board/f0-6-announcement-drafts-not-posted.md"
+   "href": "../../history/claude-docs-2026-11-21/f0-6-announcement-drafts-not-posted.md"
   },
   {
    "title": "Agent skill",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "The skill that tells an AI agent how to use the library, as of 0.20.0. It is in the repository at skills/jq-analytics/; this page explains it and does not repeat it.",
-   "href": "../../reader-docs/project-board/c7-5-agent-skill.md"
+   "href": "../../history/claude-docs-2026-11-21/c7-5-agent-skill.md"
   },
   {
    "title": "Families: design and code",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "One page per family of analytics.jq, in ../families/ (generated, not copied here), numbered as at version 0.20.0: 183 definitions on 20 pages; the generated time-zone block is left out. Each page open",
-   "href": "../../reader-docs/project-board/c0-4-families-design-and-code.md"
+   "href": "../../history/claude-docs-2026-11-21/c0-4-families-design-and-code.md"
   },
   {
    "title": "Teaching",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "Learning is the library's first purpose. This tab holds what teaches jq and the analytic ideas behind the library, as opposed to the read-out, which teaches the library's own code. The source of each ",
-   "href": "../../reader-docs/project-board/b5-3-teaching.md"
+   "href": "../../history/claude-docs-2026-11-21/b5-3-teaching.md"
   },
   {
    "title": "Design: what spans every family",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "Three numbered documents hold the design that no single family owns. Each is one file of the repository's docs/design/ at version 0.15.2; since 2026-11-21 the board holds no copy of them.",
-   "href": "../../reader-docs/project-board/b0-2-design-what-spans-every-family.md"
+   "href": "../../history/claude-docs-2026-11-21/b0-2-design-what-spans-every-family.md"
   },
   {
    "title": "Survey: what people ask about jq",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "Two surveys of the questions and difficulties people have with jq, and what this library does for each. The first (all time) was run on 2026-11-19 and used before it was discussed with you; this tab i",
-   "href": "../../reader-docs/project-board/a7-1-5-survey-what-people-ask-about-jq.md"
+   "href": "../../history/claude-docs-2026-11-21/a7-1-5-survey-what-people-ask-about-jq.md"
   },
   {
    "title": "Sprints and the road to alpha",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "Your review feedback became ten sprints, run one at a time; eight more were added along the way (55, 57, 58, 59, 60, 61, 62, 65), and twelve after that from the surveys, the library's own stated limit",
-   "href": "../../reader-docs/project-board/a5-1-sprints-and-the-road-to-alpha.md"
+   "href": "../../history/claude-docs-2026-11-21/a5-1-sprints-and-the-road-to-alpha.md"
   },
   {
    "title": "jq analytics library",
    "group": "Earlier board",
-   "date": "",
+   "date": "2026-11-21",
    "summary": "A jq library for everyday analytics on JSON and YAML: joins, grouping, statistics, time zones, state over time, trees, graphs and measures at several levels, and the reshaping that comes before and af",
-   "href": "../../reader-docs/project-board/a0-overview.md"
+   "href": "../../history/claude-docs-2026-11-21/a0-overview.md"
   },
   {
    "title": "What people ask about jq, and what this library does for it",
-   "group": "Research",
+   "group": "History",
    "date": "2026-11-19",
    "summary": "Two read-only surveys, both run on 2026-11-19 by an AI agent and checked against the raw pulls: one of the questions people have asked about jq over all time, one of the last twelve months. They decid",
-   "href": "../../research/questions-2026-11-19.md"
+   "href": "../../history/research-2026-11-19-questions.md"
+  },
+  {
+   "title": "Five library gaps to pick up (2026-12-01)",
+   "group": "History",
+   "date": "2026-12-01",
+   "summary": "Writing the learn chapters found five places where analytics.jq gives a wrong or unclear answer without an error. Each is written up with a program and its output in docs/guides/15-learn/NOTES.md (com",
+   "href": "../../history/note-2026-12-01-five-library-gaps.md"
   },
   {
    "title": "Cookbook recipe draft: the median of each group",
-   "group": "Announcement draft",
-   "date": "",
+   "group": "History",
+   "date": "2026-11-21",
    "summary": "Draft for the jq wiki's Cookbook. Not posted: posting needs the author's approval of the exact text.",
-   "href": "../../announce/cookbook-recipe.md"
+   "href": "../../history/draft-2026-11-21-cookbook-recipe.md"
   },
   {
    "title": "Release notes draft: alpha",
-   "group": "Announcement draft",
-   "date": "",
+   "group": "History",
+   "date": "2026-11-21",
    "summary": "Draft. Not published: the tag, the release and every post wait for the author.",
-   "href": "../../announce/alpha-release-notes.md"
+   "href": "../../history/draft-2026-11-21-alpha-release-notes.md"
   },
   {
    "title": "analytics.jq: tables and statistics for jq",
@@ -955,7 +1045,7 @@
    "title": "Changelog",
    "group": "Orientation",
    "date": "",
-   "summary": "Every released version, newest first. The sprint is the number of the spec in docs/specs/ that built it; the design behind each is in docs/design/ and, per family, docs/reader-docs/families/. Versions",
+   "summary": "Every released version, newest first. The sprint is the number of the spec in docs/specs/ that built it; the design behind each is in docs/design/ and, per family, docs/guides/25-families/. Versions u",
    "href": "../../../CHANGELOG.md"
   }
  ],
@@ -1288,7 +1378,7 @@
   {
    "date": "2026-11-20",
    "spec": "spec 67",
-   "text": "Shipped as 0.15.1 (docs and skill only, no function changed): `docs/reader-docs/teaching/primer.md` (ten sections, each from a surveyed question; its 14 runnable examples checked by the new `tools/check_primer.py` on jq 1.7.1, gojq and…"
+   "text": "Shipped as 0.15.1 (docs and skill only, no function changed): `docs/guides/05-primer.md` (ten sections, each from a surveyed question; its 14 runnable examples checked by the new `tools/check_primer.py` on jq 1.7.1, gojq and jaq, 0…"
   },
   {
    "date": "2026-11-19",

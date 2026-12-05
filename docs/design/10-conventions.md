@@ -1,10 +1,10 @@
 # Conventions: what holds in every family
 
-The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/reader-docs/families/`); where a family differs from what is written here, its page says so. Version 0.23.1. Every number is from a run on an Apple Silicon Mac, with the engine named.
+The rules every function keeps, how to load the library, what costs time, how far it goes and when to hand the work to another tool. A family's own rules are in the design section of its read-out page (`docs/guides/25-families/`); where a family differs from what is written here, its page says so. Version 0.23.1. Every number is from a run on an Apple Silicon Mac, with the engine named.
 
 ## The rules
 
-1. **One value in.** jq runs a filter once for each value it receives. A function here takes the whole table as that one value, an array of rows: `$rows | group_agg(...)` is right, `$rows[] | group_agg(...)` hands over one row at a time. A file with one JSON object per line is many values; collect it first with `--slurp` or `[inputs]`. Since 0.14.0 every function whose input is a table, a list of values or an object of tables checks that it got one and stops with a message naming itself (read-out page 00). Only the outer type is checked: a table of plain values is a table. The README lists the functions whose input is something else; `docs/reader-docs/teaching/primer.md` explains the model.
+1. **One value in.** jq runs a filter once for each value it receives. A function here takes the whole table as that one value, an array of rows: `$rows | group_agg(...)` is right, `$rows[] | group_agg(...)` hands over one row at a time. A file with one JSON object per line is many values; collect it first with `--slurp` or `[inputs]`. Since 0.14.0 every function whose input is a table, a list of values or an object of tables checks that it got one and stops with a message naming itself (read-out page 00). Only the outer type is checked: a table of plain values is a table. The README lists the functions whose input is something else; `docs/guides/05-primer.md` explains the model.
 2. **Nulls.** Aggregates skip nulls, as SQL does, and return null when nothing is left. jq's own `length`, `min` and `max` do not skip them, which is why `count_nonnull`, `min_nonnull` and `max_nonnull` exist under their own names; there is no switch and no separate module.
 3. **Keys.** A null join key never matches. A null group key forms one group, as in SQL. Keys are compared by their JSON text, so `1` and `"1"` are different keys.
 4. **Order.** Groups come out in order of first appearance; join output follows the left table, then the right table among matches; sorting is stable; windows return rows in input order. This holds on every engine, gojq included, which sorts object keys. Where a result's order cannot be the same on every engine (the column list `to_csv(null)` infers, the keys `rows_from_map` reads), it is sorted.
@@ -28,7 +28,7 @@ jq 1.7.1, jq 1.8.2 (inside the Python `jq` 1.13.0 package, a Cython wrapper arou
 | `strflocaltime` printed the wrong offset after the daylight-saving switch | jq 1.7.1 on macOS |
 | `del(.. \| select(...))` leaves the containers it emptied | jq, gojq (jaq removes them) |
 
-Spec 75 gathers these, and the ones reported in 2026 on the engines' trackers, into `docs/engines.md`.
+Spec 75 gathers these, and the ones reported in 2026 on the engines' trackers, into `docs/guides/35-engines.md`.
 
 ## Loading it
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import './board.css';
 
-const TABS = ['Overview', 'Needs you', 'Specs', 'Decisions', 'Documents', 'Worknotes'];
+const TABS = ['Overview', 'Needs you', 'Tasks', 'Specs', 'Decisions', 'Documents', 'Worknotes'];
 const day = (s) => Date.parse(`${s}T00:00:00Z`) / 864e5;
 const short = (s) => (s ? new Date(`${s}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
 const Part = ({ of, name }) => { const C = of[name]; return C ? <C /> : null; };
@@ -42,6 +42,33 @@ function Timeline({ specs, today }) {
           );
         })}
       </svg>
+    </div>
+  );
+}
+
+const COLUMNS = ['Ready to do', 'Waiting on someone', 'Blocked'];
+
+function Kanban({ cards }) {
+  // one column per state; a card is one open task in its own words, with its spec and whom it waits on
+  if (!cards.length) return <p className="bd-dim">No open tasks: every spec that is not closed has its tasks done.</p>;
+  return (
+    <div className="bd-kanban">
+      {COLUMNS.map((col) => {
+        const inCol = cards.filter((c) => c.column === col);
+        return (
+          <section key={col} className="bd-col">
+            <h3>{col} <span className="bd-dim">{inCol.length}</span></h3>
+            {inCol.length === 0 && <p className="bd-dim">Nothing here.</p>}
+            {inCol.map((c, i) => (
+              <div key={i} className="bd-card bd-task">
+                <div>{c.text}{c.optional && <span className="bd-dim"> (optional)</span>}</div>
+                {c.waits && <div className="bd-waits">Waits on: {c.waits}</div>}
+                <div className="bd-dim"><a href={c.href}>{c.spec_title}</a>{c.task && <> · task {c.task}</>}</div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -118,7 +145,7 @@ export default function Board({ data, parts }) {
     return () => stop();
   }, []);
   const active = data.specs.filter((s) => s.status === 'ACTIVE'), waiting = data.questions.filter((q) => !answers[q.id]).length;
-  const counts = { 'Needs you': waiting, Specs: data.specs.length, Decisions: data.decisions.length, Documents: data.docs.length };
+  const counts = { 'Needs you': waiting, Tasks: (data.tasks || []).length, Specs: data.specs.length, Decisions: data.decisions.length, Documents: data.docs.length };
   return (
     <div className="bd">
       <div className="bd-lede"><Part of={parts} name="lede" /></div>
@@ -139,6 +166,7 @@ export default function Board({ data, parts }) {
         </>
       )}
       {tab === 'Needs you' && <Needs data={data} parts={parts} db={db} answers={answers} />}
+      {tab === 'Tasks' && <Kanban cards={data.tasks || []} />}
       {tab === 'Specs' && <div className="bd-grid">{data.specs.map((s) => <SpecCard key={s.id} s={s} />)}</div>}
       {tab === 'Decisions' && <Listing rows={data.decisions} columns={[['Date', (d) => <span style={{ whiteSpace: 'nowrap' }}>{d.date}</span>], ['Decision', (d) => <><a href={d.href}>{d.title}</a><div className="bd-dim">{d.summary}</div></>], ['Status', (d) => <Pill word={d.status.split(/[;,(]/)[0].slice(0, 24)} />]]} />}
       {tab === 'Documents' && <Listing rows={data.docs} columns={[['Kind', (d) => d.group], ['Document', (d) => <><a href={d.href}>{d.title}</a><div className="bd-dim">{d.summary}</div></>], ['Date', (d) => d.date]]} />}

@@ -48,7 +48,7 @@ Holiday rules (the fourth Thursday of November), lunar calendars, half days, and
 
 - [x] 1. Design section; fiscal fields (R1). Four years of days (2024 to 2027) with a July fiscal start compared with DuckDB: year, quarter, month.
 - [x] 2. Business days (R1 weekend and holidays, R2, R3) with cases. A Friday-Saturday weekend and three holidays against DuckDB over the four years; counts and moves around Christmas, New Year and a May holiday against a DuckDB table of days; the default equal to `calendar`; the zone's 23-hour day; zero and negative moves; eight error cases.
-- [x] 3. Read-out notes, README, skill, matrix; version. Two notes on page 75 (twelve definitions there now), README entry with a generated example, a skill row, a matrix row, a section on `docs/core-jq.md`, the conventions and README limits (no fiscal calendars and holidays, now: holiday lists are the caller's), CHANGELOG, version 0.20.0 (committed, not tagged or pushed).
+- [x] 3. Read-out notes, README, skill, matrix; version. Two notes on page 75 (twelve definitions there now), README entry with a generated example, a skill row, a matrix row, a section on `docs/guides/30-core-jq.md`, the conventions and README limits (no fiscal calendars and holidays, now: holiday lists are the caller's), CHANGELOG, version 0.20.0 (committed, not tagged or pushed).
 
 ## Log
 

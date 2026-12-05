@@ -1,4 +1,4 @@
--- Case 1 of the tutorial (docs/reader-docs/teaching/cases/01-paged-rest.md): the median days to close per
+-- Case 1 of the tutorial (docs/guides/20-cases/01-paged-rest.md): the median days to close per
 -- assignment group, and the rows left out with the reason. priority and assigned_to change type from row to
 -- row, so each row is read as JSON and the three fields the answer needs are taken out as text.
 WITH rows AS (

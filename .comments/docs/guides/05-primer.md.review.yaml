@@ -1,0 +1,90 @@
+mrsf_version: '1.0'
+document: docs/guides/05-primer.md
+comments:
+- id: b678e78e893342a0a0a3ab09ebc5cb25
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: '@Claude⁠ this is super important! and did you use this when you evaluated how many rows jq can handle and how fast with our library? U say duckdb is fast and uses less memory, would this help???'
+  resolved: true
+  selected_text: 'jq -c -n ''[inputs] | length'' hosts.jsonl # 2: the same'
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r1
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: 'No, the 200,000-row timings parsed the whole array, and in the Python package (the slowest engine). I''ve now measured it: 200,000 rows, 25 MB, one group-by per run.
+
+
+    • [inputs], --slurp or a plain array: the same. 510–630 MB, 0.6–1.7 s. [inputs] still collects every row.
+
+    • Keep only the fields you need while reading, [inputs | {k, a}]: about 40% less memory (jq 515 → 314 MB, jaq 569 → 295 MB), same time.
+
+    • A fold over inputs, no table at all (reduce inputs as $r ({}; .[$r.k] += 1)): 2–25 MB, and faster on jq and jaq (0.65 s, 0.24 s).
+
+
+    So it helps a lot for counts and sums, but not for medians, joins or windows, which need every row. DuckDB stays far ahead there: columnar, multi-core, reads only the columns used.
+
+
+    Two follow-ups: the numbers go in the conventions doc, and I''d propose streaming group counts and sums as library functions.'
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r2
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: "@Claude⁠ I'm not getting what you are saying: are you saying [inputs] turned a perfect streaming thing into a memory object and  also given some functions have to operate on the full object, nothing can be gained there without going to parallel optimizaiton with cores etc? \n\nAlso u said you plan to merge Design (2) with code read-out (4).  have you started yet?"
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r3
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: 'Yes on the first part: inputs streams, one row at a time, and the [ ] around it collects them all into one array, so [inputs] costs what --slurp does.
+
+
+    But "needs the whole table" really means needs one value per row, not whole rows, so more can be gained without going parallel. Measured on the same 200,000 rows, 25 MB:
+
+
+    • Median per key, keeping only the one column while reading: 48 MB and 0.86 s on jq (514 MB, 1.74 s as a table); jaq 35 MB, 0.35 s (565 MB, 0.77 s).
+
+    • Join against a small table: hold the small one indexed and stream the big one through it. jq 12 MB, 0.36 s (413 MB, 0.71 s as a table join); jaq 28 MB, 0.28 s (504 MB).
+
+    • Counts and sums as a fold: 2–25 MB.
+
+
+    What must hold every row: windows, joins of two big tables, and profiles across all columns. There, splitting by key and running parts in parallel is the caller''s tool (conventions doc, "Splitting large input").
+
+
+    So yes: streaming versions of grouping and lookup are worth adding as a sprint, and the 200,000-row line in the docs should be remeasured with them.
+
+
+    On the merge: yes, it''s started as sprint 68. The conventions and background docs are written, and a helper is writing each family''s design section. Then the release, then the board: Design keeps the three cross-cutting docs, and the read-out becomes one page per family, design first.'
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r4
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: "@Claude⁠ let's be clear, we can have a sprint but not now: save it as a github issue to take on later. \n\nthe primary goal of this lib is NOT performance as we have already defined. \n\nand not sure how merging works: \nso based on the source of truth principle, u creating docs on disks so they get reflected in claude docs, later go into github pages/blogs/dedicated websites?"
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r5
+  author: Kun Deng
+  timestamp: '2026-11-21T19:03:52+00:00'
+  text: 'Saved as a GitHub issue for later, not a sprint: github.com/kundeng/jq-analytics/issues/1, with all the measurements. Agreed, performance is not the main goal; nothing else will be done on it now.
+
+
+    How the docs flow, as you put it:
+
+
+    1. Files in the repo are the source of truth: docs/design/ (shapes, conventions, background), the read-out notes, the primer, the survey page, the README. The read-out pages are generated from the notes plus the code, and every example in them is run on the engines.
+
+    2. This board is a copy for reading and commenting. A comment of yours becomes a change to the repo file, and then the board tab is updated from it (in place, so threads stay).
+
+    3. Later, the same files become GitHub Pages, articles or a site (after the alpha). Nothing is written only for one place.
+
+
+    The merge applies this. The hand-written design tabs here were the exception: they had no file behind them, so they drifted. In sprint 68 their text moves into the files: what spans families goes to the conventions and background docs, and each family''s design goes to the top of its notes file. Its read-out page then shows design first, then code, and the board tab mirrors that page.'
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25
+- id: b678e78e893342a0a0a3ab09ebc5cb25-r6
+  author: Claude
+  timestamp: '2026-11-21T19:09:25+00:00'
+  text: 'Both answers are now in the repo. The measurements are in docs/design/10-conventions.md ("Patterns that cost time"); the primer''s section 1 now says that [inputs] collects every row, so it costs what --slurp costs, and points to them. The merge of design and read-out is done: each family''s page opens with its design (docs/reader-docs/families/). The streaming functions are GitHub issue #1, for later. Resolving.'
+  resolved: false
+  reply_to: b678e78e893342a0a0a3ab09ebc5cb25

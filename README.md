@@ -41,7 +41,7 @@ It prints 6.5 for `net`, whose three incidents took 2, 4 and 10 days. Row `a3` i
 ```
 <!-- /example -->
 
-This is the short form of [case 1 of the tutorial](docs/reader-docs/teaching/cases/01-paged-rest.md), which goes from the reply to the answer one stage at a time with the table after each. [Four more cases](docs/reader-docs/teaching/cases/README.md) start from a GraphQL connection, a list call with a call per item, side-loaded records and aggregation buckets.
+This is the short form of [case 1 of the tutorial](docs/guides/20-cases/01-paged-rest.md), which goes from the reply to the answer one stage at a time with the table after each. [Four more cases](docs/guides/20-cases/README.md) start from a GraphQL connection, a list call with a call per item, side-loaded records and aggregation buckets.
 
 **Add the site of each host to a list of requests.** Plain jq builds an index and looks each row up; a request whose host is unknown keeps its own fields only.
 
@@ -114,7 +114,7 @@ Event 120 falls between the two leases and has no holder. A join on the address 
 The library was written with an AI coding agent (Claude), working from specs the author wrote and reviewed (`docs/specs/`, one per sprint, each before its code). What keeps that honest:
 
 - Every function has a test case, and where SQL has an answer the case compares with DuckDB's: 390 cases, equal on four engines. Where every engine could be wrong the same way, the answer is a hand-worked value or an independent Python implementation.
-- Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/reader-docs/families/`). A page whose code has changed since it was written stops the build.
+- Every definition has a read-out page: the example, the result after each step, the code, an explanation of each clause (`docs/guides/25-families/`). A page whose code has changed since it was written stops the build.
 - Every example in this file, the primer and the design documents is run by a script on three engines and written back from its output.
 - Real logs were used twice, privately, to check the interval builder against a separately built reference; the repository holds only made-up data.
 - The author reviewed the read-out and the design. Where the author's review changed the design, the decision is dated in `docs/design/15-background.md` and on the family's page.
@@ -205,7 +205,7 @@ The library is one file, `analytics.jq`, in a directory `<dir>` below. Its time-
 | Python `jq` package | `jq.compile('include "analytics" {search: "<dir>"}; ' + program).input_value(rows).first()`; the package has no `-L` and an empty default search list, so the path goes in the program |
 | Python package `jq_analytics` | `jq_analytics.include()` returns the `include` line with this package's directory filled in |
 
-Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 390 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/engines.md` lists each difference with its program and output.
+Tested on jq 1.7.1 (Apple's build), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the `jq` Python package 1.13.0, which builds jq 1.8.2: all pass the same 390 test cases (`tests/run_tests.py`). The library uses no builtin that is missing from any of them, and it writes `{a: (reduce … as …)}` with the parentheses, which jq 1.7.1's grammar requires. Where the engines differ, `docs/guides/35-engines.md` lists each difference with its program and output.
 
 ## Names
 
@@ -242,7 +242,7 @@ These are the rules a reader can rely on without reading each function; a functi
 3. **Order.** Group output comes in order of first appearance on every engine (jq's `group_by` sorts by key instead; gojq keeps object keys sorted, so the library records each group's first position rather than relying on an object's order). Join output follows the left table, then the right table's order among matches. Sorting is stable: ties keep input order.
 4. **Errors are loud.** A timestamp that does not parse or names a date that does not exist, a value that is not a number where a number is asked for, an unknown time zone, an event with no time, an interval with no start, a key or id that appears twice where one is expected: each raises an error naming the function and the value. Nothing is silently dropped, replaced or turned into null except `""`, which means missing.
 5. **No hidden state.** No function reads the process time zone (`TZ`), the locale or the clock.
-6. **One value in.** jq runs a filter once for each value it receives; a filter never sees "the stream". A function here expects the whole table as that one value: an array of rows. `$rows | group_agg(...)` is right. `$rows[] | group_agg(...)` hands over one row at a time and is wrong. A file with one JSON object per line is many values: collect it first, with `jq --slurp` or `[inputs]`. Inside `map(...)`, or inside the second argument of `group_agg`, the value is one row or one group again. `docs/reader-docs/teaching/primer.md` explains this model, and the other things people most often stumble on in jq, from a survey of the questions they ask.
+6. **One value in.** jq runs a filter once for each value it receives; a filter never sees "the stream". A function here expects the whole table as that one value: an array of rows. `$rows | group_agg(...)` is right. `$rows[] | group_agg(...)` hands over one row at a time and is wrong. A file with one JSON object per line is many values: collect it first, with `jq --slurp` or `[inputs]`. Inside `map(...)`, or inside the second argument of `group_agg`, the value is one row or one group again. `docs/guides/05-primer.md` explains this model, and the other things people most often stumble on in jq, from a survey of the questions they ask.
 
 The functions whose input is not a table:
 
@@ -1739,14 +1739,14 @@ A mean is not a sum: split it with its group's rows, or carry the sum and the co
 | `tools/bench_rows.py`, `tools/bench_converters.py`, `tools/bench_intervals.py`, `tools/bench_event_paths.py`, `tools/bench_graphs.py`, `tools/bench_profiles.py`, `tools/bench_fuzzy.py`, `tools/bench_weighted_path.py`, `tools/bench_hardening.py` | time the library's questions and its converters at a given number of rows |
 | `tests/check_names.py` | fails when a public function has the name of an engine builtin; runs before the cases |
 | `docs/design/10-conventions.md`, `docs/design/15-background.md` | the rules every function keeps, loading, costs, limits and engines; why the library exists, its purposes, how it ships and is checked, and the decisions that span families |
-| `docs/reader-docs/families/` | one page per family: its design first (what it is for, the rules it keeps, core jq, SQL and pandas beside it, the decisions that shaped it), then each definition: an example with its full result, the steps inside with each intermediate result, then the code with an explanation of each clause. Every output on the pages comes from a run on four engines. Generated by `tools/readout.py` from the library and the notes in `docs/reader-docs/families/notes/`; a note whose code has changed stops the build |
+| `docs/guides/25-families/` | one page per family: its design first (what it is for, the rules it keeps, core jq, SQL and pandas beside it, the decisions that shaped it), then each definition: an example with its full result, the steps inside with each intermediate result, then the code with an explanation of each clause. Every output on the pages comes from a run on four engines. Generated by `tools/readout.py` from the library and the notes in `docs/guides/25-families/notes/`; a note whose code has changed stops the build |
 | `skills/jq-analytics/` | a skill for AI agents that use the library: `SKILL.md` (when to use it, the rules a program must keep, which functions answer which question, a working method, worked cases, what the error messages mean), `references/functions.md` (generated: every public function with its comment), `evals/questions.json` (fifteen questions with known answers for trying the skill on an agent). `tools/skill_build.py` writes the reference and fails when the skill names a function that does not exist or shows an output the engines do not give |
-| `docs/reader-docs/teaching/primer.md` | jq's model and the shell, built from the questions people ask; its examples are checked by `tools/check_primer.py` |
-| `docs/research/questions-2026-11-19.md` | two surveys of what people ask about jq (all time, the last twelve months) and what the library does for each |
-| `docs/reader-docs/teaching/tutorial-outline.md` | the tutorial in two parts: thirteen chapters (outlined), each with its question, data, functions and hand check, and five cases (written) |
-| `docs/reader-docs/teaching/cases/` | part two of the tutorial: five cases, each from an API reply as returned to a finished answer, stage by stage; every output written and compared by `tools/check_primer.py`, every answer a case of the test run with its DuckDB answer |
-| `docs/core-jq.md`, `tools/check_core_jq.py` | the nearest core-jq idiom beside the functions that have one, run on three engines; the check that every public function is named on the page |
-| `docs/engines.md`, `tools/engine_differences.py` | where jq 1.7.1, jq 1.8.2, gojq and jaq print different things, each with its program and output; the tool reruns the table and compares |
+| `docs/guides/05-primer.md` | jq's model and the shell, built from the questions people ask; its examples are checked by `tools/check_primer.py` |
+| `docs/history/research-2026-11-19-questions.md` | two surveys of what people ask about jq (all time, the last twelve months) and what the library does for each |
+| `docs/guides/README.md` | the tutorial in two parts: thirteen chapters (outlined), each with its question, data, functions and hand check, and five cases (written) |
+| `docs/guides/20-cases/` | part two of the tutorial: five cases, each from an API reply as returned to a finished answer, stage by stage; every output written and compared by `tools/check_primer.py`, every answer a case of the test run with its DuckDB answer |
+| `docs/guides/30-core-jq.md`, `tools/check_core_jq.py` | the nearest core-jq idiom beside the functions that have one, run on three engines; the check that every public function is named on the page |
+| `docs/guides/35-engines.md`, `tools/engine_differences.py` | where jq 1.7.1, jq 1.8.2, gojq and jaq print different things, each with its program and output; the tool reruns the table and compares |
 | `docs/design/`, `docs/specs/` | the shapes design, the feature matrix, and one spec per sprint |
 
 All tests, from the repository root:

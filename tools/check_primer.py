@@ -15,7 +15,7 @@ A block may open with directive lines, which are jq comments and stay in the pro
     # after: <name>    the program is the named block's program, a pipe, then this block; it reads that block's input
 A line `<!-- output: <name> -->` followed by a json block is an output slot: it shows the named block's output
 at another place on the page (the answer, before the program that gives it).
-A page listed in docs/reader-docs/teaching/cases/cases.json is checked against that list as well: the library
+A page listed in docs/guides/20-cases/cases.json is checked against that list as well: the library
 functions its jq blocks call are the functions listed for it, its block named `whole` is the program of
 the test case named there, and each of its relative links names a file and a heading that exist.
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "src" / "jq_analytics"
-CASES = ROOT / "docs" / "reader-docs" / "teaching" / "cases" / "cases.json"
+CASES = ROOT / "docs" / "guides" / "20-cases" / "cases.json"
 DIRECTIVE = re.compile(r"^# (input|name|after): (\S+)$")
 SLOT = re.compile(r"^<!-- output: (\S+) -->$")
 WIDTH = 240   # a value longer than this as one line of JSON is written over several lines

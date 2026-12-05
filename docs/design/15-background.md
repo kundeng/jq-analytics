@@ -4,12 +4,7 @@ The design decisions that span families, and the context they were made in. Each
 
 ## What it is for
 
-A jq library for everyday analytic work on JSON and YAML as it arrives, nested and with every value a string: joins, grouping, statistics, time zones, state over time, trees, graphs and reports at several levels, and the reshaping that comes before and after them, short of fitting a model. It has four purposes:
-
-1. **Learning.** Every definition has a read-out with an example, the result after each step and the code; `docs/reader-docs/teaching/primer.md` teaches jq's own model from the questions people ask.
-2. **Practical answers to the questions people ask about jq** (`docs/research/questions-2026-11-19.md`): grouping, joins across files, dates and time zones, CSV in and out, what changed, as one named call each instead of a hand-written `reduce`.
-3. **Glue between raw data and heavier analysis.** It turns nested replies and logs into typed tables and hands them on in the form the next tool reads, and says where it stops (about 200,000 rows; `10-conventions.md`).
-4. **A tested vocabulary for code an AI writes.** The same functions run in jq and, through the Python package, in Python pipelines. An agent that calls a named, tested function writes code that varies less between runs, fails loudly, and reads at a glance; the agent skill in `skills/jq-analytics/` says which function answers which question.
+The purposes, the audience and where the library stops are the product's steering: `docs/steering/product.md`.
 
 ## How the parts fit
 
@@ -27,7 +22,7 @@ flowchart LR
 ## How it ships
 
 - **Repository:** public, MIT. A tagged commit per released version; pushed history is never rewritten.
-- **Layout:** `src/jq_analytics/analytics.jq` is the library, one file. `tests/` holds the cases, their fixtures and a DuckDB answer for each case that has one. `docs/design/` holds the numbered design documents and the feature matrix, `docs/specs/` one spec per sprint, `docs/reader-docs/families/` the read-out (one page per family, its design first), `docs/reader-docs/teaching/primer.md` and `docs/research/` the teaching material, `tools/` the generators, checks and benchmarks, `skills/jq-analytics/` the skill for agents.
+- **Layout:** `src/jq_analytics/analytics.jq` is the library, one file. `tests/` holds the cases, their fixtures and a DuckDB answer for each case that has one. `docs/steering/` holds what the library is for, `docs/design/` the numbered design documents and the feature matrix, `docs/specs/` one spec per sprint, `docs/decisions/` every decision, `docs/guides/` everything written for a reader (the primer, the Learn chapters, the cases, the read-out with one page per family and its design first, core jq, engines), `docs/history/` dated research, drafts and the archived Claude Doc board, `tools/` the generators, checks and benchmarks, `skills/jq-analytics/` the skill for agents.
 - **Python:** a small package, `jq_analytics`, that only knows where the file is; `jq_analytics.include()` returns the line that loads it.
 
 | Version | Sprint | Added |
@@ -53,7 +48,7 @@ flowchart LR
 | 0.15.1 | 67 | the primer, the surveys, the tutorial outline brought up to date |
 | 0.15.2 | 68 | each family's design beside its code; no change to the library |
 | 0.16.0 | 70 | replies from APIs: `rows_from_pages`, `rows_from_connection`, `resolve_refs`, `rows_from_buckets`, `rows_from_calls`; `type_outline`, `merge_docs` |
-| 0.16.1 | 75 | `docs/core-jq.md` and `docs/engines.md`; two cases for engine differences; no function changed |
+| 0.16.1 | 75 | `docs/guides/30-core-jq.md` and `docs/guides/35-engines.md`; two cases for engine differences; no function changed |
 | 0.17.0 | 95 | `time_bucket` (hour to year, in a zone), `parse_duration`, `format_duration` |
 | 0.18.0 | 100 | `rolling` (a trailing window over time), `fill_down`, `fill_up` |
 | 0.19.0 | 105 | `check_unique`, `check_columns`, `assert_table` |

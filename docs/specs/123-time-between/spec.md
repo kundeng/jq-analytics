@@ -112,7 +112,7 @@ Its definition is left as it was: `(b - a) / 3600` is the same division `time_be
 | `tests/cases.json` | 21 cases, one block at the end |
 | `tests/fixtures/time_between_pairs.json`, `tests/fixtures/durations_seconds.json` | 11 pairs of instants; 21 numbers of seconds |
 | `tests/sql/time_between.sql`, `split_duration.sql`, `split_duration_days_hours_minutes.sql` | DuckDB's answers |
-| `docs/reader-docs/families/notes/time-zones-and-calendar.md`, the page built from it | two notes |
+| `docs/guides/25-families/notes/time-zones-and-calendar.md`, the page built from it | two notes |
 | `README.md`, `tools/reference_examples.py`, `skills/jq-analytics/`, `CHANGELOG.md`, `docs/design/feature-matrix.md` | entries |
 
 ### Verification
@@ -127,7 +127,7 @@ Built as designed, in commits `9a86cc5` (functions, fixtures, SQL, 21 cases) and
 |---|---|---|
 | R1 `time_between` | built | `src/jq_analytics/analytics.jq`, after `format_duration`; cases `time_between_*` (9), one against DuckDB on 11 pairs in five units |
 | R2 `split_duration` | built | the same block; cases `split_duration_*` (12), two against DuckDB on 21 durations |
-| R3 cases, notes, README, skill, matrix | built | 325 of 325 cases on five engines; `docs/reader-docs/families/15-time-zones-and-calendar.md`; README examples `time_between` and `split_duration`; `skills/jq-analytics/`; `docs/design/feature-matrix.md` |
+| R3 cases, notes, README, skill, matrix | built | 325 of 325 cases on five engines; `docs/guides/25-families/15-time-zones-and-calendar.md`; README examples `time_between` and `split_duration`; `skills/jq-analytics/`; `docs/design/feature-matrix.md` |
 
 Deviations and what is left to the merge:
 
@@ -143,11 +143,11 @@ Deviations and what is left to the merge:
 
 - [x] 1. `time_between` with cases (R1). Nine cases: the five units on 11 pairs against DuckDB's `epoch(b - a) / <seconds>` (a pair across midnight, a null at either end, b before a, a fraction of a second, two years apart), equality with `hours_between`, the arguments as filters on a row, the elapsed-not-calendar pair, nulls, and four errors.
 - [x] 2. `split_duration` with cases (R2). Twelve cases: the five parts and the parts of `["d", "h", "m"]` on 21 durations against DuckDB (four negative, three with a fraction), forms and unit lists by hand, the parts adding up to the input, negative parts never positive, agreement with `format_duration`'s text unit by unit, one unit equal to `time_between`, and four errors.
-- [x] 3. Read-out notes, README, skill, matrix (R3). Two notes on page 15 (14 definitions there now), built on jq 1.7.1, jq 1.8.2, gojq and jaq; README entries with generated examples; two skill rows and the generated functions page; a section on `docs/core-jq.md` (its check requires every public function to be named there); changelog; a matrix row.
+- [x] 3. Read-out notes, README, skill, matrix (R3). Two notes on page 15 (14 definitions there now), built on jq 1.7.1, jq 1.8.2, gojq and jaq; README entries with generated examples; two skill rows and the generated functions page; a section on `docs/guides/30-core-jq.md` (its check requires every public function to be named there); changelog; a matrix row.
 
 ## Log
 
 - 2026-11-23: drafted after the owner left the choice to the agent; options A and B taken, C left out; placed before the alpha.
 - 2026-11-23: ACTIVE. Runs on its own branch (`claude/spec-123-time-between-fb1c0c`, its own worktree) beside spec 122 by the owner's word on 2026-11-23: owner exception. The branches are merged into `main` after specs 115 and 120, and spec 125 verifies them together. Design written.
-- 2026-11-23: CLOSED, SHIPPED on its branch. `uv run --no-project --python 3.13 --with jq==1.13.0 --with duckdb==2.0.0 python -I tests/run_tests.py /usr/bin/jq /opt/homebrew/bin/jq /opt/homebrew/bin/gojq /opt/homebrew/bin/jaq` on commit `9a86cc5`: 325 of 325 cases (304 before, 21 new) on jq 1.7.1 (Apple), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python jq package 1.13.0, no failures; run again unchanged after the docs. `tools/readout.py --all --check`, `tools/skill_build.py` (137 functions), `tools/reference_examples.py` (79 examples the same on four engines), `tools/check_core_jq.py` (0 missing) and `tools/check_primer.py --library docs/core-jq.md` (21 blocks, 0 differences) pass. Three test cases were reworded during the run for jaq's output (it escapes quotes inside an error message and prints a whole float as `1.0`); the functions were not changed for it. Not pushed, not merged; what the merge has to do is under As built.
+- 2026-11-23: CLOSED, SHIPPED on its branch. `uv run --no-project --python 3.13 --with jq==1.13.0 --with duckdb==2.0.0 python -I tests/run_tests.py /usr/bin/jq /opt/homebrew/bin/jq /opt/homebrew/bin/gojq /opt/homebrew/bin/jaq` on commit `9a86cc5`: 325 of 325 cases (304 before, 21 new) on jq 1.7.1 (Apple), jq 1.8.2, gojq 0.12.20, jaq 3.1.2 and the Python jq package 1.13.0, no failures; run again unchanged after the docs. `tools/readout.py --all --check`, `tools/skill_build.py` (137 functions), `tools/reference_examples.py` (79 examples the same on four engines), `tools/check_core_jq.py` (0 missing) and `tools/check_primer.py --library docs/guides/30-core-jq.md` (21 blocks, 0 differences) pass. Three test cases were reworded during the run for jaq's output (it escapes quotes inside an error message and prints a whole float as `1.0`); the functions were not changed for it. Not pushed, not merged; what the merge has to do is under As built.
 - 2026-11-23: branch merged into `main` after 115 by the coordinating session; released as 0.23.0. On merged `main`: 383 of 383 cases on five engines, 143 public functions, every read-out page rebuilt, the primer, shapes, core-jq and recipe page checks without a difference.

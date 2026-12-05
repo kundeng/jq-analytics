@@ -7,7 +7,7 @@ Status: open. Raised 2026-11-21 while working spec 85 (renumbered 125 on 2026-11
 #### What was checked
 
 - jqplay.org runs a program on pasted JSON but has no way to load a file, so `include "analytics"` does not work there. The whole library is one 1,800-line file, which a paste could hold, but a link to a pasted playground state is not something the repository can make or keep.
-- Show HN asks for something runnable without signing up (`docs/research/questions-2026-11-19.md`, section 2).
+- Show HN asks for something runnable without signing up (`docs/history/research-2026-11-19-questions.md`, section 2).
 - CI is written (`.github/workflows/test.yml`) and has never run: it runs on the first push.
 - The author's review of the read-out, the design and the skill is still open; the alpha waits for it.
 
@@ -19,4 +19,4 @@ Status: open. Raised 2026-11-21 while working spec 85 (renumbered 125 on 2026-11
 
 **Recommendation.** A for the alpha, B if the library gets traction. The tag waits for the end of the owner's review; the commits up to `0.16.1` are ready to tag.
 
-**Meanwhile.** Nothing is tagged, pushed or posted. The drafts are `docs/announce/`.
+**Meanwhile.** Nothing is tagged, pushed or posted. The drafts are `docs/history/`.

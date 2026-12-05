@@ -10,7 +10,7 @@ The agent proposed five cases in a folder of their own and asked whether to draf
 
 ## Decided
 
-- The cases are the tutorial's second part, under `docs/reader-docs/teaching/cases/`, not a separate set of pages. Part one is the thirteen chapters of the outline.
+- The cases are the tutorial's second part, under `docs/guides/20-cases/`, not a separate set of pages. Part one is the thirteen chapters of the outline.
 - Spec 124 (`docs/specs/124-tutorial-cases-from-api-replies/`) writes the five cases and revises the outline into two parts, before the alpha (125), which depends on it.
 - Part one's chapters stay after the alpha, as spec 67 put them (decided by the agent; the owner may move them forward).
 

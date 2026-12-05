@@ -48,7 +48,7 @@ JSON Schema (`$ref`, `oneOf`, nested object rules), cross-table references (a fo
 
 - [x] 1. Design section with the worked case; `check_unique` (R1). Cases: repeated and null keys, all unique, a key expression, a non-table input; and 300 generated rows against an independent Python implementation (`tests/make_table_checks.py`).
 - [x] 2. `check_columns` (R2) and `assert_table` (R3), with cases. Every rule broken once, passing tables, min with `false` and `0`, four error cases for the spec and the rows, `assert_table` passing, with one violation and with several; 369 violations on the 300 generated rows equal to the Python implementation's on all four engines.
-- [x] 3. Read-out notes, README, skill, matrix; version. A new page 95 (table checks, twenty pages now), README section, a skill row, a matrix row, a section on `docs/core-jq.md`, CHANGELOG, version 0.19.0 (committed, not tagged or pushed).
+- [x] 3. Read-out notes, README, skill, matrix; version. A new page 95 (table checks, twenty pages now), README section, a skill row, a matrix row, a section on `docs/guides/30-core-jq.md`, CHANGELOG, version 0.19.0 (committed, not tagged or pushed).
 
 ## Log
 

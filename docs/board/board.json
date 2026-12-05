@@ -14,6 +14,12 @@
  ],
  "docs": [
   [
+   "steering",
+   "docs/steering/product.md",
+   "Product",
+   1
+  ],
+  [
    "architecture",
    "docs/design/05-shapes.md",
    "Shapes",
@@ -40,32 +46,28 @@
  ],
  "library": [
   [
-   "docs/reader-docs/learn/*/index.mdx",
+   "docs/guides/15-learn/*/index.mdx",
    "Learn"
   ],
   [
-   "docs/reader-docs/teaching/*.md",
+   "docs/guides/*.md",
    "Teaching"
   ],
   [
-   "docs/reader-docs/teaching/cases/*.md",
+   "docs/guides/20-cases/*.md",
    "Case"
   ],
   [
-   "docs/reader-docs/families/*.md",
+   "docs/guides/25-families/*.md",
    "Reference"
   ],
   [
-   "docs/reader-docs/project-board/*.md",
+   "docs/history/claude-docs-2026-11-21/*.md",
    "Earlier board"
   ],
   [
-   "docs/research/*.md",
-   "Research"
-  ],
-  [
-   "docs/announce/*.md",
-   "Announcement draft"
+   "docs/history/*.md",
+   "History"
   ],
   [
    "README.md",

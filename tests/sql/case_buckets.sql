@@ -1,4 +1,4 @@
--- Case 5 of the tutorial (docs/reader-docs/teaching/cases/05-buckets.md): errors per service and hour from nested
+-- Case 5 of the tutorial (docs/guides/20-cases/05-buckets.md): errors per service and hour from nested
 -- aggregation buckets, every hour present (0 where the reply had no bucket), and each service's share of all
 -- errors. A bucket's key is epoch milliseconds; the hours are a grid of 3,600 seconds from the first to the last.
 WITH leaf AS (
