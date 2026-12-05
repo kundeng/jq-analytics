@@ -447,7 +447,7 @@
    "since": "2026-11-21",
    "end": "2026-12-04",
    "done": 3,
-   "total": 6,
+   "total": 9,
    "next": "",
    "does": "",
    "summary": "What a first-time reader needs before the library is announced (sprint 130), from the places it will be announced: Show HN asks for something people can run without signing up and excludes quickly generated one-offs; r/commandline polices AI-generated projects; the awesome-jq list and the jq wiki Mo",
@@ -486,6 +486,36 @@
    "href": "../../specs/125-alpha-readiness/spec.md",
    "task": "3",
    "text": "Demo (R4). Asks the owner: `docs/decisions/2026-11-21-03-demo-and-alpha-tag.md` (recording, browser playground, or neither); nothing to build until he answers.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "7",
+   "text": "Fix the five gaps the Learn chapters found (`docs/history/note-2026-12-01-five-library-gaps.md`, details and the suggested fix for each in `docs/guides/15-learn/NOTES.md`): `window`'s length check, null in null out for `local_time`, `format_local` and `tz_offset`, the column in `cast_columns`' timestamp error, an error from `nodes_from_nested` when no node has the children field, `without_filter` refusing a field outside the levels. Each with a case on every engine, and the chapter's warning changed to match.",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "8",
+   "text": "The Learn chapters in CI: `check_primer.py --library` on each `docs/guides/15-learn/*/index.mdx` in `.github/workflows/test.yml` (run by hand 2026-12-04: 13 chapters, 0 differences on jq, gojq and jaq).",
+   "column": "Ready to do",
+   "waits": "",
+   "optional": false
+  },
+  {
+   "spec": "125-alpha-readiness",
+   "spec_title": "125 Alpha readiness",
+   "href": "../../specs/125-alpha-readiness/spec.md",
+   "task": "9",
+   "text": "Before the first push: move `docs/history/claude-docs-2026-11-21/` out of the repository (decision 2026-11-23-02, Q1), to a private folder outside any pushed repo.",
    "column": "Ready to do",
    "waits": "",
    "optional": false
@@ -1074,8 +1104,8 @@
   {
    "date": "2026-11-23",
    "title": "What is published where: the repo, private notes, and the site",
-   "status": "open",
-   "summary": "Status: open. Raised 2026-11-23 from the owner's comment on the Tutorial outline page (\"is this ready to go? what's the plan for publishing\").",
+   "status": "defaults",
+   "summary": "Status: defaults taken by the agent on 2026-12-04 at the owner's \"go with sane defaults\" (Q1 A, Q2 A); the owner may reverse. Nothing is pushed or posted by this. Raised 2026-11-23 from the owner's comment on the Tutorial outline page (\"is this ready to go? what's the plan for publishing\").",
    "href": "../../decisions/2026-11-23-02-what-is-published-where.md"
   },
   {
@@ -1115,6 +1145,11 @@
   }
  ],
  "notes": [
+  {
+   "date": "2026-12-04",
+   "spec": "spec 125",
+   "text": "Tasks 7 to 9 added on the owner's \"go with sane defaults\": the gaps the Learn chapters found are fixed before the tag, the chapters join CI, and the old board pages leave the repo before the first push."
+  },
   {
    "date": "2026-11-24",
    "spec": "spec 125",
@@ -1409,11 +1444,6 @@
    "date": "2026-11-19",
    "spec": "spec 67",
    "text": "R2a and R2b added from the survey of the last twelve months (owner's go-ahead); the survey page (R1) covers both surveys."
-  },
-  {
-   "date": "2026-11-19",
-   "spec": "spec 67",
-   "text": "Drafted after the owner asked how the survey was done and what the challenges are; the survey had been used before it was discussed with him."
   }
  ]
 }

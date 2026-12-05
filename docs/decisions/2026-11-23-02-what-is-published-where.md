@@ -1,10 +1,11 @@
 # What is published where: the repo, private notes, and the site
 
-Status: open. Raised 2026-11-23 from the owner's comment on the Tutorial outline page ("is this ready to go? what's the plan for publishing").
+Status: defaults taken by the agent on 2026-12-04 at the owner's "go with sane defaults" (Q1 A, Q2 A); the owner may reverse. Nothing is pushed or posted by this. Raised 2026-11-23 from the owner's comment on the Tutorial outline page ("is this ready to go? what's the plan for publishing").
 
 ## Where things stand
 
-- **Not ready to publish.** The tutorial outline is an outline: thirteen chapters planned, none written (spec 67 put the chapters and articles after the alpha). The alpha itself is not ready: spec 115 is uncommitted, 120 is a draft, CI has never run, nothing has been pushed since 0.15.2 (26 commits ahead), the review is open, and the demo and tag are open (`2026-11-21-03-demo-and-alpha-tag.md`).
+- **Update 2026-12-04.** The thirteen Learn chapters are written (`docs/guides/15-learn/`, `.mdx`, Docusaurus form, 0 differences on three engines) and await the owner's reading; five library gaps they found are spec 125 task 7. Main is 75 commits ahead of GitHub.
+- **Not ready to publish (2026-11-23).** The tutorial outline was an outline: thirteen chapters planned, none written (spec 67 put the chapters and articles after the alpha). The alpha itself is not ready: spec 115 is uncommitted, 120 is a draft, CI has never run, nothing has been pushed since 0.15.2 (26 commits ahead), the review is open, and the demo and tag are open (`2026-11-21-03-demo-and-alpha-tag.md`).
 - **No plan was recorded** for what goes where. The only line is in the old sprint plan: "companion pages or articles under bayeslearner.org, written from the design documents and linked from the README". The site already has a "jq tips" series.
 - **The project-board pages must not be pushed as they are.** `docs/history/claude-docs-2026-11-21/` (added locally on 2026-11-21, never pushed) holds findings from real work data (DHCP and RADIUS numbers) and links to the private Claude Doc. The repo is public, and its specs promise made-up data only.
 
@@ -33,3 +34,7 @@ Recommendation: A, and no separate site for the library. Quarto stays for the co
 ## Meanwhile
 
 Nothing is pushed or posted. The board pages stay local.
+
+## Answers
+
+- 2026-12-04, defaults taken by the agent at the owner's word "just go with sane defaults" (chat): Q1 A, the library and what explains its code stay public, and the old board pages leave the repo before the first push (spec 125 task 9). Q2 A, the tutorial and articles go to the learn site as Docusaurus pages, each pinned to a tagged release, with no separate site for the library. The owner may reverse either.
