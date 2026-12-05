@@ -1,3 +1,3 @@
 1. The alpha (125): a green CI run on the first push, your review, the demo decision, the tag.
-2. `docs/history/claude-docs-2026-11-21/` is not for the public repo; it and its history are cleaned out before the first push (decision 2026-11-23-02).
+2. The old Claude Doc board pages are out of the repository and its history (2026-12-04), so main can be pushed.
 3. The Learn chapters, in the outline's order, in the form of chapter 4.

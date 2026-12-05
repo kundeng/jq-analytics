@@ -38,3 +38,4 @@ Nothing is pushed or posted. The board pages stay local.
 ## Answers
 
 - 2026-12-04, defaults taken by the agent at the owner's word "just go with sane defaults" (chat): Q1 A, the library and what explains its code stay public, and the old board pages leave the repo before the first push (spec 125 task 9). Q2 A, the tutorial and articles go to the learn site as Docusaurus pages, each pinned to a tagged release, with no separate site for the library. The owner may reverse either.
+- 2026-12-04, at the owner's yes: Q1 carried out. The old board pages are in a private folder outside the repository, and the unpushed history was rewritten without them (spec 125 task 9).

@@ -31,7 +31,7 @@ The active spec is the one in `docs/specs/` whose frontmatter says `status: ACTI
 | `docs/specs/` | one spec per sprint, `NN-slug/spec.md` |
 | `docs/decisions/` | every decision file, dated |
 | `docs/guides/` | everything written for a reader, in reading order: `05-primer`, `10-one-value-or-many`, `15-learn/` (chapters, `.mdx`), `20-cases/`, `25-families/` (the read-out), `30-core-jq`, `35-engines`; `README.md` is the tutorial outline |
-| `docs/history/` | dated research, unposted drafts, the archived Claude Doc board (`claude-docs-2026-11-21/`) |
+| `docs/history/` | dated research and unposted drafts |
 | `docs/board/` | the Board's config and the generated page |
 | `.comments/` | artbay comment sidecars, `<path>.review.yaml`; a moved document takes its sidecar along |
 

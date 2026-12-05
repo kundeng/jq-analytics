@@ -446,7 +446,7 @@
    "word": "active",
    "since": "2026-11-21",
    "end": "2026-12-04",
-   "done": 3,
+   "done": 4,
    "total": 9,
    "next": "",
    "does": "",
@@ -506,16 +506,6 @@
    "href": "../../specs/125-alpha-readiness/spec.md",
    "task": "8",
    "text": "The Learn chapters in CI: `check_primer.py --library` on each `docs/guides/15-learn/*/index.mdx` in `.github/workflows/test.yml` (run by hand 2026-12-04: 13 chapters, 0 differences on jq, gojq and jaq).",
-   "column": "Ready to do",
-   "waits": "",
-   "optional": false
-  },
-  {
-   "spec": "125-alpha-readiness",
-   "spec_title": "125 Alpha readiness",
-   "href": "../../specs/125-alpha-readiness/spec.md",
-   "task": "9",
-   "text": "Before the first push: move `docs/history/claude-docs-2026-11-21/` out of the repository (decision 2026-11-23-02, Q1), to a private folder outside any pushed repo.",
    "column": "Ready to do",
    "waits": "",
    "optional": false
@@ -967,76 +957,6 @@
    "href": "../../guides/25-families/00-input-checks.md"
   },
   {
-   "title": "jq analytics library: project board",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "> The Claude Doc \"jq analytics library: project board\" is a read-only copy as of 2026-11-21. The repository is the only editable copy: change the files named below, never the doc. Comments left on the",
-   "href": "../../history/claude-docs-2026-11-21/index.md"
-  },
-  {
-   "title": "jq analytics library: design",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "The design of analytics.jq as built and released. It is written to become the blueprint for a tutorial series or project page. The review-round version it replaces is kept in the investigation as docs",
-   "href": "../../history/claude-docs-2026-11-21/g0-old-library-as-built-0-1-1-superseded.md"
-  },
-  {
-   "title": "Announcement drafts (not posted)",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "Two drafts for sprint 50. Neither has been posted anywhere, and neither will be until you approve its exact text. Edit them here, or comment.",
-   "href": "../../history/claude-docs-2026-11-21/f0-6-announcement-drafts-not-posted.md"
-  },
-  {
-   "title": "Agent skill",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "The skill that tells an AI agent how to use the library, as of 0.20.0. It is in the repository at skills/jq-analytics/; this page explains it and does not repeat it.",
-   "href": "../../history/claude-docs-2026-11-21/c7-5-agent-skill.md"
-  },
-  {
-   "title": "Families: design and code",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "One page per family of analytics.jq, in ../families/ (generated, not copied here), numbered as at version 0.20.0: 183 definitions on 20 pages; the generated time-zone block is left out. Each page open",
-   "href": "../../history/claude-docs-2026-11-21/c0-4-families-design-and-code.md"
-  },
-  {
-   "title": "Teaching",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "Learning is the library's first purpose. This tab holds what teaches jq and the analytic ideas behind the library, as opposed to the read-out, which teaches the library's own code. The source of each ",
-   "href": "../../history/claude-docs-2026-11-21/b5-3-teaching.md"
-  },
-  {
-   "title": "Design: what spans every family",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "Three numbered documents hold the design that no single family owns. Each is one file of the repository's docs/design/ at version 0.15.2; since 2026-11-21 the board holds no copy of them.",
-   "href": "../../history/claude-docs-2026-11-21/b0-2-design-what-spans-every-family.md"
-  },
-  {
-   "title": "Survey: what people ask about jq",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "Two surveys of the questions and difficulties people have with jq, and what this library does for each. The first (all time) was run on 2026-11-19 and used before it was discussed with you; this tab i",
-   "href": "../../history/claude-docs-2026-11-21/a7-1-5-survey-what-people-ask-about-jq.md"
-  },
-  {
-   "title": "Sprints and the road to alpha",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "Your review feedback became ten sprints, run one at a time; eight more were added along the way (55, 57, 58, 59, 60, 61, 62, 65), and twelve after that from the surveys, the library's own stated limit",
-   "href": "../../history/claude-docs-2026-11-21/a5-1-sprints-and-the-road-to-alpha.md"
-  },
-  {
-   "title": "jq analytics library",
-   "group": "Earlier board",
-   "date": "2026-11-21",
-   "summary": "A jq library for everyday analytics on JSON and YAML: joins, grouping, statistics, time zones, state over time, trees, graphs and measures at several levels, and the reshaping that comes before and af",
-   "href": "../../history/claude-docs-2026-11-21/a0-overview.md"
-  },
-  {
    "title": "What people ask about jq, and what this library does for it",
    "group": "History",
    "date": "2026-11-19",
@@ -1145,6 +1065,11 @@
   }
  ],
  "notes": [
+  {
+   "date": "2026-12-04",
+   "spec": "spec 125",
+   "text": "Task 9: the old board pages and their comment threads (`docs/reader-docs/project-board/`, then `docs/history/claude-docs-2026-11-21/`, and their `.comments/` files) are kept in a private folder outside the repository, and every unpushed…"
+  },
   {
    "date": "2026-12-04",
    "spec": "spec 125",
@@ -1439,11 +1364,6 @@
    "date": "2026-11-19",
    "spec": "spec 67",
    "text": "Renumbered from 80 to 67 and opened at the owner's word (\"bring 80 forward\"), ahead of 70 and 75; it depended on 75 only for order, and now depends on 65."
-  },
-  {
-   "date": "2026-11-19",
-   "spec": "spec 67",
-   "text": "R2a and R2b added from the survey of the last twelve months (owner's go-ahead); the survey page (R1) covers both surveys."
   }
  ]
 }
