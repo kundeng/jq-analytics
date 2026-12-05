@@ -3,8 +3,8 @@
 Usage (from the repository root):
     python tools/readout.py [--all] [--stamp] [--list] <jq binary> [<jq binary> ...]
 
-For every family (section of analytics.jq) that has docs/guides/25-families/notes/<family>.md, writes
-docs/guides/25-families/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
+For every family (section of analytics.jq) that has docs/design/families/<family>.md, writes
+docs/guides/90-reference/05-families/<NN>-<family>.md: each note's definitions copied from analytics.jq with their line
 numbers, the note, and the output of each `jq run` block. Stops, writing nothing, on a definition
 with no note, a note naming no definition, a stale stamp, a comment that sits above another
 function than the one it describes, or a run whose output differs between the engines. --all also stops when a family has no notes file. --stamp writes missing stamps into
@@ -30,8 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "src" / "jq_analytics"
 SOURCE = LIB / "analytics.jq"
-OUT = ROOT / "docs" / "guides" / "25-families"
-NOTES = OUT / "notes"
+OUT = ROOT / "docs" / "guides" / "90-reference" / "05-families"
+NOTES = ROOT / "docs" / "design" / "families"
 CASES = ROOT / "docs" / "guides" / "20-cases" / "cases.json"
 SKIP = ("tzdata", "end of tzdata")
 SECTION = re.compile(r"^# -{20,} (.+)$")
@@ -53,7 +53,7 @@ def last_commit(*paths: str) -> str:
 def front_matter(family: dict) -> list[str]:
     """The reader-doc front matter of a generated page: its audience, state and the record files it was built from, each
     with the commit that last changed it (a later change to either file marks the page for revision)."""
-    notes = f"docs/guides/25-families/notes/{family['slug']}.md"
+    notes = f"docs/design/families/{family['slug']}.md"
     source = "src/jq_analytics/analytics.jq"
     return ["---", "audience: readers of the library's code, and contributors", "status: published",
             "written_from:", f"  - {source}@{last_commit(source)}", f"  - {notes}@{last_commit(notes)}",
@@ -359,7 +359,7 @@ def main() -> None:
         if problems or "--list" in flags:
             continue
         page = front_matter(family) + [f"# {family['name'][0].upper() + family['name'][1:]}", "",
-                f"Generated from `src/jq_analytics/analytics.jq` and `docs/guides/25-families/notes/{family['slug']}.md`. Do not edit.", ""]
+                f"Generated from `src/jq_analytics/analytics.jq` and `docs/design/families/{family['slug']}.md`. Do not edit.", ""]
         page += used_in(family, cases)
         page += ["## Design", ""] + render_body(intro, engines)
         notes.sort(key=lambda note: by_key[note["keys"][0]]["first"])
@@ -400,7 +400,7 @@ def main() -> None:
     for path, text in pages:
         path.write_text(text)
     if not only:
-        (OUT / "README.md").write_text("\n".join(index) + "\n")
+        (OUT / "index.md").write_text("\n".join(index) + "\n")
     print(json.dumps({"pages": len(pages), "families": len(families),
                       "definitions": sum(v["definitions"] for v in listing.values()),
                       "noted": sum(v["noted"] for v in listing.values())}))

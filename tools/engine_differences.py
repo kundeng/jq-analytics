@@ -1,9 +1,9 @@
 """engine_differences: run each program of CASES on every engine and print the outputs as a Markdown table.
 
 Usage (from the repository root, under uv so that the Python jq package, which carries jq 1.8.2, is there):
-    uv run --no-project --python 3.13 --with jq==1.13.0 python -I tools/engine_differences.py [--check docs/guides/35-engines.md] <jq binary> [...]
+    uv run --no-project --python 3.13 --with jq==1.13.0 python -I tools/engine_differences.py [--check docs/guides/90-reference/15-engines.md] <jq binary> [...]
 Each program runs as `<binary> -c -n '<program>'` (or on the files named in `files`, with `args`); a jq error is shown as
-"error". The Python package runs the same program in a subprocess. docs/guides/35-engines.md holds the table between the lines
+"error". The Python package runs the same program in a subprocess. docs/guides/90-reference/15-engines.md holds the table between the lines
 <!-- table --> and <!-- /table -->; --check compares what is printed now with it and exits 1 on any difference.
 """
 import json

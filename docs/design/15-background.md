@@ -48,7 +48,7 @@ flowchart LR
 | 0.15.1 | 67 | the primer, the surveys, the tutorial outline brought up to date |
 | 0.15.2 | 68 | each family's design beside its code; no change to the library |
 | 0.16.0 | 70 | replies from APIs: `rows_from_pages`, `rows_from_connection`, `resolve_refs`, `rows_from_buckets`, `rows_from_calls`; `type_outline`, `merge_docs` |
-| 0.16.1 | 75 | `docs/guides/30-core-jq.md` and `docs/guides/35-engines.md`; two cases for engine differences; no function changed |
+| 0.16.1 | 75 | `docs/guides/90-reference/10-core-jq.md` and `docs/guides/90-reference/15-engines.md`; two cases for engine differences; no function changed |
 | 0.17.0 | 95 | `time_bucket` (hour to year, in a zone), `parse_duration`, `format_duration` |
 | 0.18.0 | 100 | `rolling` (a trailing window over time), `fill_down`, `fill_up` |
 | 0.19.0 | 105 | `check_unique`, `check_columns`, `assert_table` |

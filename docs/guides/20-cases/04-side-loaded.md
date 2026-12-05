@@ -408,12 +408,12 @@ The same answer is computed in SQL by `tests/sql/case_side_loaded.sql`, and the 
 
 | Function | What it did here | How it is written | Tutorial chapter |
 |---|---|---|---|
-| `type_outline` | showed where the pointers are and that `included` mixes record types | [shapes in and out](../25-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
-| `resolve_refs` | replaced each pointer by its record, keyed on type and id; listed the pointer with no record | [shapes in and out](../25-families/65-shapes-in-and-out.md#_is_ref-resolve_refs) | 2 |
-| `flatten_fields` | nested objects to columns named by path | [shapes in and out](../25-families/65-shapes-in-and-out.md#_flat-flatten_fields) | 2 |
-| `rename_fields` | short names for the long paths | [reshape](../25-families/40-reshape.md#rename_fields) | 7 |
-| `unnest` | one row per order and product | [shapes in and out](../25-families/65-shapes-in-and-out.md#_unnest_arr-unnest-unnest_outer) | 2 |
-| `rollup` | a row per segment and a row for all | [measures in a context](../25-families/60-measures-in-a-context.md#rollup) | 11 |
-| `measure`, `share_of`, `without_filter` | revenue and distinct orders per cell, and the cell's share of the total | [measures in a context](../25-families/60-measures-in-a-context.md#measure-measure_with-share_of), [the context changes](../25-families/60-measures-in-a-context.md#without_filter-only_filters-with_filter) | 11 |
+| `type_outline` | showed where the pointers are and that `included` mixes record types | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
+| `resolve_refs` | replaced each pointer by its record, keyed on type and id; listed the pointer with no record | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_is_ref-resolve_refs) | 2 |
+| `flatten_fields` | nested objects to columns named by path | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_flat-flatten_fields) | 2 |
+| `rename_fields` | short names for the long paths | [reshape](../90-reference/05-families/40-reshape.md#rename_fields) | 7 |
+| `unnest` | one row per order and product | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_unnest_arr-unnest-unnest_outer) | 2 |
+| `rollup` | a row per segment and a row for all | [measures in a context](../90-reference/05-families/60-measures-in-a-context.md#rollup) | 11 |
+| `measure`, `share_of`, `without_filter` | revenue and distinct orders per cell, and the cell's share of the total | [measures in a context](../90-reference/05-families/60-measures-in-a-context.md#measure-measure_with-share_of), [the context changes](../90-reference/05-families/60-measures-in-a-context.md#without_filter-only_filters-with_filter) | 11 |
 
-The chapters are those of the [tutorial outline](../README.md). The other cases are listed in the [index](README.md).
+The chapters are those of the [tutorial outline](../../steering/tutorial-outline.md). The other cases are listed in the [index](index.md).

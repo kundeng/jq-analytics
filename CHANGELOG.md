@@ -1,6 +1,6 @@
 # Changelog
 
-Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/guides/25-families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
+Every released version, newest first. The sprint is the number of the spec in `docs/specs/` that built it; the design behind each is in `docs/design/` and, per family, `docs/guides/90-reference/05-families/`. Versions up to 0.16.1 are committed; tags and releases are published by the owner.
 
 ## 0.23.1
 
@@ -40,7 +40,7 @@ Sprint 95. `time_bucket` (the start of the hour, day, week, month, quarter or ye
 
 ## 0.16.1
 
-Sprint 75. `docs/guides/30-core-jq.md` and `docs/guides/35-engines.md`; two cases for engine differences; no function changed.
+Sprint 75. `docs/guides/90-reference/10-core-jq.md` and `docs/guides/90-reference/15-engines.md`; two cases for engine differences; no function changed.
 
 ## 0.16.0
 

@@ -426,13 +426,13 @@ The same answer is computed in SQL by `tests/sql/case_graphql_connection.sql`, a
 
 | Function | What it did here | How it is written | Tutorial chapter |
 |---|---|---|---|
-| `type_outline` | showed `errors?` and the `null` among the reviews | [shapes in and out](../25-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
-| `rows_from_connection` | the nodes of both pages as rows; refused the reply with errors until told to keep it; the inner connection per row | [shapes in and out](../25-families/65-shapes-in-and-out.md#_connection_rows-rows_from_connection) | 2 |
-| `unnest_outer` | one row per review, keeping pull requests without any | [shapes in and out](../25-families/65-shapes-in-and-out.md#_unnest_arr-unnest-unnest_outer) | 2 |
-| `cast_columns` | ISO text to timestamps | [types](../25-families/10-types.md#cast_columns) | 1 |
-| `group_agg` | reviews to pull requests, then pull requests to authors | [grouping](../25-families/20-grouping.md#group_agg) | 4 |
-| `min_nonnull` | the earliest review | [math](../25-families/05-math.md#min_nonnull-max_nonnull-min_by_nonnull-max_by_nonnull) | 4 |
-| `time_between` | hours from opening to first review | [time zones and calendar](../25-families/15-time-zones-and-calendar.md#time_between) | 1 |
-| `count_nonnull`, `median` | the waits that exist, and their middle | [math](../25-families/05-math.md#nonnull-count_nonnull-sum_nonnull-mean), [math](../25-families/05-math.md#quantile_disc-quantile_cont-median-quantiles_disc-quantiles_cont) | 1, 4 |
+| `type_outline` | showed `errors?` and the `null` among the reviews | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
+| `rows_from_connection` | the nodes of both pages as rows; refused the reply with errors until told to keep it; the inner connection per row | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_connection_rows-rows_from_connection) | 2 |
+| `unnest_outer` | one row per review, keeping pull requests without any | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_unnest_arr-unnest-unnest_outer) | 2 |
+| `cast_columns` | ISO text to timestamps | [types](../90-reference/05-families/10-types.md#cast_columns) | 1 |
+| `group_agg` | reviews to pull requests, then pull requests to authors | [grouping](../90-reference/05-families/20-grouping.md#group_agg) | 4 |
+| `min_nonnull` | the earliest review | [math](../90-reference/05-families/05-math.md#min_nonnull-max_nonnull-min_by_nonnull-max_by_nonnull) | 4 |
+| `time_between` | hours from opening to first review | [time zones and calendar](../90-reference/05-families/15-time-zones-and-calendar.md#time_between) | 1 |
+| `count_nonnull`, `median` | the waits that exist, and their middle | [math](../90-reference/05-families/05-math.md#nonnull-count_nonnull-sum_nonnull-mean), [math](../90-reference/05-families/05-math.md#quantile_disc-quantile_cont-median-quantiles_disc-quantiles_cont) | 1, 4 |
 
-The chapters are those of the [tutorial outline](../README.md). The other cases are listed in the [index](README.md).
+The chapters are those of the [tutorial outline](../../steering/tutorial-outline.md). The other cases are listed in the [index](index.md).

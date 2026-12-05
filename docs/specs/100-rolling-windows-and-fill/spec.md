@@ -48,7 +48,7 @@ Centred and forward-looking windows, `RANGE` frames over non-time orderings, and
 
 - [x] 1. Design section with worked cases; `rolling` (R1) with cases against DuckDB. One DuckDB case over 14 readings of two keys (uneven times, nulls, equal times), four hand-worked cases (peers included, the open left end, two errors).
 - [x] 2. `fill_down`, `fill_up` and the age limit (R2, R3). One DuckDB case (`last_value` and `first_value` with `IGNORE NULLS`, per key), a case that `false` and `0` are carried, and the age limit.
-- [x] 3. Read-out notes, README, skill, matrix; the window limits in the conventions page; version. A note on page 35 (eleven definitions there now), README entry with a generated example, a skill row, a matrix row, a section on `docs/guides/30-core-jq.md`, the window limit in the conventions and the README, CHANGELOG, version 0.18.0 (committed, not tagged or pushed). The cost was not measured at scale: the pass is linear and the aggregate is the window size, as the note says.
+- [x] 3. Read-out notes, README, skill, matrix; the window limits in the conventions page; version. A note on page 35 (eleven definitions there now), README entry with a generated example, a skill row, a matrix row, a section on `docs/guides/90-reference/10-core-jq.md`, the window limit in the conventions and the README, CHANGELOG, version 0.18.0 (committed, not tagged or pushed). The cost was not measured at scale: the pass is linear and the aggregate is the window size, as the note says.
 
 ## Log
 

@@ -107,7 +107,7 @@ The hand-worked cases pin what the fixture cannot: the seven rows above, one row
 
 - [x] 1. Design section with worked cases; R1 to R3 with DuckDB cases. Three DuckDB cases over 20 rows of three keys (ascending with ties, nulls first, descending) and four hand-worked ones (no gaps, one row, peers counted, an empty partition).
 - [x] 2. R4 to R6 with DuckDB cases. Two DuckDB cases (`ntile(3)` and `ntile(4)`; the running three with `first_value` and `last_value`) and six hand-worked ones (the extra rows first, more buckets than rows, an empty partition, the two errors, nulls before the first value, the ends of an empty and a one-row partition).
-- [x] 3. Read-out notes (windows page), README, skill, matrix, version. Four notes on page 35 (twenty definitions there now, each example run on jq 1.7.1, jq 1.8.2, gojq and jaq), a README entry with a generated example, a skill row and the rank rule extended to the three new rank functions, a matrix row, a section on `docs/guides/30-core-jq.md`, the window limit in the conventions and the README, the release-notes draft's counts, CHANGELOG, version 0.21.0 (committed, not tagged or pushed).
+- [x] 3. Read-out notes (windows page), README, skill, matrix, version. Four notes on page 35 (twenty definitions there now, each example run on jq 1.7.1, jq 1.8.2, gojq and jaq), a README entry with a generated example, a skill row and the rank rule extended to the three new rank functions, a matrix row, a section on `docs/guides/90-reference/10-core-jq.md`, the window limit in the conventions and the README, the release-notes draft's counts, CHANGELOG, version 0.21.0 (committed, not tagged or pushed).
 
 ## Log
 

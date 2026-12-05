@@ -84,7 +84,7 @@ The array check is free; the item check, left out, would add up to 0.3 s.
 - [x] 1. Section "input checks" with `_what`, `_table`, `_list`, `_tables`; every public table, list and object-of-tables function starts with its check; `_join` carries the joins' name.
 - [x] 2. Tests: one error case per message form and one per family (a row given to a table function, to a list function, as a join's right table, an array given to `shape`); the existing 182 cases pass unchanged, on five engines.
 - [x] 3. Read-out: notes for the four new internal functions; every note whose definition changed is restamped and its line numbers rebuilt; README rule 6 rewritten (what happens when the rule is broken); the agent skill's error table; feature matrix.
-- [x] 4. Carry back into `docs/guides/25-families/notes/` the rewrites made during the owner's review of the Grouping page (`_groups` step by step and against `group_by`; `group_agg` rewritten) and the "one value in" lead. Found already done in 0.9.3 (1ed603e); the lead is now page 00 and README rule 6.
+- [x] 4. Carry back into `docs/design/families/` the rewrites made during the owner's review of the Grouping page (`_groups` step by step and against `group_by`; `group_agg` rewritten) and the "one value in" lead. Found already done in 0.9.3 (1ed603e); the lead is now page 00 and README rule 6.
 - [x] 5. Version 0.14.0, tag, push.
 
 ## Log

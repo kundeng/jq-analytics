@@ -368,12 +368,12 @@ The same answer is computed in SQL by `tests/sql/case_buckets.sql`, and the test
 
 | Function | What it did here | How it is written | Tutorial chapter |
 |---|---|---|---|
-| `type_outline` | showed the two levels of `buckets` | [shapes in and out](../25-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
-| `rows_from_buckets` | one row per innermost bucket, a column per level; refused the wrong number of levels | [shapes in and out](../25-families/65-shapes-in-and-out.md#rows_from_buckets) | 2 |
-| `fill_grid` | the missing hour as a row with 0 | [shapes in and out](../25-families/65-shapes-in-and-out.md#fill_grid) | 7 |
-| `format_local` | an hour as a column label | [time zones and calendar](../25-families/15-time-zones-and-calendar.md#format_local) | 3 |
-| `pivot` | a row per service, a column per hour | [reshape](../25-families/40-reshape.md#pivot) | 7 |
-| `rollup` | a row per service and a row for all | [measures in a context](../25-families/60-measures-in-a-context.md#rollup) | 11 |
-| `measure`, `share_of`, `without_filter` | errors per service, and its share of all | [measures in a context](../25-families/60-measures-in-a-context.md#measure-measure_with-share_of), [the context changes](../25-families/60-measures-in-a-context.md#without_filter-only_filters-with_filter) | 11 |
+| `type_outline` | showed the two levels of `buckets` | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
+| `rows_from_buckets` | one row per innermost bucket, a column per level; refused the wrong number of levels | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#rows_from_buckets) | 2 |
+| `fill_grid` | the missing hour as a row with 0 | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#fill_grid) | 7 |
+| `format_local` | an hour as a column label | [time zones and calendar](../90-reference/05-families/15-time-zones-and-calendar.md#format_local) | 3 |
+| `pivot` | a row per service, a column per hour | [reshape](../90-reference/05-families/40-reshape.md#pivot) | 7 |
+| `rollup` | a row per service and a row for all | [measures in a context](../90-reference/05-families/60-measures-in-a-context.md#rollup) | 11 |
+| `measure`, `share_of`, `without_filter` | errors per service, and its share of all | [measures in a context](../90-reference/05-families/60-measures-in-a-context.md#measure-measure_with-share_of), [the context changes](../90-reference/05-families/60-measures-in-a-context.md#without_filter-only_filters-with_filter) | 11 |
 
-The chapters are those of the [tutorial outline](../README.md). The other cases are listed in the [index](README.md).
+The chapters are those of the [tutorial outline](../../steering/tutorial-outline.md). The other cases are listed in the [index](index.md).

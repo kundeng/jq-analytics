@@ -105,7 +105,7 @@ The commonest source of JSON for analysis is the reply to an API call, and a rep
 | RPC replies | a batch of replies matched to requests by `id`, a result or an error each | JSON-RPC, internal "action" endpoints | plain jq: `join_left` on the id | |
 | several related calls | a list call, then a call per item, or calls to several systems, each reply kept with its request | list-then-detail, a ticket and its CMDB record and its logs | `rows_from_calls` | [case 3](../guides/20-cases/03-list-then-detail.md) |
 
-This section shows each unwrap on a few rows. The tutorial's second part ([the cases](../guides/20-cases/README.md)) carries one reply of each kind through to the answer to a question, with the table after every stage; the last column links each source to its case.
+This section shows each unwrap on a few rows. The tutorial's second part ([the cases](../guides/20-cases/index.md)) carries one reply of each kind through to the answer to a question, with the table after every stage; the last column links each source to its case.
 
 Two functions serve any of them: `type_outline` shows an unfamiliar reply's structure with types, to choose the unwrap by, and `merge_docs` merges two documents when a reply and a default or a second page of settings must be combined.
 

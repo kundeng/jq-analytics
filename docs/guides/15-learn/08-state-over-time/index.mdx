@@ -79,7 +79,7 @@ state_blocks({id}; .at; .status)
 
 Twelve events give eleven blocks: R23's two Opens are one, with `events` 2. The order of the input did not matter, since each request's events are sorted by time first. Two events of one request at the same time keep the order they came in, and if their statuses differ, the first gets a block of 0 hours.
 
-Now one row per request and status, with the hours added up. This is chapter 4's grouping, with two fields in the key.
+Now one row per request and status, with the hours added up. This is chapter 1's grouping, with two fields in the key.
 
 ```jq
 # input: docs/guides/15-learn/08-state-over-time/events.json
@@ -162,7 +162,7 @@ group_agg({id}; {tempting: ((map(select(.status == "Open")) | length) - 1)})
 
 ## The last block: no end, or an end you choose
 
-The data stopped; the status did not. So the last block's `end` and `duration` are null. To count it anyway, put in the hour the data was read. Say it was hour 16. `pivot` is chapter 7's, with `add` for a status that has two blocks.
+The data stopped; the status did not. So the last block's `end` and `duration` are null. To count it anyway, put in the hour the data was read. Say it was hour 16. `pivot` is chapter 4's, with `add` for a status that has two blocks.
 
 ```jq
 # input: docs/guides/15-learn/08-state-over-time/events.json

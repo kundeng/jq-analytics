@@ -283,7 +283,7 @@ Was this opened in office hours in Detroit? The text is UTC.
 - Quote for the shell the program runs in: the program in single quotes, values through `--arg` and `--argjson`, never pasted into the program text.
 - Use jq when it is at hand rather than writing a script to parse JSON.
 - Write parentheses around `//` inside an assignment (`.a = (.b // "none")`): engines read `.a = .b // "none"` differently. `IN` does not exist in jaq; `join_semi` builds the index once.
-- For jq's own model and the shell, `docs/guides/05-primer.md` in the repository.
+- For jq's own model and the shell, `docs/guides/10-jq-basics/05-primer.md` in the repository.
 - For whole programs that start from an API reply (pages under an envelope, a GraphQL connection, a list call with a call per item, side-loaded records, aggregation buckets) and end at an answer, each stage with its table, `docs/guides/20-cases/` in the repository.
 
 ## What not to do

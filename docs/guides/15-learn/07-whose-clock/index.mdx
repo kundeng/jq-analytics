@@ -1,0 +1,360 @@
+---
+title: Whose clock
+sidebar_position: 7
+description: From UTC times to the clock on the wall at the site, across a clock change, for office hours and counts per local day.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Requests from './Requests.jsx';
+import TwoLines from './TwoLines.jsx';
+import DayLanes from './DayLanes.jsx';
+
+**The question: how many requests were opened during office hours at the site, and how many per local day?**
+
+These are chapter 5's eight requests. The times are UTC. The site is in Detroit, where the office is open 08:00 to 17:00, Monday to Friday. Summer time ended there on Sunday 1 November 2026. Four rows are awkward: R2 was opened exactly at closing time, R3 and R4 are an hour apart and show the same time on the wall, and R8 has no opened time.
+
+<Requests highlight={['R2', 'R3', 'R4', 'R8']} />
+
+## The answer first
+
+| opened in office hours |
+|---|
+| **2**: R1 and R7 |
+
+By the day at the site:
+
+| local day | opened |
+|---|--:|
+| Fri 2026-10-30 | 2 |
+| Sun 2026-11-01 | 3 |
+| Mon 2026-11-02 | 2 |
+| *unknown* | 1 |
+
+**Convert two by hand.** On Friday, in summer time, Detroit is 4 hours behind UTC: R1, 12:30 UTC, is 08:30 on the wall. On Monday, in winter time, it is 5 behind: R6, also 12:30 UTC, is **07:30**. The same UTC time is inside office hours on one day and before opening on the other.
+
+## The idea: an instant is one moment, a wall clock is a reading of it
+
+An **instant** is a number: seconds since 1970 in UTC. A **wall clock** is what that moment is called in some place. The difference between the two is the **offset**. At a clock change the offset jumps, and the instants do not.
+
+Move along the six hours round the change. The wall clock at the site shows 01:00 to 02:00 twice.
+
+<TwoLines />
+
+Now the question itself. The green bands are office hours. Change the clock, and see which requests fall in a band and how many each day gets.
+
+<DayLanes />
+
+Only the first clock is right. With UTC, or with 4 hours for every request, the count is 3. With 5 hours for every request it is **2 again, and the wrong two**: R2 and R7.
+
+:::info[What each part receives]
+
+- `local_time`, `format_local` and `time_bucket` take **one instant**, a number of seconds. The zone is an argument: a name, or what `tz` returned.
+- `tz` reads only its argument, the name of a zone.
+- None of them reads the clock or the zone of the machine, so the program gives the same answer everywhere.
+
+:::
+
+Given a whole row, `time_bucket` says so:
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+try (.[0] | time_bucket("day"; "America/Detroit")) catch .
+```
+
+```json
+"time_bucket: the input is one object, not epoch seconds"
+```
+
+The other two do not check their input. What they do with a missing time is under [the quiet mistakes](#two-quiet-mistakes) below.
+
+## The program, one stage at a time
+
+### The zone
+
+A zone's rules are a list of changes. `tz` looks them up by name; here are the three around our dates:
+
+```jq
+tz("America/Detroit") as $zone
+| [range(106; 109) | {from: ($zone.t[.] | todate), hours_from_utc: ($zone.o[.] / 3600)}]
+```
+
+```json
+[
+  {"from": "2025-11-02T06:00:00Z", "hours_from_utc": -5},
+  {"from": "2026-03-08T07:00:00Z", "hours_from_utc": -4},
+  {"from": "2026-11-01T06:00:00Z", "hours_from_utc": -5}
+]
+```
+
+A name that is not in the library's tables is an error:
+
+```jq
+try tz("Detroit") catch .
+```
+
+```json
+"tz: zone not in the zone tables: Detroit"
+```
+
+Looking a zone up costs about 0.8 ms each time (the README's figure, from the Python jq package), because the tables are large. A program that converts many rows looks it up once, with `tz(...) as $site`, and passes `$site`.
+
+### The wall clock
+
+`local_time` gives the parts of the wall clock. For R1:
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+.[0].opened | parse_ts | local_time("America/Detroit")
+```
+
+```json
+{"date": "2026-10-30", "year": 2026, "month": 10, "day": 30, "hour": 8, "minute": 30, "second": 0, "weekday": 5, "offset_s": -14400, "local_epoch": 1793349000}
+```
+
+`weekday` counts from Sunday as 0, so 5 is Friday. `offset_s` is the offset in seconds: 4 hours behind. `local_epoch` is the wall clock read as if it were UTC; do not use it as an instant.
+
+`format_local` writes the same clock as text. The `%z` is the offset, and it tells R3 and R4 apart:
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+tz("America/Detroit") as $site
+| cast_columns({opened: "timestamp"})
+| map(select(.opened != null) | {id, on_the_wall: (.opened | format_local($site; "%Y-%m-%d %H:%M %z"))})
+```
+
+```json
+[
+  {"id": "R1", "on_the_wall": "2026-10-30 08:30 -0400"},
+  {"id": "R2", "on_the_wall": "2026-10-30 17:00 -0400"},
+  {"id": "R3", "on_the_wall": "2026-11-01 01:30 -0400"},
+  {"id": "R4", "on_the_wall": "2026-11-01 01:30 -0500"},
+  {"id": "R5", "on_the_wall": "2026-11-01 22:30 -0500"},
+  {"id": "R6", "on_the_wall": "2026-11-02 07:30 -0500"},
+  {"id": "R7", "on_the_wall": "2026-11-02 11:00 -0500"}
+]
+```
+
+### Office hours
+
+Weekday 1 to 5, and the hour at least 8 and less than 17. The start is in, the end is not, so R2 at exactly 17:00 is out.
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+# name: marked
+tz("America/Detroit") as $site
+| cast_columns({opened: "timestamp"})
+| map(.office = (if .opened == null then null
+                 else (.opened | local_time($site))
+                      | .weekday >= 1 and .weekday <= 5 and .hour >= 8 and .hour < 17 end))
+```
+
+```json
+[
+  {"id": "R1", "opened": 1793363400, "office": true},
+  {"id": "R2", "opened": 1793394000, "office": false},
+  {"id": "R3", "opened": 1793511000, "office": false},
+  {"id": "R4", "opened": 1793514600, "office": false},
+  {"id": "R5", "opened": 1793590200, "office": false},
+  {"id": "R6", "opened": 1793622600, "office": false},
+  {"id": "R7", "opened": 1793635200, "office": true},
+  {"id": "R8", "opened": null, "office": null}
+]
+```
+
+R8 is null, neither in nor out: nobody knows when it was opened. The count, with that kept in sight:
+
+```jq
+# after: marked
+{in_office: (map(select(.office == true)) | length), outside: (map(select(.office == false)) | length),
+ unknown: (map(select(.office == null)) | length), ids: map(select(.office) | .id)}
+```
+
+```json
+{"in_office": 2, "outside": 5, "unknown": 1, "ids": ["R1", "R7"]}
+```
+
+### Requests per local day
+
+`time_bucket` gives the **start** of the day an instant falls in, as an instant. Rows with the same start belong to the same day, and jq's `group_by` puts them together. The label comes last. (Chapter 1 showed a shorter way to group.)
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+tz("America/Detroit") as $site
+| cast_columns({opened: "timestamp"})
+| map(.start = (.opened | time_bucket("day"; $site)))
+| group_by(.start)
+| map({day: (.[0].start | if . == null then null else format_local($site; "%a %Y-%m-%d") end), opened: length, ids: map(.id)})
+```
+
+```json
+[
+  {"day": null, "opened": 1, "ids": ["R8"]},
+  {"day": "Fri 2026-10-30", "opened": 2, "ids": ["R1", "R2"]},
+  {"day": "Sun 2026-11-01", "opened": 3, "ids": ["R3", "R4", "R5"]},
+  {"day": "Mon 2026-11-02", "opened": 2, "ids": ["R6", "R7"]}
+]
+```
+
+R5 was opened on Monday by the UTC date, and on Sunday evening at the site. Saturday had no requests, so it has no row; chapter 4 showed how to fill such gaps. `time_bucket` gives null for null, so R8 has a row of its own, first because jq sorts null before every number.
+
+The other units are `"hour"`, `"week"` (starting on Monday), `"month"`, `"quarter"` and `"year"`.
+
+### Why not divide by 86,400?
+
+Because not every day is that long. The starts of three days in a row:
+
+```jq
+["2026-10-31 12:00:00", "2026-11-01 12:00:00", "2026-11-02 12:00:00"]
+| map(parse_ts | time_bucket("day"; "America/Detroit"))
+| {starts_utc: map(todate), saturday_hours: ((.[1] - .[0]) / 3600), sunday_hours: ((.[2] - .[1]) / 3600)}
+```
+
+```json
+{"starts_utc": ["2026-10-31T04:00:00Z", "2026-11-01T04:00:00Z", "2026-11-02T05:00:00Z"], "saturday_hours": 24, "sunday_hours": 25}
+```
+
+Sunday had 25 hours at the site. In spring there is a day of 23.
+
+## The same question in other tools
+
+All four give 2 in office hours. They differ in where the zone comes from.
+
+<Tabs>
+<TabItem value="lib" label="This library">
+
+```jq
+.opened | local_time("America/Detroit") | .hour >= 8 and .hour < 17
+```
+
+The zone is named in the program, and its rules are in the library's file.
+
+</TabItem>
+<TabItem value="jq" label="Plain jq">
+
+```jq
+(.opened | sub(" "; "T") + "Z" | fromdateiso8601 | strflocaltime("%a %H:%M"))
+```
+
+The zone is the `TZ` setting of the process. With `TZ=America/Detroit` R6 prints `Mon 07:30`, with `TZ=UTC` it prints `Mon 12:30`, from the same program.
+
+</TabItem>
+<TabItem value="sql" label="SQL">
+
+```sql
+SELECT count(*) FILTER (hour(local) >= 8 AND hour(local) < 17 AND dayofweek(local) BETWEEN 1 AND 5) AS in_office
+FROM (SELECT nullif(opened, '')::TIMESTAMP AT TIME ZONE 'UTC' AT TIME ZONE 'America/Detroit' AS local FROM 'requests.json')
+```
+
+In DuckDB, the first `AT TIME ZONE` says what the text means, the second what to show. Leave the first out and the conversion goes the other way. `dayofweek` counts from Sunday as 0, as here.
+
+</TabItem>
+<TabItem value="pandas" label="pandas">
+
+```python
+local = pd.to_datetime(df.opened, utc=True).dt.tz_convert("America/Detroit")
+(local.dt.day_of_week.lt(5) & local.dt.hour.between(8, 16)).sum()
+```
+
+`day_of_week` counts from **Monday** as 0.
+
+</TabItem>
+</Tabs>
+
+## Two quiet mistakes
+
+:::warning[A missing time becomes New Year’s Eve 1969]
+
+`local_time` and `format_local` expect a number. Given null they do not stop and do not give null: null plus an offset is the offset, so they show the clock at the start of 1970 in UTC. Test for null first, as the programs above do.
+
+:::
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+cast_columns({opened: "timestamp"}) | .[7].opened
+| {format_local: format_local("America/Detroit"; "%Y-%m-%d %H:%M"), time_bucket: time_bucket("day"; "America/Detroit")}
+```
+
+```json
+{"format_local": "1969-12-31 19:00", "time_bucket": null}
+```
+
+:::warning[Subtracting wall clocks]
+
+A duration is the difference of two instants. The difference of two wall clocks is wrong across a change. R3 was resolved at 07:00 UTC, an hour and a half after it was opened:
+
+:::
+
+```jq
+["2026-11-01 05:30:00", "2026-11-01 07:00:00"] | map(parse_ts) as [$a, $b]
+| {on_the_wall: ([$a, $b] | map(format_local("America/Detroit"; "%H:%M"))),
+   wall_hours: (([$a, $b] | map(local_time("America/Detroit").local_epoch)) as [$x, $y] | ($y - $x) / 3600),
+   real_hours: time_between($a; $b; "h")}
+```
+
+```json
+{"on_the_wall": ["01:30", "02:00"], "wall_hours": 0.5, "real_hours": 1.5}
+```
+
+## Try it
+
+**1.** How many requests does each UTC day get? Which request moves?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+cast_columns({opened: "timestamp"})
+| map(.start = (.opened | time_bucket("day"; "UTC")))
+| group_by(.start)
+| map({day: (.[0].start | if . == null then null else format_local("UTC"; "%a %Y-%m-%d") end), opened: length, ids: map(.id)})
+```
+
+```json
+[
+  {"day": null, "opened": 1, "ids": ["R8"]},
+  {"day": "Fri 2026-10-30", "opened": 2, "ids": ["R1", "R2"]},
+  {"day": "Sun 2026-11-01", "opened": 2, "ids": ["R3", "R4"]},
+  {"day": "Mon 2026-11-02", "opened": 3, "ids": ["R5", "R6", "R7"]}
+]
+```
+
+R5 moves from Sunday to Monday: 03:30 on Monday in UTC is 22:30 on Sunday in Detroit.
+
+</details>
+
+**2.** A second office is in London (`Europe/London`), with the same hours. Which requests were opened during its office hours?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/15-learn/07-whose-clock/requests.json
+tz("Europe/London") as $london
+| cast_columns({opened: "timestamp"})
+| map(select(.opened != null)
+      | (.opened | local_time($london)) as $l
+      | select($l.weekday >= 1 and $l.weekday <= 5 and $l.hour >= 8 and $l.hour < 17)
+      | {id, hour: $l.hour, minute: $l.minute})
+```
+
+```json
+[
+  {"id": "R1", "hour": 12, "minute": 30},
+  {"id": "R6", "hour": 12, "minute": 30},
+  {"id": "R7", "hour": 16, "minute": 0}
+]
+```
+
+Three, R1, R6 and R7, at their UTC times: London had already left summer time, on 25 October.
+
+</details>
+
+## What you can do now
+
+- Turn an instant into the wall clock of a named place, and say why the machine's own clock is not used.
+- Decide office hours with the end excluded and the missing times kept apart.
+- Count per local day with `time_bucket`, across a day of 25 hours.
+
+Next: state over time. Case [5](../../20-cases/05-buckets.md) uses this chapter.

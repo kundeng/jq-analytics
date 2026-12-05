@@ -13,7 +13,7 @@ Status: defaults taken by the agent on 2026-12-04 at the owner's "go with sane d
 
 | Option | What it is | Cost |
 |---|---|---|
-| A. The library and what explains its code | `analytics.jq`, tests, README, CHANGELOG, specs, decisions, `docs/design/`, `docs/guides/30-core-jq.md`, `docs/guides/35-engines.md`, the generated family read-outs (`docs/guides/25-families/`), the primer, the agent skill | none; the read-outs are generated from the code and must ship with it |
+| A. The library and what explains its code | `analytics.jq`, tests, README, CHANGELOG, specs, decisions, `docs/design/`, `docs/guides/90-reference/10-core-jq.md`, `docs/guides/90-reference/15-engines.md`, the generated family read-outs (`docs/guides/90-reference/05-families/`), the primer, the agent skill | none; the read-outs are generated from the code and must ship with it |
 | B. A, plus the project-board pages after removing the work findings and doc links | the sprint history and survey public | edits to every page before each push, and the risk of missing one |
 
 Recommendation: A. Move `docs/history/claude-docs-2026-11-21/` out of the repo before the next push, into the private investigation workspace, where the board doc is refreshed from.

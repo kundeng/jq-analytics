@@ -353,11 +353,11 @@ The same answer is computed in SQL by `tests/sql/case_list_then_detail.sql`, and
 
 | Function | What it did here | How it is written | Tutorial chapter |
 |---|---|---|---|
-| `type_outline` | showed the three envelopes, and `error?` beside `ticket?` | [shapes in and out](../25-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
-| `rows_from_calls` | one ticket row per detail call, with the request's fields; refused the failed call | [shapes in and out](../25-families/65-shapes-in-and-out.md#rows_from_calls) | 2 |
-| `rows_from_pages` | the inventory's pages as one table of devices | [shapes in and out](../25-families/65-shapes-in-and-out.md#rows_from_pages) | 2 |
-| `join_left` | each ticket with its device, tickets without one kept | [joins](../25-families/30-joins.md#join_inner-join_left-join_full-join_semi-join_anti) | 5 |
-| `join_anti` | the tickets with no device, and the listed tickets with no detail | [joins](../25-families/30-joins.md#join_inner-join_left-join_full-join_semi-join_anti) | 5 |
-| `group_agg` | one row per model | [grouping](../25-families/20-grouping.md#group_agg) | 4 |
+| `type_outline` | showed the three envelopes, and `error?` beside `ticket?` | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
+| `rows_from_calls` | one ticket row per detail call, with the request's fields; refused the failed call | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#rows_from_calls) | 2 |
+| `rows_from_pages` | the inventory's pages as one table of devices | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#rows_from_pages) | 2 |
+| `join_left` | each ticket with its device, tickets without one kept | [joins](../90-reference/05-families/30-joins.md#join_inner-join_left-join_full-join_semi-join_anti) | 5 |
+| `join_anti` | the tickets with no device, and the listed tickets with no detail | [joins](../90-reference/05-families/30-joins.md#join_inner-join_left-join_full-join_semi-join_anti) | 5 |
+| `group_agg` | one row per model | [grouping](../90-reference/05-families/20-grouping.md#group_agg) | 4 |
 
-The chapters are those of the [tutorial outline](../README.md). The other cases are listed in the [index](README.md).
+The chapters are those of the [tutorial outline](../../steering/tutorial-outline.md). The other cases are listed in the [index](index.md).

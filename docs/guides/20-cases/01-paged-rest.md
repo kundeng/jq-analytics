@@ -431,21 +431,21 @@ The same answer is computed in SQL by `tests/sql/case_paged_rest.sql`, and the t
 
 - **Making the calls.** Following the next-page link, the order to ask in, retries and the API's own row total are the caller's. The library starts from the replies.
 - **Which time of a08 is wrong.** The check reports the row; a person or the source system decides.
-- **Time zones.** The times here have no offset and are read as UTC, which is how this kind of API stores them. A question about local working hours needs `tz` and `local_time` (chapter 3 of the tutorial).
+- **Time zones.** The times here have no offset and are read as UTC, which is how this kind of API stores them. A question about local working hours needs `tz` and `local_time` (chapter 7 of the tutorial).
 
 ## The functions used
 
 | Function | What it did here | How it is written | Tutorial chapter |
 |---|---|---|---|
-| `type_outline` | showed the mixed types before any unwrap | [shapes in and out](../25-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
-| `rows_from_pages` | one table from three pages; refused the overlapping fetch | [shapes in and out](../25-families/65-shapes-in-and-out.md#rows_from_pages) | 2 |
-| `check_where`, `check_rows` | listed the cells and rows each rule picks | [types](../25-families/10-types.md#check_where), [types](../25-families/10-types.md#check_rows) | 1 |
-| `one_of` | the predicate "is one of these values" | [types](../25-families/10-types.md#one_of) | 1 |
-| `quality_report` | one row per field and rule | [types](../25-families/10-types.md#_json_text-quality_report) | 1 |
-| `replace_where` | markers to `null`, a label to its number, a negative duration to `null` | [types](../25-families/10-types.md#replace_where) | 1 |
-| `cast_columns` | text to timestamps and numbers; refused `N/A` | [types](../25-families/10-types.md#cast_columns) | 1 |
-| `time_between` | days from open to close | [time zones and calendar](../25-families/15-time-zones-and-calendar.md#time_between) | 1 |
-| `group_agg` | one row per group | [grouping](../25-families/20-grouping.md#group_agg) | 4 |
-| `count_nonnull`, `median` | the durations that exist, and their middle | [math](../25-families/05-math.md#nonnull-count_nonnull-sum_nonnull-mean), [math](../25-families/05-math.md#quantile_disc-quantile_cont-median-quantiles_disc-quantiles_cont) | 1, 4 |
+| `type_outline` | showed the mixed types before any unwrap | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#_outline-type_outline) | 2 |
+| `rows_from_pages` | one table from three pages; refused the overlapping fetch | [shapes in and out](../90-reference/05-families/65-shapes-in-and-out.md#rows_from_pages) | 2 |
+| `check_where`, `check_rows` | listed the cells and rows each rule picks | [types](../90-reference/05-families/10-types.md#check_where), [types](../90-reference/05-families/10-types.md#check_rows) | 1 |
+| `one_of` | the predicate "is one of these values" | [types](../90-reference/05-families/10-types.md#one_of) | 1 |
+| `quality_report` | one row per field and rule | [types](../90-reference/05-families/10-types.md#_json_text-quality_report) | 1 |
+| `replace_where` | markers to `null`, a label to its number, a negative duration to `null` | [types](../90-reference/05-families/10-types.md#replace_where) | 1 |
+| `cast_columns` | text to timestamps and numbers; refused `N/A` | [types](../90-reference/05-families/10-types.md#cast_columns) | 1 |
+| `time_between` | days from open to close | [time zones and calendar](../90-reference/05-families/15-time-zones-and-calendar.md#time_between) | 1 |
+| `group_agg` | one row per group | [grouping](../90-reference/05-families/20-grouping.md#group_agg) | 4 |
+| `count_nonnull`, `median` | the durations that exist, and their middle | [math](../90-reference/05-families/05-math.md#nonnull-count_nonnull-sum_nonnull-mean), [math](../90-reference/05-families/05-math.md#quantile_disc-quantile_cont-median-quantiles_disc-quantiles_cont) | 1, 4 |
 
-The chapters are those of the [tutorial outline](../README.md). The other cases are listed in the [index](README.md).
+The chapters are those of the [tutorial outline](../../steering/tutorial-outline.md). The other cases are listed in the [index](index.md).

@@ -22,7 +22,7 @@ Three alerts name an address and a minute, but no device.
 
 ## The tempting answer
 
-The lookups of chapter 5 match on an equal key. Here the address is equal and the times are not, so a natural reading is: take the latest claim at or before the alert. That is an **as-of join**. A release is not a claim, so leave those rows out.
+The lookups of chapter 2 match on an equal key. Here the address is equal and the times are not, so a natural reading is: take the latest claim at or before the alert. That is an **as-of join**. A release is not a claim, so leave those rows out.
 
 ```jq
 # input: docs/guides/15-learn/09-who-held-it/desk.json
@@ -328,4 +328,4 @@ X3. The latest event on A2 is phone-3's late release, and the repair does not se
 - Build intervals from a log of claims, and read from `ended_by` how sure each end is.
 - Find who held something at a moment, and leave "nobody" in sight as an answer.
 
-Next: trees and graphs, the other rows that point at each other. No case uses these functions yet.
+Next: paths through events. No case uses these functions yet.

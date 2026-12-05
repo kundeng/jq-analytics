@@ -40,7 +40,7 @@ This sprint writes the tutorial's second part, five cases, each from a reply as 
 - **R4. Case 3, a list call then a call per item, and a second system.** A ticket list, a detail reply per ticket kept as `{request, response}`, and device records from an inventory API under another envelope, with one ticket whose device is unknown. Question: tickets per device model, and the tickets with no device. Uses `rows_from_calls`, `rows_from_pages`, `join_left`, `join_anti`, `group_agg`.
 - **R5. Case 4, side-loaded records (JSON:API).** Orders with `relationships` pointing to customers and products in `included`, an id that repeats across two types, one reference with no included record. Question: revenue per customer segment. Uses `resolve_refs`, `flatten_fields`, `unnest`, `group_agg`, `share_of` or `rollup`.
 - **R6. Case 5, aggregation buckets (the Elasticsearch kind).** Errors bucketed by service, then by hour, with an hour missing for one service. Question: a service-by-hour table with the empty hour shown as 0, and each service's share of the total. Uses `rows_from_buckets`, `fill_grid`, `pivot`, `share_of`.
-- **R7. The tutorial outline** (`docs/guides/README.md`) is revised: two parts; part two lists the five cases with question, reply, functions and hand check; part one is brought up to the current version (the functions of specs 70 to 123 placed in a chapter or left to the reference); each chapter names the cases that use it.
+- **R7. The tutorial outline** (`docs/steering/tutorial-outline.md`) is revised: two parts; part two lists the five cases with question, reply, functions and hand check; part one is brought up to the current version (the functions of specs 70 to 123 placed in a chapter or left to the reference); each chapter names the cases that use it.
 - **R8. Checked like the primer.** `tools/check_primer.py` (or a sibling) runs every block of every case page on each engine and fails on a difference; `tools/reference_examples.py` or the same tool writes the outputs in. The CI workflow runs the check.
 - **R9. Links in.** Each family read-out page whose functions a case uses gains a "Used in" line (through `tools/readout.py`, from one list of case-to-function pairs, not typed per page). The README's opening replaces one of its three before/after questions with case 1's shortest form and links to the cases. The shapes design's "Replies from APIs" links each source to its case.
 - **R10. Fixtures.** Each reply is a file under `tests/fixtures/cases/`, and each case's final answer is one case in `tests/cases.json`, with a DuckDB answer where DuckDB can express it.
@@ -144,7 +144,7 @@ The plain-jq attempt (`map([.key] + [.by_hour.buckets[].doc_count])`) gives `aut
 - `docs/guides/20-cases/`: `README.md` (the index: case, reply, question, functions) and one page per case.
 - `tests/fixtures/cases/`: the replies. `tests/cases.json`: one case each.
 - `tools/check_primer.py` and `tools/reference_examples.py`: take the case pages; `tools/readout.py`: the "Used in" line.
-- `docs/guides/README.md`, `README.md`, `docs/design/05-shapes.md`, `.github/workflows/test.yml`, `docs/design/feature-matrix.md`, CHANGELOG, `skill/` (a pointer to the cases as worked programs).
+- `docs/steering/tutorial-outline.md`, `README.md`, `docs/design/05-shapes.md`, `.github/workflows/test.yml`, `docs/design/feature-matrix.md`, CHANGELOG, `skill/` (a pointer to the cases as worked programs).
 
 ### Verification
 
@@ -157,13 +157,13 @@ What shipped against the plan, from the diff `ba14358..HEAD` restricted to this 
 | Path | Change |
 |---|---|
 | `docs/guides/20-cases/01-paged-rest.md` to `05-buckets.md` | new: the five case pages, in the form of R1 |
-| `docs/guides/20-cases/README.md`, `cases.json` | new: the index, and the one list of case, page, functions and test case |
+| `docs/guides/20-cases/index.md`, `cases.json` | new: the index, and the one list of case, page, functions and test case |
 | `tests/fixtures/cases/*.json` (6 files) | new: the made-up replies; case 1 has two, the first fetch and the second |
 | `tests/cases.json`, `tests/sql/case_*.sql` (5 files) | five cases, each with a DuckDB answer: 383 to 388 |
 | `tools/check_primer.py` | a block can read a fixture, continue a named block and show its output elsewhere; `--write`; the check of a listed page against `cases.json` (functions called, test case, links) |
 | `tools/readout.py` | the "Used in" line; eight family pages rebuilt with it |
 | `tools/reference_examples.py`, `README.md` | `open_case_plain` and `open_case_lib` in place of the median pair; counts; the docs table |
-| `docs/guides/README.md` | two parts, at 0.23.0 |
+| `docs/steering/tutorial-outline.md` | two parts, at 0.23.0 |
 | `docs/design/05-shapes.md`, `docs/design/feature-matrix.md`, `CHANGELOG.md`, `skills/jq-analytics/SKILL.md`, `.github/workflows/test.yml`, `docs/history/draft-2026-11-21-alpha-release-notes.md` | links to the cases, a matrix row, an entry without a version, a pointer, the workflow step, the case count |
 
 Deviations from the requirements, each with its reason:
