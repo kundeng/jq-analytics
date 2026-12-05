@@ -10,10 +10,10 @@ A jq library for everyday analytics on JSON and YAML, one file (`src/jq_analytic
 
 ## The Board
 
-`docs/board/artbay/index.mdx`, an artbay page. It is generated: edit `docs/board/board.json`, `docs/board/orientation.md` or the files it reads, then reseed from the repository root:
+`docs/board/board.abd/index.mdx`, an artbay page. It is generated: edit `docs/board/board.json`, `docs/board/orientation.md` or the files it reads, then reseed from the repository root:
 
 ```bash
-python3 ~/.agents/skills/spec-driven-dev/board/seed_artbay.py --out docs/board/artbay
+python3 ~/.agents/skills/spec-driven-dev/board/seed_artbay.py --out docs/board/board.abd
 ```
 
 Answers the owner saves on it are read with artbay's `page_data` (collection `answers`) and copied into their decision file the same session.
@@ -35,7 +35,7 @@ The active spec is the one in `docs/specs/` whose frontmatter says `status: ACTI
 | `docs/board/` | the Board's config and the generated page |
 | `.comments/` | artbay comment sidecars, `<path>.review.yaml`; a moved document takes its sidecar along |
 
-Generated, never edited by hand: `docs/guides/25-families/<NN>-*.md` (`tools/readout.py` from the library and `docs/guides/25-families/notes/`), `skills/jq-analytics/references/functions.md` (`tools/skill_build.py`), the zone block in `analytics.jq` (`tools/gen_tzdata.py`), `docs/board/artbay/` (the seed above).
+Generated, never edited by hand: `docs/guides/25-families/<NN>-*.md` (`tools/readout.py` from the library and `docs/guides/25-families/notes/`), `skills/jq-analytics/references/functions.md` (`tools/skill_build.py`), the zone block in `analytics.jq` (`tools/gen_tzdata.py`), `docs/board/board.abd/` (the seed above).
 
 ## Checks
 

@@ -1,6 +1,6 @@
 # Decisions
 
-Every decision file of the project, oldest first. Owner questions are `<YYYY-MM-DD>-<NN>-<topic>.md`; an ADR would be `<YYYY-MM-DD>-adr-<NNNN>-<topic>.md`. A file's own `Status:` line is the authority; open questions also show under Needs you on the Board (`docs/board/artbay/index.mdx`).
+Every decision file of the project, oldest first. Owner questions are `<YYYY-MM-DD>-<NN>-<topic>.md`; an ADR would be `<YYYY-MM-DD>-adr-<NNNN>-<topic>.md`. A file's own `Status:` line is the authority; open questions also show under Needs you on the Board (`docs/board/board.abd/index.mdx`).
 
 | File | Decision |
 | --- | --- |
