@@ -1,0 +1,24 @@
+/* The input panel (InputPanel.jsx). The site's theme colours where they exist; the second value is for viewers without them. */
+.panel { border: 1px solid var(--ifm-color-emphasis-300, #d4dae2); border-radius: 12px; font-size: .9rem; }
+.inline { margin: 1.2rem 0 1.6rem; background: var(--ifm-card-background-color, transparent); }
+.float { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; width: min(440px, calc(100vw - 2rem)); background: var(--ifm-background-surface-color, var(--ifm-background-color, #fff)); box-shadow: 0 6px 24px rgba(15, 23, 42, .18); }
+.pill { width: auto; border: 1px solid var(--ifm-color-emphasis-300, #d4dae2); border-radius: 999px; padding: .45rem .9rem; font: inherit; font-size: .88rem; color: inherit; cursor: pointer; }
+.head { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-bottom: 1px solid var(--ifm-color-emphasis-200, #e6eaef); }
+.title { font-weight: 600; }
+.count { opacity: .7; font-size: .82rem; }
+.views { display: inline-flex; margin-left: auto; border: 1px solid var(--ifm-color-emphasis-300, #d4dae2); border-radius: 8px; overflow: hidden; }
+.view { border: 0; background: transparent; color: inherit; font: inherit; font-size: .82rem; padding: .25rem .65rem; cursor: pointer; }
+.view + .view { border-left: 1px solid var(--ifm-color-emphasis-300, #d4dae2); }
+.view[aria-selected="true"] { background: var(--ifm-color-primary, #2563c9); color: #fff; font-weight: 600; }
+.toggle { border: 0; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 0 .2rem; }
+.body { max-height: 45vh; overflow: auto; padding: .3rem .2rem .5rem; }
+.inline .body { max-height: none; }
+.table { width: 100%; display: table; border-collapse: collapse; margin: 0; }
+.table td, .table th { border: 0; border-bottom: 1px solid var(--ifm-color-emphasis-200, #e6eaef); padding: .35rem .7rem; text-align: left; background: transparent; }
+.table tr { background: transparent !important; border: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.mark td { background: color-mix(in srgb, #e0a100 16%, transparent) !important; }
+.empty { opacity: .62; font-style: italic; }
+.note { margin: .6rem .7rem 0; font-size: .84rem; }
+.json { margin: 0; padding: .6rem .8rem; font-size: .82rem; background: transparent; }
+@media (max-width: 520px) { .head { flex-wrap: wrap; } .views { margin-left: 0; } }

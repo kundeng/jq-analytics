@@ -9,6 +9,9 @@ import TabItem from '@theme/TabItem';
 import Requests from './Requests.jsx';
 import GroupSteps from './GroupSteps.jsx';
 import TwoMedians from './TwoMedians.jsx';
+import InputPanel from './InputPanel.jsx';
+import requests from './requests.json';
+import outline from './outline.json';
 
 **The question: how long does a request typically take, in each support group, and how much does that vary?**
 
@@ -46,6 +49,8 @@ Step through it. Nothing is computed until the last step: grouping only decides 
 :::
 
 ## The program, one stage at a time
+
+<InputPanel title="requests.json" rows={requests} outline={outline} highlight={['R3', 'R5']} />
 
 Start with the count alone. The key is `{group}`, which is short for `{group: .group}`.
 
