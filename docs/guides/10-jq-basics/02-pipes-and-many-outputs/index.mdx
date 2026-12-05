@@ -1,0 +1,257 @@
+---
+title: Pipes and many outputs
+sidebar_position: 2
+description: How one value becomes many and many become one again, and why that decides what every later step sees.
+draft: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import PipeSteps from './PipeSteps.jsx';
+
+# Pipes and many outputs
+
+**The question: how many hours did each request take, as one list?**
+
+The service desk's file holds six requests in one array. The last chapter reached into one document; now there are six, and the answer needs a value from each.
+
+```json
+[
+  {"id": "R1", "group": "Network", "hours": 2},
+  {"id": "R2", "group": "Desktop", "hours": 5},
+  {"id": "R3", "group": null, "hours": 1.5},
+  {"id": "R4", "group": "Network", "hours": 9},
+  {"id": "R5", "group": "Desktop", "hours": null},
+  {"id": "R6", "group": "Desktop", "hours": 3}
+]
+```
+
+## The answer first
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+[.[] | .hours]
+```
+
+```json
+[2, 5, 1.5, 9, null, 3]
+```
+
+**Check it by eye.** Read the `hours` of each row, top to bottom. R5 is still open, so its hours are `null`, and the list keeps that place.
+
+## The idea: one value, many values, one value again
+
+A filter takes one value and may give back **no value, one value or several**. `.[]` gives several: every item of an array, each as a value of its own. Whatever follows a pipe, `|`, then runs **once for each** of them. Square brackets around a filter collect everything it gives into one array.
+
+Step through `[.[] | .hours]`.
+
+<PipeSteps />
+
+:::info[What each part receives]
+
+- The program receives **one value**: the whole file, an array.
+- `.[]` receives that array and gives back **six values**, one per request.
+- `.hours` runs six times, each time on **one request**.
+- `[ … ]` receives everything the inside gives and returns **one array**.
+
+At every `|`, ask what the one value going in is. That question decides most of what jq does.
+
+:::
+
+## The program, one stage at a time
+
+`.[]` alone. jq prints each value it gives on its own line: six values, not an array.
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+.[]
+```
+
+```json
+{"id": "R1", "group": "Network", "hours": 2}
+{"id": "R2", "group": "Desktop", "hours": 5}
+{"id": "R3", "group": null, "hours": 1.5}
+{"id": "R4", "group": "Network", "hours": 9}
+{"id": "R5", "group": "Desktop", "hours": null}
+{"id": "R6", "group": "Desktop", "hours": 3}
+```
+
+A pipe, then `.hours`, which runs once per request. Six numbers, still six separate values.
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+.[] | .hours
+```
+
+```json
+2
+5
+1.5
+9
+null
+3
+```
+
+Square brackets collect them into the one list the question asked for.
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+[.[] | .hours]
+```
+
+```json
+[2, 5, 1.5, 9, null, 3]
+```
+
+`map(f)` is a shorter way to write `[.[] | f]`, and you will see it everywhere:
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+map(.hours)
+```
+
+```json
+[2, 5, 1.5, 9, null, 3]
+```
+
+## The comma: several filters, several values
+
+A comma runs the filters on both sides on the same input and gives the results one after the other.
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+.[0] | .id, .hours
+```
+
+```json
+"R1"
+2
+```
+
+`|` binds more loosely than `,`, so this is `.[0] | (.id, .hours)`: both filters run on the first request.
+
+## Which filters give many
+
+Most of jq's built-in filters give exactly one value for one input. The ones that give several, or none, are a short list:
+
+| Gives several values, or none | Examples |
+|---|---|
+| expand an array or object | `.[]` |
+| the comma | `.id, .hours` |
+| walk a structure | `..`, `paths` |
+| generate | `range(3)` |
+| keep or drop | `select(…)`, `empty` |
+
+And `[ … ]` around any of them turns the many back into one array. `map`, `length`, `sort`, `add` and most others take one value and give one.
+
+:::warning[Counting the wrong thing]
+
+`length` on the array counts the requests. After `.[]`, it runs once per request and counts each request's fields.
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+length
+```
+
+```json
+6
+```
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+.[] | length
+```
+
+```json
+3
+3
+3
+3
+3
+3
+```
+
+Six answers of 3, one per request, where you wanted one answer of 6. When a result comes out several times, look for a `.[]` before it.
+
+:::
+
+## The same question in other tools
+
+<Tabs>
+<TabItem value="jq" label="jq">
+
+```text
+[.[] | .hours]          # or map(.hours)
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```text
+[r["hours"] for r in requests]
+```
+
+A list comprehension is `[ … ]` around a loop, the same shape as jq's `[.[] | …]`.
+
+</TabItem>
+<TabItem value="js" label="JavaScript">
+
+```text
+requests.map(r => r.hours)
+```
+
+</TabItem>
+<TabItem value="sql" label="SQL (DuckDB)">
+
+```text
+SELECT hours FROM read_json('requests.json');
+```
+
+SQL already thinks in rows: the query gives six rows, like `.[] | .hours`. Collecting them into one list needs `list(hours)`, like jq's `[ … ]`.
+
+</TabItem>
+</Tabs>
+
+## Try it
+
+**1.** Give the ids of all six requests as one array.
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+map(.id)
+```
+
+```json
+["R1", "R2", "R3", "R4", "R5", "R6"]
+```
+
+</details>
+
+**2.** How many values does `.[] | .group, .id` print?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/10-jq-basics/02-pipes-and-many-outputs/requests.json
+[.[] | .group, .id] | length
+```
+
+```json
+12
+```
+
+Two values per request, twelve in all: for each request, its group, then its id. The comma gives as many values as it has sides, so `.group, .id` is two per request. The program above collects them with `[ … ]` and counts them, rather than printing all twelve.
+
+</details>
+
+## What you can do now
+
+- Say at each `|` whether one value or several go in.
+- Turn one array into its items with `.[]`, and many values back into one array with `[ … ]` or `map`.
+- Spot a result that comes out once per row when you wanted it once.
+
+Next: building results, with objects, arrays, `map` and `select`.

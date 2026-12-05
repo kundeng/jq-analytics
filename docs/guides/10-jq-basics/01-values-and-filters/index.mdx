@@ -1,0 +1,244 @@
+---
+title: Values and filters
+sidebar_position: 1
+description: What a JSON value is, and how a jq filter reaches one part of it.
+draft: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ValueTree from './ValueTree.jsx';
+
+# Values and filters
+
+**The question: which site did the person who opened this request work at?**
+
+A service desk keeps each request as a JSON document. This one is request R2. The answer is in it, two levels down.
+
+```json
+{
+  "id": "R2",
+  "group": "Desktop",
+  "hours": 5,
+  "open": false,
+  "requester": {"name": "Ana", "site": "Detroit"},
+  "tags": ["laptop", "vpn"]
+}
+```
+
+## The answer first
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.requester.site
+```
+
+```json
+"Detroit"
+```
+
+**Check it by eye.** Find `"requester"`, look inside its braces, find `"site"`. The quotes in the answer are part of it: jq prints a string as JSON, and JSON strings have quotes.
+
+## The idea: a filter reaches one part
+
+Every piece of JSON is a **value**, and there are six kinds: an **object** (`{…}`, fields with names), an **array** (`[…]`, items in order), a **string**, a **number**, `true` or `false`, and `null`. The request is an object. Its `requester` is an object inside it, its `tags` an array, its `hours` a number.
+
+A jq program is a **filter**. It takes one value in and gives a value out. The simplest filters are paths: `.` is the whole value, `.requester` is the field named `requester`, and `.tags[0]` is the first item of `tags`.
+
+Pick a filter and see what it reaches.
+
+<ValueTree />
+
+:::info[What each part receives]
+
+A filter receives **one value** and works on that value alone.
+
+- `.field` needs an object: it reaches the field of that name.
+- `.[n]` needs an array: it reaches the item at position n, counting from 0. A negative n counts from the end.
+- Written one after the other, `.requester.site` means: take `.requester`, then `.site` of what that gave.
+
+:::
+
+## The program, one stage at a time
+
+The whole value, unchanged. `.` is the filter that does nothing, and it is the place every path starts.
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.
+```
+
+```json
+{"id": "R2", "group": "Desktop", "hours": 5, "open": false, "requester": {"name": "Ana", "site": "Detroit"}, "tags": ["laptop", "vpn"]}
+```
+
+One field. The result is itself a value, here an object.
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.requester
+```
+
+```json
+{"name": "Ana", "site": "Detroit"}
+```
+
+A field of that field.
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.requester.site
+```
+
+```json
+"Detroit"
+```
+
+The first tag, and the last one, by position.
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.tags[0]
+```
+
+```json
+"laptop"
+```
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.tags[-1]
+```
+
+```json
+"vpn"
+```
+
+On the command line the program goes in single quotes, then the file:
+
+```bash
+jq '.requester.site' request.json        # "Detroit"
+jq -r '.requester.site' request.json     # Detroit, without the quotes
+```
+
+`-r` ("raw") prints a string without its quotes, which is what you want when the answer goes into a shell script or a file name. Everything else jq prints as JSON.
+
+## A field that is not there
+
+The request has no `owner`. jq does not stop; it gives `null`.
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.owner
+```
+
+```json
+null
+```
+
+:::warning[A typo looks like a missing value]
+
+`.requestor.site`, with an o, also gives `null`, and nothing tells you the name was wrong. When a result is null and you did not expect it, ask whether the field is there:
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+has("requestor"), has("requester")
+```
+
+```json
+false
+true
+```
+
+A path into a value of the wrong kind does stop: `.hours.site` asks for a field of the number 5, and jq says `Cannot index number with "site"`.
+
+:::
+
+## The same question in other tools
+
+<Tabs>
+<TabItem value="jq" label="jq">
+
+```text
+.requester.site
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```text
+request["requester"]["site"]          # a missing key raises KeyError
+request.get("owner")                  # None, like jq's null
+```
+
+Python stops on a missing key unless you ask with `.get`; jq always answers with null.
+
+</TabItem>
+<TabItem value="js" label="JavaScript">
+
+```text
+request.requester.site
+request.tags.at(-1)
+```
+
+The closest of the three: a missing field is `undefined`, jq's `null`.
+
+</TabItem>
+<TabItem value="sql" label="SQL (DuckDB)">
+
+```text
+SELECT requester.site FROM read_json('request.json');
+```
+
+DuckDB reads the object as one row with a nested column, and `.` reaches inside it as in jq.
+
+</TabItem>
+</Tabs>
+
+## Try it
+
+**1.** What does `.requester.name` give, and what does `.tags[2]` give?
+
+<details>
+<summary>Answer</summary>
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.requester.name, .tags[2]
+```
+
+```json
+"Ana"
+null
+```
+
+`tags` has two items, at positions 0 and 1. Position 2 is past the end, so jq gives null, as it does for a missing field. (The comma runs both filters; the next chapter explains it.)
+
+</details>
+
+**2.** `.open` gives `false`. Is that the same as the request having no `open` field?
+
+<details>
+<summary>Answer</summary>
+
+No. `false` is a value the document holds; a missing field gives `null`. `has("open")` tells them apart:
+
+```jq
+# input: docs/guides/10-jq-basics/01-values-and-filters/request.json
+.open, has("open")
+```
+
+```json
+false
+true
+```
+
+</details>
+
+## What you can do now
+
+- Name the six kinds of JSON value, and say which one a part of a document is.
+- Reach any part of a document with a path: `.field`, `.a.b`, `.[n]`, `.[-1]`.
+- Tell a missing field (null) from a wrong kind of value (an error), and check a field with `has`.
+
+Next: pipes, and a filter that gives many values.

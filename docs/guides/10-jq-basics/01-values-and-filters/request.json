@@ -1,0 +1,8 @@
+{
+  "id": "R2",
+  "group": "Desktop",
+  "hours": 5,
+  "open": false,
+  "requester": {"name": "Ana", "site": "Detroit"},
+  "tags": ["laptop", "vpn"]
+}
